@@ -2067,7 +2067,8 @@ Fixes (main):
   points; user: fine as is). Its objective L:TK4RAD removed from its observables
   (redundant, user), and the same in two simulation templates; the template lint now
   rejects an objective listed as an observable. Constraints listed as observables
-  (L:D7TOR, L:D7LMSM) kept for now (user: needs more thought).
+  (L:D7TOR, L:D7LMSM) kept for now (user: needs more thought). Full suite 43 of 43;
+  pushed 8918824 (templates only: gmpsai2 needs only `git pull`).
 - Open, from this session: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a
