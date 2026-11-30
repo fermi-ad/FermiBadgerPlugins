@@ -2069,7 +2069,28 @@ Fixes (main):
   rejects an objective listed as an observable. Constraints listed as observables
   (L:D7TOR, L:D7LMSM) kept for now (user: needs more thought). Full suite 43 of 43;
   pushed 8918824 (templates only: gmpsai2 needs only `git pull`).
-- Open, from this session: a designed test of knob response at two source states;
+- Constraint observables kept for now; pushed 8918824 earlier.
+
+## 2026-11-30 — Main Injector and Recycler environments; Recycler trajectory simulation
+
+- Two machine environments from the ad-lattices device atlas (user), `docs/mirr-environments.md`:
+  correctors as variables, BPMs, toroids, and each ring's DCCT, efficiencies, and loss
+  sums as observables. Shared code `plugins/device_table.py` (guarded settings refused
+  unless `allow_guarded` names them). Found: corrector settings are 128-element tables (a
+  bare `.SETTING` is element 0): Main Injector ramps, all 209 guarded; Recycler DC, 3
+  guarded. 192 atlas Recycler BPM names are obsolete in the database. BPMs read 999
+  between pulses. 154 Main Injector settings are only on the logger's Sets node.
+  Booster's "another loop" rule (10 % of logged readings change) would flag every
+  corrector (last-bit jitter); replaced here by the Sets record (none set on most days).
+- `scripts/logger_ranges.py`: saves day by day, stops on a failed request (the VPN
+  dropped twice in a 90-day pull of 422 settings).
+- Simulation (user's choices: lattices by path, optics proxy for losses, trajectory
+  first, ramp points as 8 GeV snapshots later): `scripts/make_mirr_sim_lattices.py`,
+  107 closed 3-bumps from the model's orbit response; the simulation environment's loss
+  stand-in (`apertures`, `emittance_norm_x/y`, `dp_rms`; columns `loss`, `lossx`,
+  `lossy`; stats `total`, `sumsq`), `tests/VA_loss_proxy_test.py`. First run: 9.0e-5 to
+  4.6e-5 in 30 steps. MAD-X ignored `elem->kick :=`; numpy 2 reprs broke the knob file.
+- Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a
   mixture); gmpsai2 pull and setup for f113503 and 5761a2b (until then, no Reset in

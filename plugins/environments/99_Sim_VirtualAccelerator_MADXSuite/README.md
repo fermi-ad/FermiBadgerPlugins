@@ -19,7 +19,7 @@ Deduced from the lattice: its knobs and element strengths, such as quad
 - `optics_stable`: 1.0 while the optics solve, 0.0 when they do not. Use the constraint `optics_stable > 0.5` to keep the optimizer out of unstable regions; there every optics observable reads NaN.
 - Any optics column at any element, typed as `<element>.<column>`, e.g. `m0_dsx602.mux`.
 - Whole-ring quantities, typed by name:
-  - `<stat>(<column>@<regex>)`: a statistic (`rms`, `mean`, `max`, `min`, `maxabs`) of one column over the elements whose names match the regex. Examples: `rms(x@^p_dhp)`, the RMS horizontal orbit at the horizontal BPMs; `max(betx@^d_dkk)`, the largest beta at the kickers. The columns `bbetx` and `bbety` are the beta beat, beta / design beta − 1.
+  - `<stat>(<column>@<regex>)`: a statistic (`rms`, `mean`, `max`, `min`, `maxabs`, `total`, `sumsq`) of one column over the elements whose names match the regex. Examples: `rms(x@^p_dhp)`, the RMS horizontal orbit at the horizontal BPMs; `max(betx@^d_dkk)`, the largest beta at the kickers. The columns `bbetx` and `bbety` are the beta beat, beta / design beta − 1.
   - `phase_x(<a>,<b>)`, `phase_y(<a>,<b>)`: the phase advance from element a to a downstream element b, in degrees.
   - `sum(<observable>,...)`: the sum of other observables, e.g. `sum(dqx-SETPOINT,dqy-SETPOINT)`, one objective from two targets.
 - `orm_rms`: with `truth_errors` set, the RMS difference (mm/A) between this machine's orbit response to each corrector and that of the hidden "real" machine. For fitting the model.
@@ -36,6 +36,7 @@ Deduced from the lattice: its knobs and element strengths, such as quad
 - `machine_errors`: makes the machine imperfect, `{name: value}` applied once at load: lattice variables (a fudge factor `f_dq303: 1.02`) or element attributes (a quad offset `q_dq303.shift_x: 0.0002`, in m). Targets stay at the design.
 - `truth_errors`: the same form, for a hidden copy of the machine that plays the real one in model fitting (`orm_rms`). The optimizer never touches it.
 - `extra_observables`: computed or element observables to offer besides the deduced ones, e.g. `[rms(x@^p_dhp), orm_rms]`. The GUI loads a template only if every objective, constraint, and observable it names is offered, so a template lists its computed names here.
+- `apertures`, `emittance_norm_x`, `emittance_norm_y`, `dp_rms`: the loss stand-in (an optics proxy, not tracking). `apertures` maps element-name regexes to half-apertures `[ax, ay]` in m (the first matching regex wins); `emittance_norm_x` and `emittance_norm_y` are the beam's rms normalized emittances in m, and `dp_rms` its rms momentum spread. With them, the columns `loss`, `lossx`, `lossy` give at each element the Gaussian beam fraction outside its aperture at the closed orbit, for use in statistics (`total(loss@^q)`, the sum; `sumsq`, the sum of squares; `max`) or at one element (`q620a.loss`). The numbers are only as good as the apertures and beam given.
 - `orm_correctors`, `orm_kick`: the correctors used for the orbit response (a regex; default the DR trims `^i_d[hv]t`) and the change applied to each (default 0.1 A).
 - `debug`: print details of each step to the terminal.
 

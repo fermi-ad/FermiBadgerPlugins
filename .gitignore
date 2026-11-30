@@ -28,3 +28,5 @@ sim_outputs/
 tuning_templates/saved/
 # Build products (e.g. the shareable Badger patch zip); sources live in patches/.
 dist/
+# Lattices built locally from internal sources (e.g. ad-lattices; scripts/make_mirr_sim_lattices.py).
+sim_configs/local/

@@ -96,6 +96,11 @@ for path in sorted(glob.glob(os.path.join(REPO_ROOT, 'tuning_templates', '**', '
     if template.get('environment', {}).get('name') != '99_Sim_VirtualAccelerator_MADXSuite':
         continue
     label = os.path.basename(path)
+    lattice = template['environment']['params'].get('lattice_filename', '')
+    if lattice.startswith('sim_configs/local/') and not os.path.exists(os.path.join(REPO_ROOT, lattice)):
+        # built from internal, non-public sources (scripts/make_mirr_sim_lattices.py)
+        print(f'  {label}: skipped, its local lattice is not built ({lattice})')
+        continue
     vocs = template['vocs']
     known_vars = set(names) | set(template.get('additional_variables') or [])
     missing = set(vocs['variables']) - known_vars

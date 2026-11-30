@@ -1,0 +1,847 @@
+badger_version: 1.6.0
+name: RR_Trajectory_sim
+description: 'Recycler trajectory with closed 3-bumps (simulation; the tuning task outlined 2026-11-30:
+  3-bumps to minimize losses, about 108 parameters).
+
+  Objective: total(loss@^(g|h?s?qt?)\d) MINIMIZE, the summed loss stand-in over the gradient magnets and
+  quads: the Gaussian beam fraction outside a nominal aperture (47 x 21 mm half), an optics proxy, not
+  tracking, and not the machine''s apertures.
+
+  Variables: 107 closed 3-bumps bump_<c> (mm at corrector c), centered on every other corrector of each
+  plane, -5 to 5 mm.
+
+  Machine errors (hidden): every quad offset at random, 0.5 mm rms per plane (seed 1); about 2 mm rms
+  orbit and 27 times the error-free loss.
+
+  Observables: sum of squares and maximum of the local losses; per-sector sums (1xx ... 6xx) standing
+  in for the TLMs; rms orbit.
+
+  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py (from an ad-lattices checkout;
+  not public).
+
+  '
+relative_to_current: false
+critical_constraint_names: []
+formulas: {}
+constraint_formulas: {}
+observable_formulas: {}
+vrange_hard_limit: {}
+vrange_limit_options: {}
+additional_variables:
+- bump_h606
+- bump_v607
+- bump_h610
+- bump_vc611
+- bump_vc613
+- bump_h614
+- bump_v615
+- bump_vc617
+- bump_h618
+- bump_vc619
+- bump_v621
+- bump_h622
+- bump_v625
+- bump_h626
+- bump_v629
+- bump_h630
+- bump_v633
+- bump_h634
+- bump_v637
+- bump_h638
+- bump_v641
+- bump_h100
+- bump_v103
+- bump_h104
+- bump_v107
+- bump_h108
+- bump_v111
+- bump_h112
+- bump_v115
+- bump_h116
+- bump_v119
+- bump_h120
+- bump_v123
+- bump_h124
+- bump_v127
+- bump_h128
+- bump_v201
+- bump_h202
+- bump_v205
+- bump_h206
+- bump_v209
+- bump_h210
+- bump_v213
+- bump_h214
+- bump_v217
+- bump_h218
+- bump_v221
+- bump_h222
+- bump_v225
+- bump_h226
+- bump_v229
+- bump_h230
+- bump_v301
+- bump_h302
+- bump_v305
+- bump_h306
+- bump_v309
+- bump_h310
+- bump_v313
+- bump_h314
+- bump_v317
+- bump_h318
+- bump_v321
+- bump_h322
+- bump_v325
+- bump_h326
+- bump_v329
+- bump_h330
+- bump_v333
+- bump_h334
+- bump_v337
+- bump_h338
+- bump_v341
+- bump_h400
+- bump_v403
+- bump_h404
+- bump_v407
+- bump_h408
+- bump_v411
+- bump_h412
+- bump_v415
+- bump_h416
+- bump_v419
+- bump_h420
+- bump_v423
+- bump_h424
+- bump_v427
+- bump_h428
+- bump_v501
+- bump_h502
+- bump_v505
+- bump_h506
+- bump_v509
+- bump_h510
+- bump_v513
+- bump_h514
+- bump_v517
+- bump_h518
+- bump_v521
+- bump_h522
+- bump_v525
+- bump_h526
+- bump_v529
+- bump_h530
+- bump_v601
+- bump_h602
+- bump_v605
+generator:
+  name: expected_improvement
+  max_travel_distances: null
+  numerical_optimizer:
+    name: LBFGS
+    n_restarts: 5
+    max_iter: 1000
+    max_time: 2.0
+  turbo_controller:
+    name: OptimizeTurboController
+initial_point_actions:
+- type: add_curr
+- type: add_rand
+  config:
+    n_points: 3
+    fraction: 0.1
+    method: 0
+environment:
+  name: 99_Sim_VirtualAccelerator_MADXSuite
+  params:
+    lattice_filename: sim_configs/local/Recycler/rr_trajectory.madx
+    sequence_name: ring605_fodo
+    rel_range: 0.1
+    zero_half_range: 5.0
+    debug: false
+    apertures:
+      ^(g|h?s?qt?)\d:
+      - 0.047
+      - 0.021
+    emittance_norm_x: 2.5e-06
+    emittance_norm_y: 2.5e-06
+    dp_rms: 0.001
+    machine_errors:
+      q605b1.shift_x: 0.0001728
+      q605b1.shift_y: 0.0004108
+      q605b2.shift_x: 0.0001652
+      q605b2.shift_y: -0.0006516
+      q606a1.shift_x: 0.0004527
+      q606a1.shift_y: 0.0002232
+      q606a2.shift_x: -0.0002685
+      q606a2.shift_y: 0.0002906
+      qt606a.shift_x: 0.0001823
+      qt606a.shift_y: 0.0001471
+      qt606b.shift_x: 1.421e-05
+      qt606b.shift_y: 0.0002734
+      qt606c.shift_x: -0.0003682
+      qt606c.shift_y: -8.145e-05
+      qt606d.shift_x: -0.0002411
+      qt606d.shift_y: 0.0002994
+      q606b1.shift_x: 1.986e-05
+      q606b1.shift_y: -0.0001462
+      q606b2.shift_x: -0.000391
+      q606b2.shift_y: -0.0001286
+      q607a1.shift_x: 4.071e-06
+      q607a1.shift_y: -0.0001378
+      q607a2.shift_x: 0.000647
+      q607a2.shift_y: 0.0005034
+      qt607a.shift_x: -0.001356
+      qt607a.shift_y: -0.0009445
+      qt607b.shift_x: -8.739e-05
+      qt607b.shift_y: -0.0002111
+      qt607c.shift_x: 0.0001068
+      qt607c.shift_y: 0.0001087
+      qt607d.shift_x: 0.001059
+      qt607d.shift_y: -0.000556
+      q607b1.shift_x: -0.0001888
+      q607b1.shift_y: 0.001021
+      q607b2.shift_x: 0.0003234
+      q607b2.shift_y: 0.0003315
+      q608a1.shift_x: -0.000257
+      q608a1.shift_y: -0.000824
+      q608a2.shift_x: 8.373e-05
+      q608a2.shift_y: 5.451e-05
+      qt608a.shift_x: -0.0006137
+      qt608a.shift_y: -0.0003416
+      qt608b.shift_x: -3.602e-05
+      qt608b.shift_y: -0.0004724
+      qt608c.shift_x: -4.913e-05
+      qt608c.shift_y: 4.774e-05
+      qt608d.shift_x: 1.779e-05
+      qt608d.shift_y: -0.0002531
+      q608b1.shift_x: 0.0002969
+      q608b1.shift_y: 0.0004456
+      q608b2.shift_x: 0.0001604
+      q608b2.shift_y: -0.0004091
+      q609a1.shift_x: 0.0003658
+      q609a1.shift_y: -0.0002507
+      q609a2.shift_x: 0.0004396
+      q609a2.shift_y: -0.0005359
+      qt609a.shift_x: 0.0004572
+      qt609a.shift_y: -1.003e-05
+      qt609b.shift_x: -0.0006244
+      qt609b.shift_y: -0.0001569
+      qt609c.shift_x: 2.705e-05
+      qt609c.shift_y: 0.0001364
+      qt609d.shift_x: -0.0004911
+      qt609d.shift_y: -0.0005537
+      q609c.shift_x: 9.979e-05
+      q609c.shift_y: -0.0002334
+      q610c.shift_x: 0.0001178
+      q610c.shift_y: 0.0003798
+      q611c.shift_x: -0.0008244
+      q611c.shift_y: 0.0001272
+      q612c.shift_x: 0.0006123
+      q612c.shift_y: -0.0001488
+      q619b.shift_x: -0.0004054
+      q619b.shift_y: 0.0003761
+      q620a.shift_x: 0.0001267
+      q620a.shift_y: 0.0004479
+      q620b.shift_x: -0.0001726
+      q620b.shift_y: -0.0007409
+      q621a.shift_x: -5.501e-05
+      q621a.shift_y: -0.0002229
+      q621b.shift_x: 0.0003877
+      q621b.shift_y: 9.682e-05
+      q622a.shift_x: -0.0008154
+      q622a.shift_y: -0.0005976
+      q100b.shift_x: 0.0004419
+      q100b.shift_y: 0.0003399
+      q101a.shift_x: -0.0003201
+      q101a.shift_y: -5.244e-07
+      q101b.shift_x: 0.0002228
+      q101b.shift_y: 0.0002342
+      q102a.shift_x: 0.0004381
+      q102a.shift_y: 0.0001282
+      q102b.shift_x: -4.741e-05
+      q102b.shift_y: -0.0001294
+      q103a.shift_x: 0.0005279
+      q103a.shift_y: -0.001125
+      q103b.shift_x: -6.933e-05
+      q103b.shift_y: 1.65e-05
+      q104a.shift_x: -0.0007127
+      q104a.shift_y: 0.0001664
+      q1.shift_x: -0.0003256
+      q1.shift_y: 0.0004312
+      q1m.shift_x: -6.28e-05
+      q1m.shift_y: 0.0003346
+      q2.shift_x: 0.0006094
+      q2.shift_y: 0.0001915
+      q2m.shift_x: -0.0004379
+      q2m.shift_y: -0.0007572
+      q220b.shift_x: 0.0008767
+      q220b.shift_y: -5.565e-05
+      q221a.shift_x: -0.0003443
+      q221a.shift_y: 7.213e-05
+      q221b.shift_x: -9.571e-05
+      q221b.shift_y: 0.0004261
+      q222a.shift_x: 1.696e-05
+      q222a.shift_y: 6.875e-06
+      q222b.shift_x: -0.0003573
+      q222b.shift_y: 0.0002348
+      q223a.shift_x: -0.0005169
+      q223a.shift_y: 0.0003329
+      q232a.shift_x: 0.000762
+      q232a.shift_y: -0.0007623
+      hq232c.shift_x: -0.001233
+      hq232c.shift_y: 0.0003084
+      q232b.shift_x: 0.001274
+      q232b.shift_y: -0.0005005
+      qt301a.shift_x: -0.0006253
+      qt301a.shift_y: 0.0002945
+      qt301b.shift_x: -0.0004204
+      qt301b.shift_y: -0.000253
+      q301b.shift_x: -0.0001741
+      q301b.shift_y: 0.000266
+      q302a.shift_x: -0.0002027
+      q302a.shift_y: 0.0001389
+      qt302a.shift_x: -8.827e-05
+      qt302a.shift_y: -0.0004223
+      qt302b.shift_x: -0.0001599
+      qt302b.shift_y: -0.0004752
+      q302b.shift_x: 3.257e-06
+      q302b.shift_y: -0.0005619
+      q303a.shift_x: -0.0005464
+      q303a.shift_y: 0.0007285
+      qt303a.shift_x: -2.659e-05
+      qt303a.shift_y: -2.695e-05
+      qt303b.shift_x: 0.0002558
+      qt303b.shift_y: -0.0002104
+      q303b.shift_x: -0.0001143
+      q303b.shift_y: 0.0002126
+      q304a.shift_x: 0.0001412
+      q304a.shift_y: -0.0005796
+      qt304a.shift_x: 0.0004167
+      qt304a.shift_y: -0.0002952
+      qt304b.shift_x: -0.000528
+      qt304b.shift_y: -0.0004502
+      q304b.shift_x: -0.0001953
+      q304b.shift_y: 0.0008137
+      q305a.shift_x: -0.0005878
+      q305a.shift_y: 8.004e-05
+      qt305a.shift_x: -0.001069
+      qt305a.shift_y: -7.835e-07
+      qt305b.shift_x: 0.0004498
+      qt305b.shift_y: -0.0001183
+      q305b.shift_x: -0.0003147
+      q305b.shift_y: 0.0001158
+      q306a.shift_x: 0.0003501
+      q306a.shift_y: 0.0003318
+      qt306a.shift_x: 0.0009862
+      qt306a.shift_y: 0.0001046
+      qt306b.shift_x: -0.0002962
+      qt306b.shift_y: -6.299e-05
+      q306b.shift_x: -3.625e-05
+      q306b.shift_y: 5.437e-05
+      q307a.shift_x: -1.501e-05
+      q307a.shift_y: 8.698e-05
+      qt307a.shift_x: -0.0008354
+      qt307a.shift_y: 0.0004148
+      qt307b.shift_x: -0.0002874
+      qt307b.shift_y: -0.0005866
+      q307b.shift_x: 0.0003189
+      q307b.shift_y: 0.0006587
+      q308a.shift_x: 0.0002465
+      q308a.shift_y: 8.058e-05
+      qt308a.shift_x: -0.0004661
+      qt308a.shift_y: 0.001436
+      qt308b.shift_x: 0.0004401
+      qt308b.shift_y: -0.0005696
+      q308b.shift_x: -0.0003898
+      q308b.shift_y: 4.349e-05
+      q309a.shift_x: -0.0007774
+      q309a.shift_y: 8.432e-05
+      qt309a.shift_x: -0.0002295
+      qt309a.shift_y: 0.0006131
+      qt309b.shift_x: 0.0004811
+      qt309b.shift_y: -0.001356
+      q319b.shift_x: 2.085e-05
+      q319b.shift_y: -0.0008087
+      q320a.shift_x: 0.0005548
+      q320a.shift_y: 8.405e-05
+      q320b.shift_x: 0.0002742
+      q320b.shift_y: -0.0005326
+      q321a.shift_x: 0.0009142
+      q321a.shift_y: 0.00101
+      q321b.shift_x: -0.0005324
+      q321b.shift_y: 0.0001864
+      q322a.shift_x: -0.0003367
+      q322a.shift_y: -1.178e-05
+      q400b.shift_x: -0.0006328
+      q400b.shift_y: 0.0009336
+      q401a.shift_x: -0.0004846
+      q401a.shift_y: -0.000148
+      q401b.shift_x: 0.0002507
+      q401b.shift_y: -0.0003238
+      q402a.shift_x: -0.0001197
+      q402a.shift_y: -0.0002818
+      q402b.shift_x: -6.673e-05
+      q402b.shift_y: -0.0005853
+      q403a.shift_x: -0.000219
+      q403a.shift_y: -0.0001034
+      q403b.shift_x: -0.0001669
+      q403b.shift_y: 2.834e-05
+      sq404.shift_x: -0.0001466
+      sq404.shift_y: 0.0003766
+      q404a.shift_x: -0.0001616
+      q404a.shift_y: -6.832e-05
+      sq408.shift_x: -0.0003324
+      sq408.shift_y: -0.0002633
+      sq410.shift_x: -0.0006322
+      sq410.shift_y: 0.0002594
+      sq504.shift_x: -0.0005713
+      sq504.shift_y: -0.0003729
+      sq506.shift_x: 0.0001796
+      sq506.shift_y: 0.0002013
+      q520b.shift_x: -0.0002001
+      q520b.shift_y: -0.00101
+      q521a.shift_x: 0.0002103
+      q521a.shift_y: 0.0001298
+      q521b.shift_x: -0.0007062
+      q521b.shift_y: 0.0003852
+      q522a.shift_x: -0.0003505
+      q522a.shift_y: -0.0005631
+      q522b.shift_x: 4.787e-05
+      q522b.shift_y: -8.924e-05
+      q523a.shift_x: 0.0001013
+      q523a.shift_y: -0.0008029
+      q529c.shift_x: 0.0009061
+      q529c.shift_y: -0.0003013
+      q530c.shift_x: -0.0007698
+      q530c.shift_y: 0.0003094
+      q531c.shift_x: -0.0001774
+      q531c.shift_y: 0.0001624
+      q532c.shift_x: -0.0001698
+      q532c.shift_y: -2.987e-05
+      qt601a.shift_x: 0.0001229
+      qt601a.shift_y: -0.0003733
+      qt601b.shift_x: 0.0003394
+      qt601b.shift_y: -0.000235
+      qt601c.shift_x: -0.0004348
+      qt601c.shift_y: 3.852e-05
+      qt601d.shift_x: 0.0002225
+      qt601d.shift_y: -0.0001145
+      q601b1.shift_x: -0.0004313
+      q601b1.shift_y: 0.0003099
+      q601b2.shift_x: -0.0008802
+      q601b2.shift_y: -0.0005154
+      q602a1.shift_x: 1.976e-05
+      q602a1.shift_y: -0.0006805
+      q602a2.shift_x: 1.4e-05
+      q602a2.shift_y: -2.743e-05
+      qt602a.shift_x: 0.0004494
+      qt602a.shift_y: -0.0004574
+      qt602b.shift_x: -0.000313
+      qt602b.shift_y: 0.0001666
+      qt602c.shift_x: -0.001229
+      qt602c.shift_y: 0.00155
+      qt602d.shift_x: -0.0003493
+      qt602d.shift_y: -0.0003649
+      q602b1.shift_x: 0.0004306
+      q602b1.shift_y: -1.992e-05
+      q602b2.shift_x: -0.0008897
+      q602b2.shift_y: 0.0003135
+      q603a1.shift_x: 0.0004277
+      q603a1.shift_y: -0.000225
+      q603a2.shift_x: -0.0001408
+      q603a2.shift_y: 0.000243
+      qt603a.shift_x: -0.0004544
+      qt603a.shift_y: 0.0002192
+      qt603b.shift_x: 9.965e-05
+      qt603b.shift_y: -0.0003375
+      qt603c.shift_x: -0.0006961
+      qt603c.shift_y: -0.0001128
+      qt603d.shift_x: -0.0004377
+      qt603d.shift_y: 0.0005007
+      q603b1.shift_x: 7.204e-05
+      q603b1.shift_y: 0.000391
+      q603b2.shift_x: 6.731e-05
+      q603b2.shift_y: 0.0001315
+      q604a1.shift_x: -0.0003915
+      q604a1.shift_y: 0.000334
+      q604a2.shift_x: 0.0008923
+      q604a2.shift_y: -0.0001548
+      qt604a.shift_x: -0.0002964
+      qt604a.shift_y: -7.892e-05
+      qt604b.shift_x: -0.0002406
+      qt604b.shift_y: -0.0003507
+      qt604c.shift_x: 6.91e-05
+      qt604c.shift_y: -0.0001455
+      qt604d.shift_x: 0.0007194
+      qt604d.shift_y: 1.008e-07
+      q604b1.shift_x: 0.000162
+      q604b1.shift_y: 0.000476
+      q604b2.shift_x: -0.0001504
+      q604b2.shift_y: 0.0007184
+      q605a1.shift_x: -0.0003163
+      q605a1.shift_y: -0.0004042
+      q605a2.shift_x: -0.0001831
+      q605a2.shift_y: -5.736e-05
+      qt605a.shift_x: -0.0007007
+      qt605a.shift_y: -1.755e-05
+      qt605b.shift_x: -0.0008337
+      qt605b.shift_y: 0.0006961
+      qt605c.shift_x: -4.05e-05
+      qt605c.shift_y: -0.000321
+      qt605d.shift_x: -0.0004542
+      qt605d.shift_y: -0.0001922
+    extra_observables:
+    - total(loss@^(g|h?s?qt?)\d)
+    - sumsq(loss@^(g|h?s?qt?)\d)
+    - max(loss@^(g|h?s?qt?)\d)
+    - total(loss@^(g|h?s?qt?)1\d\d)
+    - total(loss@^(g|h?s?qt?)2\d\d)
+    - total(loss@^(g|h?s?qt?)3\d\d)
+    - total(loss@^(g|h?s?qt?)4\d\d)
+    - total(loss@^(g|h?s?qt?)5\d\d)
+    - total(loss@^(g|h?s?qt?)6\d\d)
+    - rms(x@^hp)
+    - rms(y@^vp)
+vocs:
+  variables:
+    bump_h606:
+    - -5.0
+    - 5.0
+    bump_v607:
+    - -5.0
+    - 5.0
+    bump_h610:
+    - -5.0
+    - 5.0
+    bump_vc611:
+    - -5.0
+    - 5.0
+    bump_vc613:
+    - -5.0
+    - 5.0
+    bump_h614:
+    - -5.0
+    - 5.0
+    bump_v615:
+    - -5.0
+    - 5.0
+    bump_vc617:
+    - -5.0
+    - 5.0
+    bump_h618:
+    - -5.0
+    - 5.0
+    bump_vc619:
+    - -5.0
+    - 5.0
+    bump_v621:
+    - -5.0
+    - 5.0
+    bump_h622:
+    - -5.0
+    - 5.0
+    bump_v625:
+    - -5.0
+    - 5.0
+    bump_h626:
+    - -5.0
+    - 5.0
+    bump_v629:
+    - -5.0
+    - 5.0
+    bump_h630:
+    - -5.0
+    - 5.0
+    bump_v633:
+    - -5.0
+    - 5.0
+    bump_h634:
+    - -5.0
+    - 5.0
+    bump_v637:
+    - -5.0
+    - 5.0
+    bump_h638:
+    - -5.0
+    - 5.0
+    bump_v641:
+    - -5.0
+    - 5.0
+    bump_h100:
+    - -5.0
+    - 5.0
+    bump_v103:
+    - -5.0
+    - 5.0
+    bump_h104:
+    - -5.0
+    - 5.0
+    bump_v107:
+    - -5.0
+    - 5.0
+    bump_h108:
+    - -5.0
+    - 5.0
+    bump_v111:
+    - -5.0
+    - 5.0
+    bump_h112:
+    - -5.0
+    - 5.0
+    bump_v115:
+    - -5.0
+    - 5.0
+    bump_h116:
+    - -5.0
+    - 5.0
+    bump_v119:
+    - -5.0
+    - 5.0
+    bump_h120:
+    - -5.0
+    - 5.0
+    bump_v123:
+    - -5.0
+    - 5.0
+    bump_h124:
+    - -5.0
+    - 5.0
+    bump_v127:
+    - -5.0
+    - 5.0
+    bump_h128:
+    - -5.0
+    - 5.0
+    bump_v201:
+    - -5.0
+    - 5.0
+    bump_h202:
+    - -5.0
+    - 5.0
+    bump_v205:
+    - -5.0
+    - 5.0
+    bump_h206:
+    - -5.0
+    - 5.0
+    bump_v209:
+    - -5.0
+    - 5.0
+    bump_h210:
+    - -5.0
+    - 5.0
+    bump_v213:
+    - -5.0
+    - 5.0
+    bump_h214:
+    - -5.0
+    - 5.0
+    bump_v217:
+    - -5.0
+    - 5.0
+    bump_h218:
+    - -5.0
+    - 5.0
+    bump_v221:
+    - -5.0
+    - 5.0
+    bump_h222:
+    - -5.0
+    - 5.0
+    bump_v225:
+    - -5.0
+    - 5.0
+    bump_h226:
+    - -5.0
+    - 5.0
+    bump_v229:
+    - -5.0
+    - 5.0
+    bump_h230:
+    - -5.0
+    - 5.0
+    bump_v301:
+    - -5.0
+    - 5.0
+    bump_h302:
+    - -5.0
+    - 5.0
+    bump_v305:
+    - -5.0
+    - 5.0
+    bump_h306:
+    - -5.0
+    - 5.0
+    bump_v309:
+    - -5.0
+    - 5.0
+    bump_h310:
+    - -5.0
+    - 5.0
+    bump_v313:
+    - -5.0
+    - 5.0
+    bump_h314:
+    - -5.0
+    - 5.0
+    bump_v317:
+    - -5.0
+    - 5.0
+    bump_h318:
+    - -5.0
+    - 5.0
+    bump_v321:
+    - -5.0
+    - 5.0
+    bump_h322:
+    - -5.0
+    - 5.0
+    bump_v325:
+    - -5.0
+    - 5.0
+    bump_h326:
+    - -5.0
+    - 5.0
+    bump_v329:
+    - -5.0
+    - 5.0
+    bump_h330:
+    - -5.0
+    - 5.0
+    bump_v333:
+    - -5.0
+    - 5.0
+    bump_h334:
+    - -5.0
+    - 5.0
+    bump_v337:
+    - -5.0
+    - 5.0
+    bump_h338:
+    - -5.0
+    - 5.0
+    bump_v341:
+    - -5.0
+    - 5.0
+    bump_h400:
+    - -5.0
+    - 5.0
+    bump_v403:
+    - -5.0
+    - 5.0
+    bump_h404:
+    - -5.0
+    - 5.0
+    bump_v407:
+    - -5.0
+    - 5.0
+    bump_h408:
+    - -5.0
+    - 5.0
+    bump_v411:
+    - -5.0
+    - 5.0
+    bump_h412:
+    - -5.0
+    - 5.0
+    bump_v415:
+    - -5.0
+    - 5.0
+    bump_h416:
+    - -5.0
+    - 5.0
+    bump_v419:
+    - -5.0
+    - 5.0
+    bump_h420:
+    - -5.0
+    - 5.0
+    bump_v423:
+    - -5.0
+    - 5.0
+    bump_h424:
+    - -5.0
+    - 5.0
+    bump_v427:
+    - -5.0
+    - 5.0
+    bump_h428:
+    - -5.0
+    - 5.0
+    bump_v501:
+    - -5.0
+    - 5.0
+    bump_h502:
+    - -5.0
+    - 5.0
+    bump_v505:
+    - -5.0
+    - 5.0
+    bump_h506:
+    - -5.0
+    - 5.0
+    bump_v509:
+    - -5.0
+    - 5.0
+    bump_h510:
+    - -5.0
+    - 5.0
+    bump_v513:
+    - -5.0
+    - 5.0
+    bump_h514:
+    - -5.0
+    - 5.0
+    bump_v517:
+    - -5.0
+    - 5.0
+    bump_h518:
+    - -5.0
+    - 5.0
+    bump_v521:
+    - -5.0
+    - 5.0
+    bump_h522:
+    - -5.0
+    - 5.0
+    bump_v525:
+    - -5.0
+    - 5.0
+    bump_h526:
+    - -5.0
+    - 5.0
+    bump_v529:
+    - -5.0
+    - 5.0
+    bump_h530:
+    - -5.0
+    - 5.0
+    bump_v601:
+    - -5.0
+    - 5.0
+    bump_h602:
+    - -5.0
+    - 5.0
+    bump_v605:
+    - -5.0
+    - 5.0
+  objectives:
+    total(loss@^(g|h?s?qt?)\d): MINIMIZE
+  constraints:
+    optics_stable:
+    - GREATER_THAN
+    - 0.5
+  observables:
+  - sumsq(loss@^(g|h?s?qt?)\d)
+  - max(loss@^(g|h?s?qt?)\d)
+  - total(loss@^(g|h?s?qt?)1\d\d)
+  - total(loss@^(g|h?s?qt?)2\d\d)
+  - total(loss@^(g|h?s?qt?)3\d\d)
+  - total(loss@^(g|h?s?qt?)4\d\d)
+  - total(loss@^(g|h?s?qt?)5\d\d)
+  - total(loss@^(g|h?s?qt?)6\d\d)
+  - rms(x@^hp)
+  - rms(y@^vp)
+  constants: {}

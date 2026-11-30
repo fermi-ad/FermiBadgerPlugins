@@ -263,6 +263,16 @@ class Environment(environment.Environment):
     extra_observables: Optional[List[str]] = Field(default=None)
     orm_correctors: str = '^i_d[hv]t'
     orm_kick: float = 0.1
+    # Loss stand-in (added 2026-11-30; an optics proxy, not tracking): half-apertures
+    # by element name, {regex: [ax, ay]} in m, the first matching regex wins; the beam's
+    # rms normalized emittances in m (scalars: the GUI's editor takes no lists) and its rms
+    # momentum spread. With these,
+    # the interface's 'loss', 'lossx', 'lossy' columns are the Gaussian beam fraction
+    # outside each element's aperture at the closed orbit.
+    apertures: Union[Dict[str, List[float]], str, None] = Field(default=None)
+    emittance_norm_x: float = 2.5e-6
+    emittance_norm_y: float = 2.5e-6
+    dp_rms: float = 0.0
 
     # Runtime state (pydantic private attributes, not settable via config)
     _line: Optional[Any] = None  # xtrack Line for fast twiss calculations
@@ -904,7 +914,7 @@ class Environment(environment.Environment):
             if not name.endswith(SETPOINT_SUFFIX) and name != OPTICS_STABLE
         ]
         design_values = self.interface.get_values(
-            base_names, self._line, design_twiss, debug=self.debug
+            base_names, self._line, design_twiss, debug=self.debug, beam=self._loss_beam()
         )
         for name, value in design_values.items():
             if value is not None and np.isfinite(value):
@@ -960,6 +970,7 @@ class Environment(environment.Environment):
             setpoints=self._setpoints,
             debug=self.debug,
             design_twiss=self._design_twiss,
+            beam=self._loss_beam(),
         )
         if ORM_CHANNEL in observable_names:
             result[ORM_CHANNEL] = self._orm_mismatch()
@@ -968,6 +979,19 @@ class Environment(environment.Environment):
     # ------------------------------------------------------------------ #
     # Imperfect machines and model fitting (added 2026-11-16)
     # ------------------------------------------------------------------ #
+
+    def _loss_beam(self) -> Optional[dict]:
+        """Apertures and geometric emittances for the interface's loss columns."""
+        apertures = self.apertures
+        if isinstance(apertures, str):  # inline YAML, as the GUI's editor may hand it over
+            apertures = yaml.safe_load(apertures) if apertures.strip() else None
+        if not apertures:
+            return None
+        ref = self._line.particle_ref
+        beta_gamma = float(ref.p0c[0] / ref.mass0)
+        ex, ey = self.emittance_norm_x, self.emittance_norm_y
+        return {'apertures': [(p, float(a[0]), float(a[1])) for p, a in apertures.items()],
+                'emit_x': ex / beta_gamma, 'emit_y': ey / beta_gamma, 'dp': self.dp_rms}
 
     def _offer_extra_observables(self):
         type(self).observables.extend(
@@ -983,7 +1007,8 @@ class Environment(environment.Environment):
         missing = [b for b in self.interface.setpoint_bases(names) if b not in self._setpoints]
         if missing and self._design_twiss is not None:
             design = self.interface.get_values(missing, self._line, self._design_twiss,
-                                               design_twiss=self._design_twiss)
+                                               design_twiss=self._design_twiss,
+                                               beam=self._loss_beam())
             self._setpoints.update({k: float(v) for k, v in design.items()})
 
     def _orbit_response(self, line) -> np.ndarray:

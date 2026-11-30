@@ -309,6 +309,32 @@ it to paste in.
   trims and solenoid; source B has its own (`L:BTRM*`, `L:BSOL`) and its own source
   parameters (context variables). `development/ZZ_Archetype_Pacsys.yaml` also names
   source devices (a teaching example; probably exempt).
+- [x] **Main Injector and Recycler environments** (user, 2026-11-30: device names from
+  ad-lattices; tuning tasks later): `06_MIRR_MainInjector_Pacsys`, `06_MIRR_Recycler_Pacsys`
+  (shared code `plugins/device_table.py`, tables by `scripts/make_mirr_devices.py`,
+  `docs/mirr-environments.md`). DRAFT: ranges and guards for the hardware owners.
+  - [ ] Main Injector corrector settings are ramp tables: all 209 guarded. Writing them
+    needs indexed (ramp-table) settings in the interface, and the owners' word on what
+    element 0 does.
+  - [ ] BPMs read 999 between beam pulses: pick sample events per ring and cycle type.
+  - [ ] Tell the ad-lattices maintainers: 192 Recycler BPM names in the atlas are obsolete
+    in the device database (`R:VP606`, ...), though marked confirmed.
+  - [ ] Loss monitors per location, quads, sextupoles, RF, tune and chromaticity devices:
+    add with the tuning tasks.
+- [ ] **MI/RR tuning tasks in simulation** (user, 2026-11-30; three tasks outlined: tunes and
+  chromaticities along the ramp, Recycler trajectory with 3-bumps, 8 GeV line into the
+  Recycler matching). Lattices from an ad-lattices checkout by path, never copied (this
+  repo is public; those sections are not); losses by an optics proxy first.
+  - [x] Recycler trajectory: `scripts/make_mirr_sim_lattices.py`, template
+    `simulation/RR_Trajectory_sim_VirtualAccelerator_MADXSuite.yaml`, loss stand-in in the
+    simulation environment (`apertures`, `loss` columns). First run: half the loss in 30
+    steps.
+  - [ ] Realistic apertures (Lambertsons, collimators, injection and extraction) from the
+    experts; a longer run; the Main Injector smooth file.
+  - [ ] Tunes and chromaticities along the ramp: each breakpoint an 8 GeV snapshot (user);
+    loss stand-in from the chromatic tune footprint vs resonance lines.
+  - [ ] 8 GeV line into the Recycler: MI-8 line quads matched to the Recycler's optics at
+    injection (the line model ends about 13 m before LAM102).
 - [ ] **Booster templates for the other tasks** (plan set aside 2026-11-20, user's call:
   `docs/plans/booster-templates.md`): orbit, RF capture and RF transition (two), extraction,
   notching, tunes, and chromaticity against `03_Booster_Pacsys`, every logbook-named

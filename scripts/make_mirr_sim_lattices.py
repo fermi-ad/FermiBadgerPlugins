@@ -1,0 +1,197 @@
+"""Build local simulation lattices for Main Injector / Recycler tuning tasks from a checkout
+of fermi-ad/ad-lattices (internal). The lattices are not public, so the output goes to
+sim_configs/local/ (gitignored); only this script and the templates are in the repo.
+
+Recycler trajectory (sim_configs/local/Recycler/rr_trajectory.madx): the Recycler MAD-X
+model (sections/recycler/models/madx), flattened to one file at full precision (the
+simulation environment rewrites '=' to ':=' in that one file only, so CALLed files would
+stay frozen), plus closed 3-bump knobs. New term, 3-bump: three consecutive correctors of
+one plane kicked so the orbit moves only between the first and the last. Knob bump_<c>
+(mm): the bump's displacement at its middle corrector c. Kicks solved from the model's
+own orbit response: the three kicks that give 1 mm at c and zero position and angle just
+after the last corrector (the thin-kick formula from betas and phases leaked 0.5 % outside
+the bump here: the correctors have length). Bumps are centered on every
+other corrector of each plane (an untested choice that gives about 106 knobs; centering on
+every corrector would give twice as many, overlapping). Only orbit correctors with an ACNET
+name in the atlas's device map (R:Hnnn, R:Vnnn, R:VCnnn) are used, not the kickers MAD-X
+also types hkicker (K104B, ...). Each bump's closure is checked: a 1 mm bump must leave
+the orbit outside it below CLOSURE_TOL.
+
+Also writes the template tuning_templates/simulation/RR_Trajectory_sim_VirtualAccelerator_MADXSuite.yaml:
+the bumps as variables, hidden machine errors (random transverse quad offsets, seeded,
+--errors-rms-mm: 0.5 mm gives 2.1 mm (x) and 1.3 mm (y) rms orbit, peaks 5.3 mm), and the
+loss stand-in of the simulation environment (Gaussian beam fraction outside a nominal
+aperture at every gradient magnet and quad; APERTURE and the beam's EMITTANCE and DP are
+untested choices, the aperture not from the machine) as objective and observables, with
+sector sums standing in for the total loss monitors (TLMs).
+
+Run from the repo root:
+    pixi run python scripts/make_mirr_sim_lattices.py [--ad-lattices ~/Development/ad-lattices]
+        [--errors-seed 1] [--errors-rms-mm 0.5]
+"""
+import argparse
+import csv
+import os
+import re
+
+import numpy as np
+from cpymad.madx import Madx
+
+OUT = "sim_configs/local/Recycler/rr_trajectory.madx"
+TEMPLATE = "tuning_templates/simulation/RR_Trajectory_sim_VirtualAccelerator_MADXSuite.yaml"
+MAGNETS = r"^(g|h?s?qt?)\d"  # gradient magnets (arcs) and quads: where the loss stand-in counts
+APERTURE = [0.047, 0.021]  # m, half-apertures: nominal, NOT from the machine (untested)
+EMITTANCE = [2.5e-6, 2.5e-6]  # m, rms normalized (about 15 pi mm mrad at 95 %; untested)
+DP = 1e-3  # rms momentum spread (untested)
+SEQUENCE = "ring605_fodo"
+CLOSURE_TOL = 1e-5  # m, orbit outside a 1 mm bump: 1 %; the sextupoles leave about 0.1 %
+
+
+def load(ad_lattices):
+    src = os.path.join(ad_lattices, "sections/recycler/models/madx/lattice")
+    mad = Madx(stdout=False)
+    mad.chdir(src)
+    mad.call("recycler.madx")
+    mad.use(sequence=SEQUENCE)
+    devices = {}
+    with open(os.path.join(ad_lattices, "sections/recycler/shared/device_map.csv")) as f:
+        for r in csv.DictReader(f):
+            if r["device"]:
+                devices[r["element"].lower()] = r["device"]
+    return mad, devices
+
+
+def orbit(mad, kicks):
+    """The closed orbit (x, px, y, py by element) with these corrector kicks."""
+    for c, k in kicks.items():
+        mad.elements[c].kick = k
+    t = mad.twiss(sequence=SEQUENCE).dframe()
+    for c in kicks:
+        mad.elements[c].kick = 0.0
+    return t
+
+
+def bumps(mad, names, correctors, plane):
+    """{knob: [(corrector, kick per mm), x3]} for bumps centered on every other corrector."""
+    out, n, unit = {}, len(correctors), 1e-5
+    for i in range(0, n, 2):
+        trio = [correctors[i - 1], correctors[i], correctors[(i + 1) % n]]
+        after = names[(names.index(trio[2]) + 1) % len(names)]
+        # rows: position at the middle corrector, then position and angle after the last
+        R = np.array([[t[plane][trio[1]], t[plane][after], t[f"p{plane}"][after]]
+                      for t in (orbit(mad, {c: unit}) for c in trio)]).T / unit
+        kicks = np.linalg.solve(R, [1e-3, 0.0, 0.0])
+        out[f"bump_{trio[1]}"] = list(zip(trio, kicks))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--ad-lattices", default=os.path.expanduser("~/Development/ad-lattices"))
+    ap.add_argument("--errors-seed", type=int, default=1)
+    ap.add_argument("--errors-rms-mm", type=float, default=0.5)
+    a = ap.parse_args()
+    mad, devices = load(a.ad_lattices)
+    tw = mad.twiss(sequence=SEQUENCE).dframe()
+    names = list(tw.index)
+    knobs = {}
+    for plane, kind in (("x", "hkicker"), ("y", "vkicker")):
+        corr = [e for e in tw.index[tw.keyword == kind]  # orbit correctors, not the kickers
+                if re.match(r"R:(H|V|VC)\d{3}$", devices.get(e.split(":")[0], ""))]
+        knobs |= bumps(mad, names, corr, plane)
+
+    # closure check, on the original lattice: each 1 mm bump alone
+    worst = 0.0
+    for knob, terms in knobs.items():
+        t = orbit(mad, dict(terms))
+        plane = "x" if knob.startswith("bump_h") else "y"
+        idx = list(t.index)
+        first, last = idx.index(terms[0][0]), idx.index(terms[2][0])
+        inside = np.zeros(len(idx), bool)
+        if first < last:
+            inside[first:last + 1] = True
+        else:  # wraps past the ring's start
+            inside[first:] = True
+            inside[:last + 1] = True
+        leak = float(np.max(np.abs(t[plane].to_numpy()[~inside])))
+        peak = float(t[plane][terms[1][0]])
+        assert leak < CLOSURE_TOL and abs(peak - 1e-3) < 1e-5, (knob, leak, peak)
+        worst = max(worst, leak)
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    mad.input('set, format="25.17g";')
+    mad.command.save(sequence=SEQUENCE, file=os.path.abspath(OUT), beam=True)
+    lines = ["", "! 3-bump knobs (scripts/make_mirr_sim_lattices.py): bump_<c> mm at corrector c"]
+    lines += [f"{k} = 0;" for k in knobs]
+    terms = {}
+    for knob, ts in knobs.items():
+        for c, k in ts:
+            terms.setdefault(c, []).append(f"({float(k):.17g})*{knob}")
+    lines += [f"{c}, kick := {' + '.join(t)};" for c, t in terms.items()]  # "c->kick :=" stays 0 in MAD-X
+    with open(OUT, "a") as f:
+        f.write("\n".join(lines) + "\n")
+    nh = sum(k.startswith("bump_h") for k in knobs)
+    print(f"wrote {OUT}: {nh} horizontal and {len(knobs) - nh} vertical 3-bump knobs, "
+          f"closure checked: worst leak {worst * 1e6:.2f} um outside a 1 mm bump")
+
+    rng = np.random.default_rng(a.errors_seed)
+    quads = [e for e in tw.index[tw.keyword == "quadrupole"] if "[" not in e]  # not repeats
+    errors = {f"{q}.shift_{ax}": float(f"{rng.normal(0, a.errors_rms_mm * 1e-3):.3e}")
+              for q in quads for ax in ("x", "y")}
+    write_template(sorted(knobs, key=lambda k: names.index(k.removeprefix("bump_"))), errors,
+                   a.errors_rms_mm, a.errors_seed)
+    print(f"wrote {TEMPLATE}: {len(knobs)} variables, {len(errors)} hidden quad offsets")
+
+
+def write_template(knobs, errors, rms_mm, seed):
+    import yaml
+    total = f"total(loss@{MAGNETS})"
+    tlms = [f"total(loss@^(g|h?s?qt?){d}\\d\\d)" for d in "123456"]
+    observables = [f"sumsq(loss@{MAGNETS})", f"max(loss@{MAGNETS})", *tlms,
+                   "rms(x@^hp)", "rms(y@^vp)"]
+    t = {
+        "badger_version": "1.6.0",
+        "name": "RR_Trajectory_sim",
+        "description": (
+            "Recycler trajectory with closed 3-bumps (simulation; the tuning task outlined "
+            "2026-11-30: 3-bumps to minimize losses, about 108 parameters).\n"
+            f"Objective: {total} MINIMIZE, the summed loss stand-in over the gradient magnets "
+            "and quads: the Gaussian beam fraction outside a nominal aperture "
+            f"({APERTURE[0] * 1e3:g} x {APERTURE[1] * 1e3:g} mm half), an optics proxy, not "
+            "tracking, and not the machine's apertures.\n"
+            f"Variables: {len(knobs)} closed 3-bumps bump_<c> (mm at corrector c), centered on "
+            "every other corrector of each plane, -5 to 5 mm.\n"
+            f"Machine errors (hidden): every quad offset at random, {rms_mm} mm rms per plane "
+            f"(seed {seed}); about 2 mm rms orbit and 27 times the error-free loss.\n"
+            "Observables: sum of squares and maximum of the local losses; per-sector sums "
+            "(1xx ... 6xx) standing in for the TLMs; rms orbit.\n"
+            "Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py "
+            "(from an ad-lattices checkout; not public).\n"),
+        "relative_to_current": False,
+        "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
+        "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},
+        "additional_variables": list(knobs),  # the GUI offers them only so (another lattice's)
+        "generator": {"name": "expected_improvement", "max_travel_distances": None,
+                      "numerical_optimizer": {"name": "LBFGS", "n_restarts": 5, "max_iter": 1000,
+                                              "max_time": 2.0},
+                      "turbo_controller": {"name": "OptimizeTurboController"}},
+        "initial_point_actions": [{"type": "add_curr"},
+                                  {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
+        "environment": {"name": "99_Sim_VirtualAccelerator_MADXSuite", "params": {
+            "lattice_filename": OUT, "sequence_name": SEQUENCE, "rel_range": 0.1,
+            "zero_half_range": 5.0, "debug": False,
+            "apertures": {MAGNETS: APERTURE}, "emittance_norm_x": EMITTANCE[0],
+            "emittance_norm_y": EMITTANCE[1], "dp_rms": DP,
+            "machine_errors": errors, "extra_observables": [total, *observables]}},
+        "vocs": {
+            "variables": {k: [-5.0, 5.0] for k in knobs},
+            "objectives": {total: "MINIMIZE"},
+            "constraints": {"optics_stable": ["GREATER_THAN", 0.5]},
+            "observables": observables, "constants": {}},
+    }
+    with open(TEMPLATE, "w") as f:
+        yaml.safe_dump(t, f, sort_keys=False, width=100)
+
+
+if __name__ == "__main__":
+    main()

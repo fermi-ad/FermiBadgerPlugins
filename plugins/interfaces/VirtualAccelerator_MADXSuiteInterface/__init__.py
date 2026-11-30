@@ -23,6 +23,15 @@ quantity by name:
 - 'sum(<channel>,<channel>,...)': the sum of other channels, any of them
   '-SETPOINT' channels, e.g. 'sum(dqx-SETPOINT,dqy-SETPOINT)' (one objective
   from two squared errors).
+
+Loss stand-in (added 2026-11-30): an optics proxy, not tracking. With the
+environment's apertures set, the columns 'lossx', 'lossy' and 'loss' give, at each
+element with an aperture, the fraction of a Gaussian beam (rms size sqrt(emit beta +
+(D dp)^2), centred on the closed orbit) outside the half-aperture in x, in y, and in
+either (1 - (1 - fx)(1 - fy)); 0 where an element has no aperture. Use them in a
+statistic, 'total(loss@^q)' (the sum; 'sumsq' the sum of squares) or 'max(loss@.)',
+or at one element, 'q620a.loss'. The beam's shape and the apertures are inputs, so
+the numbers are only as good as those.
 """
 
 import logging
@@ -42,7 +51,10 @@ STATS = {
     'max': lambda v: float(np.max(v)),
     'min': lambda v: float(np.min(v)),
     'maxabs': lambda v: float(np.max(np.abs(v))),
+    'total': lambda v: float(np.sum(v)),  # not 'sum': sum(...) adds channels
+    'sumsq': lambda v: float(np.sum(np.square(v))),
 }
+LOSS_COLUMNS = ('loss', 'lossx', 'lossy')
 STAT_CHANNEL = re.compile(r'^(' + '|'.join(STATS) + r')\((\w+)@(.+)\)$')
 PHASE_CHANNEL = re.compile(r'^phase_([xy])\(([\w.$]+),([\w.$]+)\)$')
 SUM_CHANNEL = re.compile(r'^sum\((.+)\)$')
@@ -102,6 +114,7 @@ class Interface(interface.Interface):
         setpoints: Optional[dict[str, float]] = None,
         debug: bool = False,
         design_twiss=None,
+        beam: Optional[dict] = None,
     ) -> dict[str, float]:
         """Read observable channels from the twiss results.
 
@@ -109,8 +122,10 @@ class Interface(interface.Interface):
         (value - setpoints[name])**2, suitable as a minimization objective.
         If the twiss is None (unstable optics), twiss-derived channels
         return NaN so the optimizer can penalize the point.  design_twiss is
-        needed only by the beta-beat columns.
+        needed only by the beta-beat columns; beam (apertures, emittances, dp)
+        only by the loss columns.
         """
+        self._beam = beam
         if line is None:
             raise ValueError(
                 'get_values() requires the xtrack Line; the environment '
@@ -164,6 +179,32 @@ class Interface(interface.Interface):
             )
         return (value - setpoints[base_name]) ** 2
 
+    def _loss(self, twiss, column: str):
+        """Per-element Gaussian beam fraction outside the aperture (see the module)."""
+        from scipy.special import ndtr
+        beam = getattr(self, '_beam', None)
+        if not beam or not beam.get('apertures'):
+            raise ValueError(f"'{column}' needs the environment's 'apertures' parameter")
+        names = tuple(twiss.name)
+        key = ('apertures', tuple(map(tuple, beam['apertures'])), hash(names))
+        if key not in _MASKS:  # half-apertures per row: first matching regex wins
+            ax, ay = np.full(len(names), np.inf), np.full(len(names), np.inf)
+            for pattern, hx, hy in beam['apertures']:
+                rows = np.isinf(ax) & np.array([bool(re.search(pattern, n)) for n in names])
+                ax[rows], ay[rows] = hx, hy
+            _MASKS[key] = (ax, ay)
+        ax, ay = _MASKS[key]
+        dp = beam.get('dp', 0.0)
+
+        def outside(pos, beta, disp, emit, half):
+            sigma = np.sqrt(emit * beta + (disp * dp) ** 2)
+            with np.errstate(invalid='ignore'):
+                f = ndtr(-(half - pos) / sigma) + ndtr(-(half + pos) / sigma)
+            return np.where(np.isinf(half), 0.0, f)
+        fx = outside(twiss.x, twiss.betx, twiss.dx, beam['emit_x'], ax)
+        fy = outside(twiss.y, twiss.bety, twiss.dy, beam['emit_y'], ay)
+        return {'lossx': fx, 'lossy': fy, 'loss': 1 - (1 - fx) * (1 - fy)}[column]
+
     def _element_mask(self, twiss, pattern: str):
         """Rows of the twiss table whose element names match the regex (cached)."""
         key = (pattern, hash(tuple(twiss.name)))
@@ -185,7 +226,9 @@ class Interface(interface.Interface):
             if twiss is None:
                 return float('nan')
             mask = self._element_mask(twiss, pattern)
-            if column in BEAT_COLUMNS:
+            if column in LOSS_COLUMNS:
+                values = self._loss(twiss, column)[mask]
+            elif column in BEAT_COLUMNS:
                 if design_twiss is None:
                     raise ValueError(f"'{name}' needs the design twiss")
                 beta = BEAT_COLUMNS[column]
@@ -223,6 +266,8 @@ class Interface(interface.Interface):
             element_name, attr = name.split('.', 1)
             if twiss is None:
                 return float('nan')
+            if attr in LOSS_COLUMNS:
+                return float(self._loss(twiss, attr)[list(twiss.name).index(element_name)])
             try:
                 return float(twiss[attr, element_name])
             except KeyError:
