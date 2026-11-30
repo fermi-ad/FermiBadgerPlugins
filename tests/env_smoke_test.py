@@ -44,6 +44,9 @@ def smoke(env_name):
         lo, hi = E.variables[dev]
         fb.set_reading(f"{dev}.SETTING", (lo + hi) / 2)  # start mid-range; an environment
         fb.set_reading(f"{dev}@i", (lo + hi) / 2)        # may read either the setting or the reading
+    # reads: any three; the write: the first one the environment does not guard (a
+    # table-driven environment refuses its guarded settings, plugins/device_table.py)
+    unguarded = [v for v in variables if v not in getattr(E, "guarded", {})]
     variables = variables[:3]
     observables = [o for o in E.observables if plain(o)][:3]
     events = getattr(env, "sample_events", {})
@@ -55,10 +58,12 @@ def smoke(env_name):
         if variables:
             got = env.get_variables(variables)
             assert sorted(got) == sorted(variables), got
-            lo = E.variables[variables[0]][0]
-            env.set_variables({variables[0]: lo})
-            written = fb.get_written_value(f"{variables[0]}.SETTING")
-            assert written == (lo if writes else None), (variables[0], written, lo, writes)
+            target = unguarded[0] if unguarded else None
+            if target:
+                lo = E.variables[target][0]
+                env.set_variables({target: lo})
+                written = fb.get_written_value(f"{target}.SETTING")
+                assert written == (lo if writes else None), (target, written, lo, writes)
         if observables:
             got = env.get_observables(list(observables))
             assert sorted(got) == sorted(observables), got

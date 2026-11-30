@@ -22,7 +22,8 @@ Run from the repo root (FNAL network or VPN):
         [--period L:C7PHAS.SETTING=360] [--end 2026-11-19] [--days 90]
         [--out logs/logger_ranges]
 Daily summaries are cached in <out>/<device>.csv (one row per day; days already there are
-not pulled again).
+not pulled again), saved day by day. A request that fails outright (network down) stops
+the run without recording that day; rerun to continue.
 """
 import argparse
 import datetime as dt
@@ -58,9 +59,14 @@ def day_row(day, values, rng, period=None):
     return row, (v if v.size <= SAMPLE else rng.choice(v, SAMPLE, replace=False))
 
 
+class ReadFailed(RuntimeError):
+    """A logger request failed outright (network down, timeout): not the same as no data."""
+
+
 def read_day(get_many, devices, t1, t2):
     """{device: (times in s, values)} for one day: all devices in one bare-DRF read, then
-    the other events for those that came back empty."""
+    the other events for those that came back empty. A request that fails outright raises
+    ReadFailed, so the day is not recorded as empty."""
     out, pending = {}, list(devices)
     for ev in EVENTS:
         if not pending:
@@ -68,10 +74,9 @@ def read_day(get_many, devices, t1, t2):
         drfs = [f"{d}{'@' + ev if ev else ''}<-LOGGER:{t1}:{t2}" for d in pending]
         try:
             readings = get_many(drfs, timeout=300)
-        except Exception as error:  # noqa: BLE001  a failed read is reported, not fatal
-            print(f"  {dt.datetime.fromtimestamp(t1 / 1000):%Y-%m-%d} {ev!r}: {error}"[:200],
-                  file=sys.stderr)
-            readings = [None] * len(drfs)
+        except Exception as error:  # noqa: BLE001
+            raise ReadFailed(f"{dt.datetime.fromtimestamp(t1 / 1000):%Y-%m-%d} {ev!r}: "
+                             f"{error}"[:200]) from error
         still = []
         for d, r in zip(pending, readings):
             val = r.value if r is not None and getattr(r, "ok", False) else None
@@ -99,7 +104,6 @@ def main():
     days = [(end - dt.timedelta(days=k)).date().isoformat() for k in range(a.days, 0, -1)]
     path = {d: os.path.join(a.out, d.replace(":", "_") + ".csv") for d in a.devices}
     cached = {d: pd.read_csv(p) if os.path.exists(p) else pd.DataFrame() for d, p in path.items()}
-    samples = {d: [] for d in a.devices}
     get_many = None
     for day in days:
         todo = [d for d in a.devices if cached[d].empty or day not in set(cached[d]["day"])]
@@ -107,19 +111,20 @@ def main():
             continue
         get_many = get_many or guarded_get_many()
         t1 = int(dt.datetime.fromisoformat(day).timestamp() * 1000)
-        got = read_day(get_many, todo, t1, t1 + DAY_MS)
+        try:
+            got = read_day(get_many, todo, t1, t1 + DAY_MS)
+        except ReadFailed as error:  # the network is likely down for the days after it too
+            sys.exit(f"stopped: {error}. Days so far are cached; rerun to continue.")
         for d in todo:
             row, sample = day_row(day, got.get(d, ((), ()))[1], rng, periods.get(d))
             row = row or {"day": day, "n": 0}
             cached[d] = pd.concat([cached[d], pd.DataFrame([row])], ignore_index=True)
-            samples[d].append(pd.DataFrame({"day": day, "value": sample}))
+            # saved day by day, so an interrupted run keeps what it has read
+            cached[d].sort_values("day").to_csv(path[d], index=False)
+            s = path[d].replace(".csv", "_sample.csv.gz")  # appended: one gzip member a day
+            pd.DataFrame({"day": day, "value": sample}).to_csv(
+                s, mode="a", header=not os.path.exists(s), index=False, compression="gzip")
         print(f"{day}: {len(got)}/{len(todo)} devices with data", flush=True)
-    for d in a.devices:
-        cached[d].sort_values("day").to_csv(path[d], index=False)
-        s = path[d].replace(".csv", "_sample.csv.gz")
-        old = [pd.read_csv(s)] if os.path.exists(s) else []
-        pd.concat(old + samples[d] + [pd.DataFrame(columns=["day", "value"])],
-                  ignore_index=True).to_csv(s, index=False)
     rows = []
     for d in a.devices:
         c = cached[d][cached[d]["day"].isin(days) & (cached[d]["n"] > 0)]

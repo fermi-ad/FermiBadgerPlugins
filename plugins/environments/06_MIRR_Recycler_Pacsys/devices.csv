@@ -1,0 +1,622 @@
+device,role,kind,beam_order,description,units,lo,hi,range_source,logged_p1,logged_p50,logged_p99,logged_last,logged_days,change_days,change_fraction,sets_days,sets_max_day,auto_written,ramp_table,source,notes
+R:VP605,observable,bpm_v,0,RR Vert Position at Q605,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP606,observable,bpm_h,1,RR Horz Position at Q606,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H606,variable,corr_h,2,RR Horz Dipole @ 606,Unit,-0.42756,0.127868,logged,-0.30756,-0.210285,0.00786781,-0.214577,90.0,90.0,0.9292,4.0,108.0,False,False,ad-lattices,
+R:VP606,excluded,bpm_v,3,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP607,excluded,bpm_h,4,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V607,variable,corr_v,5,RR Vert Dipole @ 607,Unit,-0.415295,0.563711,logged,-0.252128,0.0658035,0.400543,-0.21708,90.0,90.0,0.9326,5.0,143.0,False,False,ad-lattices,
+R:VP607,observable,bpm_v,6,RR Vert Position at Q607,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H608,variable,corr_h,7,RR Horz Dipole @ 608,Unit,-1.12984,0.241846,logged,-0.901222,-0.530005,0.0132322,-0.67699,90.0,90.0,0.9528,4.0,72.0,False,False,ad-lattices,
+R:HP608,observable,bpm_h,8,RR Horz Position at Q608,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP609,excluded,bpm_h,9,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VP609,observable,bpm_v,10,RR Vert Position at Q609,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:V609,variable,corr_v,11,RR Vert Dipole @ 609,Unit,-0.804565,2.10461,logged,-0.319702,1.35608,1.61975,1.35461,90.0,90.0,0.8431,6.0,108.0,False,False,ad-lattices,
+R:HP610,observable,bpm_h,12,RR Horz Position at Q610,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H610,variable,corr_h,13,RR Horz Dipole @ 610,Unit,-0.477539,0.390381,logged,-0.332886,0.197388,0.245728,0.110962,90.0,90.0,0.7812,6.0,954.0,False,False,ad-lattices,
+R:VP610,excluded,bpm_v,14,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VC611,variable,corr_v,15,Collimator Trim at 611,Unit,-0.18375,0.14325,logged,-0.06375,0.009,0.02325,0.01125,90.0,90.0,0.5185,6.0,6.0,False,False,ad-lattices,
+R:HP611,excluded,bpm_h,16,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V611,variable,corr_v,17,RR Vert Dipole @ 611,Unit,-2.25183,0.437622,logged,-1.80359,-1.47693,-0.0106201,-1.81384,90.0,90.0,0.7924,10.0,668.0,False,False,ad-lattices,
+R:VP611,observable,bpm_v,18,RR Vert Position at Q611,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP612,observable,bpm_h,19,RR Horz Position at Q612,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H612,variable,corr_h,20,RR Horz Dipole @ 612,Unit,-0.586304,1.07483,logged,-0.309448,0.685181,0.797974,0.714478,90.0,90.0,0.6613,5.0,954.0,False,False,ad-lattices,
+R:VP612,excluded,bpm_v,21,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VC613,variable,corr_v,22,RR collimator trim,UNIT,-0.204,0.129,logged,-0.084,0.0,0.009,-0.006,90.0,90.0,0.5696,6.0,3.0,False,False,ad-lattices,
+R:VP613,observable,bpm_v,23,RR Vert Position at Q613,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:V613,variable,corr_v,24,RR Vert Dipole @ 613,Unit,-2.08337,0.50061,logged,-1.65271,-1.54724,0.0699463,-1.46521,90.0,90.0,0.4604,9.0,668.0,False,False,ad-lattices,
+R:HP614,observable,bpm_h,25,RR Horz Position at Q614,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H614,variable,corr_h,26,RR Horz Dipole @ 614,Unit,-0.262939,1.2334,logged,-0.0135498,0.925415,0.984009,0.837524,90.0,90.0,0.4264,5.0,954.0,False,False,ad-lattices,
+R:VP614,excluded,bpm_v,27,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP615,excluded,bpm_h,28,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V615,variable,corr_v,29,RR Vert Dipole @ 615,Unit,-1.98523,0.502075,logged,-1.57068,-1.38318,0.0875244,-1.54724,90.0,90.0,0.309,8.0,796.0,False,False,ad-lattices,
+R:VP615,observable,bpm_v,30,RR Vert Position at Q615,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:VC615,variable,corr_v,31,RR Collimator Trim,UNIT,-0.132,0.177,logged,-0.012,0.01425,0.057,-0.00825,90.0,90.0,0.9366,6.0,3.0,False,False,ad-lattices,
+R:HP616,observable,bpm_h,32,RR Horz Position at Q616,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H616,variable,corr_h,33,RR Horz Dipole @ 616,Unit,-1.02869,0.289673,logged,-0.80896,-0.750366,0.0699463,-0.744507,90.0,90.0,0.2618,4.0,3.0,False,False,ad-lattices,
+R:VC617,variable,corr_v,34,RR Collimator Trim,UNIT,-0.18075,0.17625,logged,-0.06075,0.012,0.05625,0.01275,90.0,90.0,0.7304,6.0,3.0,False,False,ad-lattices,
+R:V617,variable,corr_v,35,RR Vert Dipole @ 617,Unit,-0.337163,0.140874,logged,-0.217163,-0.13147,0.020874,-0.158569,90.0,90.0,0.4346,8.0,217.0,False,False,ad-lattices,
+R:VP617,observable,bpm_v,36,RR Vert Position at Q617,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP618,observable,bpm_h,37,RR Horz Position at Q618,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H618,variable,corr_h,38,RR Horz Dipole @ 618,Unit,-0.408142,2.11322,logged,0.012085,1.49231,1.69299,1.49377,90.0,90.0,0.4003,5.0,557.0,False,False,ad-lattices,
+R:VP618,excluded,bpm_v,39,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VC619,variable,corr_v,40,RR Collimator Trim,UNIT,-0.144,0.3105,logged,-0.024,0.0135,0.1905,0.009,90.0,90.0,0.9441,6.0,3.0,False,False,ad-lattices,
+R:HP619,excluded,bpm_h,41,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V619,variable,corr_v,42,RR Vert Dipole @ 619,Unit,-1.77576,0.439087,logged,-1.40662,-1.33044,0.0699463,-1.27185,90.0,90.0,0.4576,6.0,128.0,False,False,ad-lattices,
+R:VP619,observable,bpm_v,43,RR Vert Position at Q619,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP620,observable,bpm_h,44,RR Horz Position at Q620,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H620,variable,corr_h,45,RR Horz Dipole @ 620,Unit,-0.139409,0.482915,logged,-0.0194092,0.304321,0.362915,0.310181,90.0,90.0,0.5667,5.0,557.0,False,False,ad-lattices,
+R:VP620,excluded,bpm_v,46,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP621,excluded,bpm_h,47,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V621,variable,corr_v,48,RR Vert Dipole @ 621,Unit,-1.19073,0.326477,logged,-0.937866,-0.890991,0.0736084,-0.879272,90.0,90.0,0.459,5.0,98.0,False,False,ad-lattices,
+R:VP621,observable,bpm_v,49,RR Vert Position at Q621,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP622,observable,bpm_h,50,RR Horz Position at Q622,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H622,variable,corr_h,51,RR Horz Dipole @ 622,Unit,-0.0910693,0.611821,logged,0.0289307,0.204712,0.491821,0.22229,90.0,90.0,0.3681,5.0,557.0,False,False,ad-lattices,
+R:VP622,excluded,bpm_v,52,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP623,excluded,bpm_h,53,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VP623,observable,bpm_v,54,RR Vert Position at Q623,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:V623,variable,corr_v,55,RR Vert Dipole @ 623,Unit,-0.518921,0.201782,logged,-0.398804,-0.328491,0.081665,-0.346069,90.0,90.0,0.2781,4.0,3.0,False,False,ad-lattices,
+R:HP624,observable,bpm_h,56,RR Horz Position at Q624,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H624,variable,corr_h,57,RR Horz Dipole @ 624,Unit,-2.43347,0.563599,logged,-1.93396,-1.78162,0.0640869,-1.81091,90.0,90.0,0.35,4.0,3.0,False,False,ad-lattices,
+R:VP624,excluded,bpm_v,58,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP625,excluded,bpm_h,59,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V625,variable,corr_v,60,RR Vert Dipole @ 625,Unit,-0.956543,0.280518,logged,-0.750366,-0.703491,0.0743408,-0.709351,90.0,90.0,0.4607,4.0,3.0,False,False,ad-lattices,
+R:VP625,observable,bpm_v,61,RR Vert Position at Q625,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP626,observable,bpm_h,62,RR Horz Position at Q626,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H626,variable,corr_h,63,RR Horz Dipole @ 626,Unit,-0.602783,2.89746,logged,-0.0194092,1.96252,2.31409,1.91565,90.0,90.0,0.41,4.0,3.0,False,False,ad-lattices,
+R:VP626,excluded,bpm_v,64,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP627,excluded,bpm_h,65,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V627,variable,corr_v,66,RR Vert Dipole @ 627,Unit,-0.315308,1.50403,logged,-0.012085,0.960571,1.20081,1.20667,90.0,90.0,0.4405,4.0,3.0,False,False,ad-lattices,
+R:VP627,observable,bpm_v,67,RR Vert Position at Q627,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP628,observable,bpm_h,68,RR HORZ POSITION AT Q628,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H628,variable,corr_h,69,RR Horz Dipole @ 628,Unit,-0.595825,0.186401,logged,-0.465454,-0.413086,0.0560303,-0.404663,90.0,90.0,0.5468,3.0,3.0,False,False,ad-lattices,
+R:VP628,excluded,bpm_v,70,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP629,excluded,bpm_h,71,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V629,variable,corr_v,72,RR Vert Dipole @ 629,Unit,-0.348724,1.69968,logged,-0.00732422,0.866821,1.35828,0.849243,90.0,90.0,0.5942,5.0,191.0,False,False,ad-lattices,
+R:VP629,observable,bpm_v,73,RR VERT POSITION AT Q629,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP630,observable,bpm_h,74,RR HORZ POSITION AT Q630,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H630,variable,corr_h,75,RR Horz Dipole @ 630,Unit,-0.550049,2.66895,logged,-0.0135498,1.79846,2.13245,1.75745,90.0,90.0,0.35,4.0,3.0,False,False,ad-lattices,
+R:VP630,excluded,bpm_v,76,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP631,excluded,bpm_h,77,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V631,variable,corr_v,78,RR Vert Dipole @ 631,Unit,-2.01013,0.485962,logged,-1.59412,-0.709351,0.0699463,-0.656616,90.0,90.0,0.3569,5.0,191.0,False,False,ad-lattices,
+R:VP631,observable,bpm_v,79,RR VERT POSITION AT Q631,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP632,observable,bpm_h,80,RR HORZ POSITION AT Q632,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H632,variable,corr_h,81,RR Horz Dipole @ 632,Unit,-0.581451,2.83694,logged,-0.0117188,2.03064,2.26721,2.22034,90.0,90.0,0.4924,4.0,3.0,False,False,ad-lattices,
+R:VP632,excluded,bpm_v,82,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP633,excluded,bpm_h,83,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V633,variable,corr_v,84,RR Vert Dipole @ 633,Unit,-0.802551,0.53009,logged,-0.580444,-0.0318604,0.307983,-0.557007,90.0,90.0,0.4646,6.0,1173.0,False,False,ad-lattices,
+R:VP633,observable,bpm_v,85,RR VERT POSITION AT Q633,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP634,observable,bpm_h,86,RR HORZ POSITION AT Q634,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H634,variable,corr_h,87,RR Horz Dipole @ 634,Unit,-0.384155,2.12952,logged,0.03479,1.45276,1.71057,1.4176,90.0,90.0,0.3532,4.0,3.0,False,False,ad-lattices,
+R:VP634,excluded,bpm_v,88,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP635,excluded,bpm_h,89,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V635,variable,corr_v,90,RR Vert Dipole @ 635,Unit,-0.33728,1.50842,logged,-0.0296631,0.685181,1.20081,0.749634,90.0,90.0,0.2812,5.0,1173.0,False,False,ad-lattices,
+R:VP635,observable,bpm_v,91,RR VERT POSITION AT Q635,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP636,observable,bpm_h,92,RR HORZ POSITION AT Q636,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H636,variable,corr_h,93,RR Horz Dipole @ 636,Unit,-0.425171,1.98303,logged,-0.0238037,1.30042,1.58167,1.24182,90.0,90.0,0.4223,7.0,9.0,False,False,ad-lattices,
+R:VP636,excluded,bpm_v,94,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP637,excluded,bpm_h,95,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V637,variable,corr_v,96,RR Vert Dipole @ 637,Unit,-1.13269,0.563599,logged,-0.849976,-0.217163,0.280884,-0.199585,90.0,90.0,0.4083,8.0,1173.0,False,False,ad-lattices,
+R:VP637,observable,bpm_v,97,RR VERT POSITION AT Q637,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP638,observable,bpm_h,98,RR HORZ POSITION AT Q638,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H638,variable,corr_h,99,RR Horz Dipole @ 638,Unit,-0.343022,0.137212,logged,-0.223022,-0.0179443,0.0172119,-0.199585,90.0,90.0,0.4196,7.0,9.0,False,False,ad-lattices,
+R:VP638,excluded,bpm_v,100,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP639,excluded,bpm_h,101,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V639,variable,corr_v,102,RR Vert Dipole @ 639,Unit,-1.62781,0.332153,logged,-1.30115,-0.797241,0.00549316,-1.21912,90.0,90.0,0.4135,7.0,8.0,False,False,ad-lattices,
+R:VP639,observable,bpm_v,103,RR VERT POSITION AT Q639,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP640,observable,bpm_h,104,RR HORZ POSITION AT Q640,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H640,variable,corr_h,105,RR Horz Dipole @ 640,Unit,-0.555542,2.74036,logged,-0.00622559,1.74573,2.19104,1.66956,90.0,90.0,0.2848,7.0,8.0,False,False,ad-lattices,
+R:VP640,excluded,bpm_v,106,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP641,excluded,bpm_h,107,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V641,variable,corr_v,108,RR Vert Dipole @ 641,Unit,-0.688843,3.52332,logged,0.0131836,2.15918,2.82129,2.58691,90.0,90.0,0.7227,10.0,1041.0,False,False,ad-lattices,
+R:VP641,observable,bpm_v,109,RR VERT POSITION AT Q641,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP100,observable,bpm_h,110,RR HORZ POSITION AT Q100,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H100,variable,corr_h,111,RR Horz Dipole @ 100,Unit,-0.750732,0.853271,logged,-0.483398,0.109863,0.585938,0.228516,90.0,90.0,0.7236,12.0,6112.0,False,False,ad-lattices,
+R:VP100,excluded,bpm_v,112,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP101,excluded,bpm_h,113,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V101,variable,corr_v,114,RR Vert Dipole @ 101,Unit,-1.09314,0.227417,logged,-0.873047,-0.732422,0.00732422,-0.597656,90.0,90.0,0.6723,11.0,3361.0,False,False,ad-lattices,
+R:VP101,observable,bpm_v,115,RR VERT POSITION AT Q101,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H102,variable,corr_h,116,RR Horz Dipole @ 102,Unit,-0.305054,1.55164,logged,0.00439453,1.03125,1.24219,1.08984,90.0,90.0,0.6972,12.0,6112.0,False,False,ad-lattices,
+R:HP102,observable,bpm_h,117,RR HORZ POSITION AT Q102,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:VP102,excluded,bpm_v,118,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP103,excluded,bpm_h,119,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V103,variable,corr_v,120,RR Vert Dipole @ 103,Unit,-4.75122,1.0188,logged,-3.78955,-3.50391,0.0571289,-3.49072,90.0,90.0,0.6754,11.0,3361.0,False,False,ad-lattices,
+R:VP103,observable,bpm_v,121,RR VERT POSITION AT Q103,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H104,variable,corr_h,122,RR Horz Dipole @ 104,Unit,-0.592529,3.05933,logged,0.0161133,1.93359,2.45068,1.79736,90.0,90.0,0.6451,12.0,6112.0,False,True,ad-lattices,
+R:HP104,observable,bpm_h,123,RR HORZ POSITION AT Q104,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:VP104,excluded,bpm_v,124,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP105,excluded,bpm_h,125,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V105,variable,corr_v,126,RR Vert Dipole @ 105,Unit,-0.162598,0.936035,logged,0.0205078,0.518555,0.75293,0.741211,90.0,90.0,0.6785,11.0,2320.0,False,False,ad-lattices,
+R:VP105,observable,bpm_v,127,RR VERT POSITION AT Q105,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP106,observable,bpm_h,128,RR HORZ POSITION AT Q106,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H106,variable,corr_h,129,RR Horz Dipole @ 106,Unit,-1.20923,4.05103,logged,-0.33252,0.00732422,3.17432,3.02783,90.0,90.0,0.8778,8.0,49.0,False,True,ad-lattices,
+R:VP106,excluded,bpm_v,130,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP107,excluded,bpm_h,131,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V107,variable,corr_v,132,RR Vert Dipole @ 107,Unit,-0.554443,2.58765,logged,-0.0307617,0.65332,2.06396,1.97021,90.0,90.0,0.6556,11.0,1722.0,False,False,ad-lattices,
+R:VP107,observable,bpm_v,133,RR HORZ POSITION AT Q107,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP108,observable,bpm_h,134,RR VERT POSITION AT Q108,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H108,variable,corr_h,135,RR Horz Dipole @ 108,Unit,-0.733868,0.352438,logged,-0.552817,-0.019043,0.171387,-0.51709,90.0,90.0,0.666,8.0,49.0,False,False,ad-lattices,
+R:VP108,excluded,bpm_v,136,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP109,excluded,bpm_h,137,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V109,variable,corr_v,138,RR Vert Dipole @ 109,Unit,-0.237671,0.546753,logged,-0.106934,0.363281,0.416016,0.389648,90.0,90.0,0.6803,11.0,1722.0,False,False,ad-lattices,
+R:VP109,observable,bpm_v,139,RR HORZ POSITION AT Q109,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP110,observable,bpm_h,140,RR VERT POSITION AT Q110,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H110,variable,corr_h,141,RR Horz Dipole @ 110,Unit,-1.82007,2.78101,logged,-1.05322,-0.00732422,2.01416,2.0127,90.0,90.0,0.6722,8.0,49.0,False,False,ad-lattices,
+R:VP110,excluded,bpm_v,142,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP111,excluded,bpm_h,143,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V111,variable,corr_v,144,RR Vert Dipole @ 111,Unit,-2.51624,0.487427,logged,-2.01562,-1.38281,-0.0131836,-1.41211,90.0,90.0,0.7088,10.0,1722.0,False,False,ad-lattices,
+R:VP111,observable,bpm_v,145,RR HORZ POSITION AT Q111,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP112,observable,bpm_h,146,RR VERT POSITION AT Q112,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H112,variable,corr_h,147,RR Horz Dipole @ 112,Unit,-0.240967,1.38062,logged,0.0292969,0.84668,1.11035,0.829102,90.0,90.0,0.6896,7.0,9.0,False,False,ad-lattices,
+R:VP112,excluded,bpm_v,148,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP113,excluded,bpm_h,149,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V113,variable,corr_v,150,RR Vert Dipole @ 113,Unit,-1.10083,5.72388,logged,0.0366211,4.03711,4.58643,4.54248,90.0,90.0,0.7146,12.0,4270.0,False,False,ad-lattices,
+R:VP113,observable,bpm_v,151,RR HORZ POSITION AT Q113,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP114,observable,bpm_h,152,RR VERT POSITION AT Q114,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H114,variable,corr_h,153,RR Horz Dipole @ 114,Unit,-0.185303,1.22534,logged,0.0498047,0.663574,0.990234,0.878906,90.0,90.0,0.8086,7.0,9.0,False,False,ad-lattices,
+R:VP114,excluded,bpm_v,154,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP115,excluded,bpm_h,155,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V115,variable,corr_v,156,RR Vert Dipole @ 115,Unit,-0.448491,0.137212,logged,-0.328491,-0.240601,0.0172119,-0.269897,90.0,90.0,0.534,11.0,4270.0,False,False,ad-lattices,
+R:VP115,observable,bpm_v,157,RR HORZ POSITION AT Q115,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP116,observable,bpm_h,158,RR VERT POSITION AT Q116,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H116,variable,corr_h,159,RR Horz Dipole @ 116,Unit,-0.213776,1.02274,logged,-0.00769043,0.679687,0.81665,0.691772,90.0,90.0,0.8576,3.0,1.0,False,False,ad-lattices,
+R:VP116,excluded,bpm_v,160,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP117,excluded,bpm_h,161,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V117,variable,corr_v,162,RR Vert Dipole @ 117,Unit,-0.201141,0.924408,logged,-0.0135498,0.626587,0.736816,0.597656,90.0,90.0,0.9,7.0,4270.0,False,False,ad-lattices,
+R:VP117,observable,bpm_v,163,RR HORZ POSITION AT Q117,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP118,observable,bpm_h,164,RR VERT POSITION AT Q118,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H118,variable,corr_h,165,RR Horz Dipole @ 118,Unit,-0.283081,1.44177,logged,0.00439453,1.0166,1.1543,0.991699,90.0,90.0,0.7286,3.0,1.0,False,False,ad-lattices,
+R:VP118,excluded,bpm_v,166,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP119,excluded,bpm_h,167,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V119,variable,corr_v,168,RR Vert Dipole @ 119,Unit,-0.303105,0.130986,logged,-0.183105,-0.115723,0.0109863,-0.0834961,90.0,90.0,0.691,3.0,1.0,False,False,ad-lattices,
+R:VP119,observable,bpm_v,169,RR HORZ POSITION AT Q119,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP120,observable,bpm_h,170,RR VERT POSITION AT Q120,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H120,variable,corr_h,171,RR Horz Dipole @ 120,Unit,-0.214233,1.27991,logged,0.03479,0.984009,1.03088,0.989868,90.0,90.0,0.5292,7.0,9.0,False,False,ad-lattices,
+R:VP120,excluded,bpm_v,172,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP121,excluded,bpm_h,173,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V121,variable,corr_v,174,RR Vert Dipole @ 121,Unit,-0.149663,0.459478,logged,-0.0296631,0.204712,0.339478,0.175415,90.0,90.0,0.4788,7.0,9.0,False,False,ad-lattices,
+R:VP121,observable,bpm_v,175,RR HORZ POSITION AT Q121,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP122,observable,bpm_h,176,RR HORZ POSITION AT Q122,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H122,variable,corr_h,177,RR Horz Dipole @ 122,Unit,-0.146484,0.77417,logged,0.00695801,0.36731,0.620728,0.387817,90.0,90.0,0.8465,3.0,1.0,False,False,ad-lattices,
+R:VP122,excluded,bpm_v,178,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP123,excluded,bpm_h,179,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V123,variable,corr_v,180,RR Vert Dipole @ 123,Unit,-0.186859,0.710175,logged,-0.0373535,0.478638,0.560669,0.488892,90.0,90.0,0.8214,3.0,1.0,False,False,ad-lattices,
+R:VP123,observable,bpm_v,181,RR VERT POSITION AT Q123,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP124,observable,bpm_h,182,RR HORZ POSITION AT Q124,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H124,variable,corr_h,183,RR Horz Dipole @ 124,Unit,-0.187866,0.833862,logged,-0.0175781,0.567993,0.663574,0.620728,90.0,90.0,0.7606,3.0,1.0,False,False,ad-lattices,
+R:VP124,excluded,bpm_v,184,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP125,excluded,bpm_h,185,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V125,variable,corr_v,186,RR Vert Dipole @ 125,Unit,-0.266851,0.146001,logged,-0.146851,-0.117188,0.026001,-0.13916,90.0,90.0,0.7299,4.0,892.0,False,False,ad-lattices,
+R:VP125,observable,bpm_v,187,RR VERT POSITION AT Q125,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP126,observable,bpm_h,188,RR HORZ POSITION AT Q126,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H126,variable,corr_h,189,RR Horz Dipole @ 126,Unit,-0.436406,0.21082,logged,-0.316406,0.0234375,0.0908203,0.0615234,90.0,90.0,0.7514,3.0,1.0,False,False,ad-lattices,
+R:VP126,excluded,bpm_v,190,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP127,excluded,bpm_h,191,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V127,variable,corr_v,192,RR Vert Dipole @ 127,Unit,-0.333618,1.53625,logged,-0.0219727,0.833496,1.22461,1.22168,90.0,90.0,0.7833,5.0,892.0,False,False,ad-lattices,
+R:VP127,observable,bpm_v,193,RR VERT POSITION AT Q127,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP128,observable,bpm_h,194,RR HORZ POSITION AT Q128,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H128,variable,corr_h,195,RR Horz Dipole @ 128,Unit,-0.275757,1.50183,logged,0.0205078,1.16602,1.20557,1.17334,90.0,90.0,0.7793,4.0,2184.0,False,False,ad-lattices,
+R:VP128,excluded,bpm_v,196,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP129,excluded,bpm_h,197,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V129,variable,corr_v,198,RR Vert Dipole @ 129,Unit,-0.502324,0.124395,logged,-0.382324,-0.212402,0.00439453,-0.385254,90.0,90.0,0.7292,5.0,892.0,False,False,ad-lattices,
+R:VP129,observable,bpm_v,199,RR VERT POSITION AT Q129,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP130,observable,bpm_h,200,RR HORZ POSITION AT Q130,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H130,variable,corr_h,201,RR Horz Dipole @ 130,Unit,-0.266968,1.29968,logged,-0.00585938,0.97998,1.03857,1.02246,90.0,90.0,0.7118,4.0,2184.0,False,False,ad-lattices,
+R:VP130,excluded,bpm_v,202,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP201,excluded,bpm_h,203,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V201,variable,corr_v,204,RR Vert Dipole @ 201,Unit,-0.544189,0.216064,logged,-0.41748,0.0219727,0.0893555,0.0410156,90.0,90.0,0.7503,5.0,647.0,False,False,ad-lattices,
+R:VP201,observable,bpm_v,205,RR VERT POSITION AT Q201,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP202,observable,bpm_h,206,RR HORZ POSITION AT Q202,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H202,variable,corr_h,207,RR Horz Dipole @ 202,Unit,-0.348358,1.59677,logged,-0.0241699,1.2334,1.27258,1.23962,90.0,90.0,0.8125,4.0,2184.0,False,False,ad-lattices,
+R:VP202,excluded,bpm_v,208,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP203,excluded,bpm_h,209,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V203,variable,corr_v,210,RR Vert Dipole @ 203,Unit,-0.339727,0.109746,logged,-0.219727,-0.188965,-0.0102539,-0.166992,90.0,90.0,0.816,5.0,442.0,False,False,ad-lattices,
+R:VP203,observable,bpm_v,211,RR VERT POSITION AT Q203,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP204,observable,bpm_h,212,RR HORZ POSITION AT Q204,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H204,variable,corr_h,213,RR Horz Dipole @ 204,Unit,-0.294434,1.71606,logged,0.0406494,1.35608,1.38098,1.35168,90.0,90.0,0.8313,3.0,1.0,False,False,ad-lattices,
+R:VP204,excluded,bpm_v,214,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP205,excluded,bpm_h,215,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V205,variable,corr_v,216,RR Vert Dipole @ 205,Unit,-0.404546,0.132817,logged,-0.284546,-0.237671,0.0128174,-0.265503,90.0,90.0,0.7536,4.0,22.0,False,False,ad-lattices,
+R:VP205,observable,bpm_v,217,RR VERT POSITION AT Q205,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP206,observable,bpm_h,218,RR HORZ POSITION AT Q206,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H206,variable,corr_h,219,RR Horz Dipole @ 206,Unit,-0.0397998,0.380376,logged,0.0802002,0.198853,0.260376,0.239868,90.0,90.0,0.8514,3.0,1.0,False,False,ad-lattices,
+R:VP206,excluded,bpm_v,220,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP207,excluded,bpm_h,221,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V207,variable,corr_v,222,RR Vert Dipole @ 207,Unit,-0.108281,0.370488,logged,0.0117188,0.19043,0.250488,0.199219,90.0,90.0,0.791,4.0,277.0,False,False,ad-lattices,
+R:VP207,observable,bpm_v,223,RR VERT POSITION AT Q207,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP208,observable,bpm_h,224,RR HORZ POSITION AT Q208,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H208,variable,corr_h,225,RR Horz Dipole @ 208,Unit,-0.505371,2.45435,logged,-0.012085,1.89221,1.96106,1.88782,90.0,90.0,0.85,3.0,1.0,False,False,ad-lattices,
+R:VP208,excluded,bpm_v,226,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP209,excluded,bpm_h,227,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V209,variable,corr_v,228,RR Vert Dipole @ 209,Unit,-0.238652,0.159551,logged,-0.118652,-0.0585938,0.0395508,-0.0732422,90.0,90.0,0.791,4.0,487.0,False,False,ad-lattices,
+R:VP209,observable,bpm_v,229,RR VERT POSITION AT Q209,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP210,observable,bpm_h,230,RR HORZ POSITION AT Q210,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H210,variable,corr_h,231,RR Horz Dipole @ 210,Unit,-0.140508,0.429082,logged,-0.0205078,0.244629,0.309082,0.259277,90.0,90.0,0.734,3.0,1.0,False,False,ad-lattices,
+R:VP210,excluded,bpm_v,232,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP211,excluded,bpm_h,233,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V211,variable,corr_v,234,RR Vert Dipole @ 211,Unit,-0.245977,0.109746,logged,-0.125977,-0.0644531,-0.0102539,-0.0615234,90.0,90.0,0.7972,4.0,487.0,False,False,ad-lattices,
+R:VP211,observable,bpm_v,235,RR VERT POSITION AT Q211,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP212,observable,bpm_h,236,RR HORZ POSITION AT Q212,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H212,variable,corr_h,237,RR Horz Dipole @ 212,Unit,-0.221008,1.09625,logged,-0.00146484,0.820312,0.876709,0.79834,90.0,90.0,0.7805,3.0,1.0,False,False,ad-lattices,
+R:VP212,excluded,bpm_v,238,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP213,excluded,bpm_h,239,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V213,variable,corr_v,240,RR Vert Dipole @ 213,Unit,-0.614136,3.20911,logged,0.0230713,2.49609,2.5719,2.52173,90.0,90.0,0.7569,4.0,210.0,False,False,ad-lattices,
+R:VP213,observable,bpm_v,241,RR VERT POSITION AT Q213,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP214,observable,bpm_h,242,RR HORZ POSITION AT Q214,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H214,variable,corr_h,243,RR Horz Dipole @ 214,Unit,-0.0994922,0.234624,logged,0.0205078,0.074707,0.114624,0.0688477,90.0,90.0,0.7557,3.0,1.0,False,False,ad-lattices,
+R:HP215,excluded,bpm_h,244,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V215,variable,corr_v,245,RR Vert Dipole @ 215,Unit,-0.318329,1.53671,logged,-0.00915527,1.13306,1.22754,1.19568,90.0,90.0,0.8875,3.0,1.0,False,False,ad-lattices,
+R:VP215,observable,bpm_v,246,RR VERT POSITION AT Q215,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP216,observable,bpm_h,247,RR HORZ POSITION AT Q216,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H216,variable,corr_h,248,RR Horz Dipole @ 216,Unit,-0.347809,1.71048,logged,-0.00476074,1.31396,1.36743,1.28357,90.0,90.0,0.7993,3.0,1.0,False,False,ad-lattices,
+R:VP216,excluded,bpm_v,249,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP217,excluded,bpm_h,250,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V217,variable,corr_v,251,RR Vert Dipole @ 217,Unit,-1.38858,0.272003,logged,-1.11182,-1.01697,-0.00476074,-1.01001,90.0,90.0,0.8458,3.0,1.0,False,False,ad-lattices,
+R:VP217,observable,bpm_v,252,RR VERT POSITION AT Q217,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP218,observable,bpm_h,253,RR HORZ POSITION AT Q218,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H218,variable,corr_h,254,RR Horz Dipole @ 218,Unit,-0.822116,0.204853,logged,-0.650955,-0.427734,0.0336914,-0.569092,90.0,90.0,0.7904,4.0,282.0,False,False,ad-lattices,
+R:VP218,excluded,bpm_v,255,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP219,excluded,bpm_h,256,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V219,variable,corr_v,257,RR Vert Dipole @ 219,Unit,-0.15271,0.655884,logged,-0.0179443,0.45813,0.521118,0.471313,90.0,90.0,0.6336,4.0,1.0,False,False,ad-lattices,
+R:VP219,observable,bpm_v,258,RR VERT POSITION AT Q219,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP220,observable,bpm_h,259,RR HORZ POSITION AT Q220,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H220,variable,corr_h,260,RR Horz Dipole @ 220,Unit,-0.341583,1.66397,logged,-0.00732422,1.0426,1.32971,1.01917,90.0,90.0,0.5,5.0,570.0,False,False,ad-lattices,
+R:VP220,excluded,bpm_v,261,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP221,excluded,bpm_h,262,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V221,variable,corr_v,263,RR Vert Dipole @ 221,Unit,-0.978885,0.234027,logged,-0.776733,-0.584839,0.031875,-0.574585,90.0,90.0,0.6701,4.0,1.0,False,False,ad-lattices,
+R:VP221,observable,bpm_v,264,RR VERT POSITION AT Q221,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP222,observable,bpm_h,265,RR HORZ POSITION AT Q222,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H222,variable,corr_h,266,RR Horz Dipole @ 222,Unit,-0.731323,0.206909,logged,-0.574951,-0.446777,0.0505371,-0.563232,90.0,90.0,0.8785,4.0,570.0,False,False,ad-lattices,
+R:VP222,excluded,bpm_v,267,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP223,excluded,bpm_h,268,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V223,variable,corr_v,269,RR Vert Dipole @ 223,Unit,-0.142339,0.301274,logged,-0.0223389,0.0421143,0.181274,-0.00622559,90.0,90.0,0.7058,4.0,1.0,False,False,ad-lattices,
+R:VP223,observable,bpm_v,270,RR VERT POSITION AT Q223,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP224,observable,bpm_h,271,RR HORZ POSITION AT Q224,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H224,variable,corr_h,272,RR Horz Dipole @ 224,Unit,-0.198761,0.815826,logged,-0.0296631,0.402832,0.646729,0.400635,90.0,90.0,0.8729,4.0,288.0,False,False,ad-lattices,
+R:VP224,excluded,bpm_v,273,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP225,excluded,bpm_h,274,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V225,variable,corr_v,275,RR Vert Dipole @ 225,Unit,-0.208008,1.27515,logged,0.0391846,0.730591,1.02795,0.988403,90.0,90.0,0.7696,4.0,1.0,False,False,ad-lattices,
+R:VP225,observable,bpm_v,276,RR VERT POSITION AT Q225,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP226,observable,bpm_h,277,RR HORZ POSITION AT Q226,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H226,variable,corr_h,278,RR Horz Dipole @ 226,Unit,-1.19275,0.371704,logged,-0.932007,-0.0238037,0.110962,-0.0531006,90.0,90.0,0.3917,5.0,116.0,False,False,ad-lattices,
+R:VP226,excluded,bpm_v,279,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP227,excluded,bpm_h,280,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V227,variable,corr_v,281,RR Vert Dipole @ 227,Unit,-0.681885,0.19043,logged,-0.536499,-0.363647,0.0450439,-0.520386,90.0,90.0,0.6903,4.0,1.0,False,False,ad-lattices,
+R:VP227,observable,bpm_v,282,RR VERT POSITION AT Q227,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP228,observable,bpm_h,283,RR HORZ POSITION AT Q228,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H228,variable,corr_h,284,RR Horz Dipole @ 228,Unit,-2.86853,1.1217,logged,-2.20349,-0.012085,0.456665,-2.1449,90.0,90.0,0.533,8.0,349.0,False,False,ad-lattices,
+R:VP228,excluded,bpm_v,285,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP229,excluded,bpm_h,286,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V229,variable,corr_v,287,RR Vert Dipole @ 229,Unit,-1.46997,0.307617,logged,-1.17371,-0.968628,0.0113525,-0.962769,90.0,90.0,0.9431,4.0,1.0,False,False,ad-lattices,
+R:VP229,observable,bpm_v,288,RR VERT POSITION AT Q229,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP230,observable,bpm_h,289,RR HORZ POSITION AT Q230,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H230,variable,corr_h,290,RR Horz Dipole @ 230,Unit,-1.56564,7.64804,logged,-0.0300293,5.29065,6.11243,5.30969,90.0,90.0,0.8653,10.0,886.0,False,True,ad-lattices,
+R:VP230,excluded,bpm_v,291,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP231,excluded,bpm_h,292,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V231,variable,corr_v,293,RR Vert Dipole @ 231,Unit,-0.506927,2.50607,logged,-0.00476074,1.0155,2.00391,1.01917,90.0,90.0,0.9403,4.0,718.0,False,False,ad-lattices,
+R:VP231,observable,bpm_v,294,RR VERT POSITION AT Q231,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP232,observable,bpm_h,295,RR HORZ POSITION AT Q232,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H232,variable,corr_h,296,RR Horz Dipole @ 232,Unit,-6.62009,1.98495,logged,-5.18591,-2.47302,0.550781,-5.12292,90.0,90.0,0.8924,13.0,6044.0,False,False,ad-lattices,
+R:V301,variable,corr_v,297,RR Vert Dipole @ 301,Unit,-0.769043,0.1604,logged,-0.614136,-0.338379,0.00549316,-0.332886,90.0,90.0,0.9542,4.0,1356.0,False,False,ad-lattices,
+R:VP301,observable,bpm_v,298,RR VERT POSITION AT Q301,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP302,observable,bpm_h,299,RR HORZ POSITION AT Q302,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H302,variable,corr_h,300,RR Horz Dipole @ 302,Unit,-0.877808,4.28137,logged,-0.0179443,2.94104,3.42151,3.23401,90.0,90.0,0.5,13.0,6044.0,False,False,ad-lattices,
+R:HP303,excluded,bpm_h,301,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V303,variable,corr_v,302,RR Vert Dipole @ 303,Unit,-0.599487,0.340942,logged,-0.442749,-0.0179443,0.184204,-0.369507,90.0,90.0,0.7667,5.0,1461.0,False,False,ad-lattices,
+R:VP303,observable,bpm_v,303,RR VERT POSITION AT Q303,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP304,observable,bpm_h,304,RR HORZ POSITION AT Q304,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H304,variable,corr_h,305,RR Vert Trim @ 703,Unit,-1.66315,2.38751,logged,-0.988037,-0.828735,1.7124,-0.814819,90.0,8.0,,8.0,6044.0,False,False,ad-lattices,
+R:VP304,excluded,bpm_v,306,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:VP305,observable,bpm_v,307,RR VERT POSITION AT Q305,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:V305,variable,corr_v,308,RR Vert Dipole @ 305,Unit,-0.138311,0.430181,logged,-0.0183105,0.257446,0.310181,0.310181,90.0,90.0,0.4573,4.0,880.0,False,False,ad-lattices,
+R:H306,variable,corr_h,309,RR Vert Trim @ 701,Unit,-0.571172,-0.319819,logged,-0.451172,-0.451172,-0.439819,-0.451172,90.0,4.0,,4.0,824.0,False,False,ad-lattices,
+R:HP306,observable,bpm_h,310,RR HORZ POSITION AT Q306,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:V307,variable,corr_v,311,RR Vert Dipole @ 307,Unit,-0.167241,0.195806,logged,-0.0472412,0.03479,0.0758057,-0.0179443,90.0,90.0,0.5062,8.0,1112.0,False,False,ad-lattices,
+R:VP307,observable,bpm_v,312,RR VERT POSITION AT Q307,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP308,observable,bpm_h,313,RR HORZ POSITION AT Q308,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H308,variable,corr_h,314,RR Horz Dipole @ 308,Unit,-0.167607,0.24854,logged,-0.0476074,0.081665,0.12854,0.0758057,90.0,90.0,0.3491,4.0,788.0,False,False,ad-lattices,
+R:HP309,excluded,bpm_h,315,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V309,variable,corr_v,316,RR Vert Dipole @ 309,Unit,-0.554326,0.135747,logged,-0.434326,-0.0985107,0.0157471,-0.183838,90.0,90.0,0.859,8.0,1112.0,False,False,ad-lattices,
+R:VP309,observable,bpm_v,317,RR VERT POSITION AT Q309,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP310,observable,bpm_h,318,RR HORZ POSITION AT Q310,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H310,variable,corr_h,319,RR Horz Dipole @ 310,Unit,-0.168549,0.653778,logged,-0.0314941,0.450439,0.516724,0.474243,90.0,90.0,0.8278,4.0,126.0,False,False,ad-lattices,
+R:VP310,excluded,bpm_v,320,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP311,excluded,bpm_h,321,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V311,variable,corr_v,322,RR Vert Dipole @ 311,Unit,-0.146733,0.280767,logged,-0.0267334,0.081665,0.160767,0.137329,90.0,90.0,0.8736,8.0,1112.0,False,False,ad-lattices,
+R:VP311,observable,bpm_v,323,RR VERT POSITION AT Q311,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP312,observable,bpm_h,324,RR HORZ POSITION AT Q312,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H312,variable,corr_h,325,RR Horz Dipole @ 312,Unit,-0.458013,0.115239,logged,-0.338013,-0.222656,-0.00476074,-0.24353,90.0,90.0,0.859,3.0,1.0,False,False,ad-lattices,
+R:VP312,excluded,bpm_v,326,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP313,excluded,bpm_h,327,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V313,variable,corr_v,328,RR Vert Dipole @ 313,Unit,-0.430023,2.11057,logged,-0.0065918,1.58167,1.68713,1.59338,90.0,90.0,0.4618,3.0,1.0,False,False,ad-lattices,
+R:VP313,observable,bpm_v,329,RR VERT POSITION AT Q313,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP314,observable,bpm_h,330,RR HORZ POSITION AT Q314,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H314,variable,corr_h,331,RR Horz Dipole @ 314,Unit,-0.403198,2.18958,logged,0.0289307,1.72229,1.75745,1.75159,90.0,90.0,0.4132,3.0,1.0,False,False,ad-lattices,
+R:VP314,excluded,bpm_v,332,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP315,excluded,bpm_h,333,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V315,variable,corr_v,334,RR Vert Dipole @ 315,Unit,-0.537964,0.182739,logged,-0.417847,-0.38562,0.0626221,-0.400269,90.0,90.0,0.6648,4.0,1.0,False,False,ad-lattices,
+R:VP315,observable,bpm_v,335,RR VERT POSITION AT Q315,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP316,observable,bpm_h,336,RR HORZ POSITION AT Q316,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H316,variable,corr_h,337,RR Horz Dipole @ 316,Unit,-4.73877,0.989502,logged,-3.78406,-3.35193,0.03479,-3.32117,90.0,90.0,0.6368,4.0,1.0,False,False,ad-lattices,
+R:VP316,excluded,bpm_v,338,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP317,excluded,bpm_h,339,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V317,variable,corr_v,340,RR Vert Dipole @ 317,Unit,-0.296265,0.60022,logged,-0.146851,-0.0296631,0.450806,0.304321,90.0,90.0,0.3993,5.0,2303.0,False,False,ad-lattices,
+R:VP317,observable,bpm_v,341,RR VERT POSITION AT Q317,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP318,observable,bpm_h,342,RR HORZ POSITION AT Q318,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H318,variable,corr_h,343,RR Horz Dipole @ 318,Unit,-0.351196,0.743042,logged,-0.168823,-0.0135498,0.560669,-0.0765381,90.0,90.0,0.6687,5.0,285.0,False,False,ad-lattices,
+R:VP318,excluded,bpm_v,344,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP319,excluded,bpm_h,345,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V319,variable,corr_v,346,RR Vert Dipole @ 319,Unit,-0.195073,0.403813,logged,-0.0750732,0.0611572,0.283813,-0.0501709,90.0,90.0,0.6993,6.0,2303.0,False,False,ad-lattices,
+R:VP319,observable,bpm_v,347,RR VERT POSITION AT Q319,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP320,observable,bpm_h,348,RR HORZ POSITION AT Q320,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H320,variable,corr_h,349,RR Horz Dipole @ 320,Unit,-1.18268,0.237854,logged,-0.945923,-0.861694,0.00109863,-0.8573,90.0,90.0,0.8438,4.0,636.0,False,False,ad-lattices,
+R:VP320,excluded,bpm_v,350,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP321,excluded,bpm_h,351,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V321,variable,corr_v,352,RR Vert Dipole @ 321,Unit,-0.62851,0.14328,logged,-0.499878,-0.119385,0.0146484,-0.170288,90.0,90.0,0.8521,5.0,2303.0,False,False,ad-lattices,
+R:VP321,observable,bpm_v,353,RR VERT POSITION AT Q321,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP322,observable,bpm_h,354,RR HORZ POSITION AT Q322,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H322,variable,corr_h,355,RR Horz Dipole @ 322,Unit,-1.18982,0.277954,logged,-0.94519,-0.598022,0.0333252,-0.924683,90.0,90.0,0.6556,5.0,636.0,False,False,ad-lattices,
+R:VP322,excluded,bpm_v,356,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP323,excluded,bpm_h,357,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V323,variable,corr_v,358,RR Vert Dipole @ 323,Unit,-0.118901,0.412603,logged,0.00109863,0.0377197,0.292603,0.0157471,90.0,90.0,0.8257,3.0,1.0,False,False,ad-lattices,
+R:VP323,observable,bpm_v,359,RR VERT POSITION AT Q323,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP324,observable,bpm_h,360,RR HORZ POSITION AT Q324,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H324,variable,corr_h,361,RR Horz Dipole @ 324,Unit,-0.366577,1.901,logged,0.0113525,0.868286,1.52307,0.891724,90.0,90.0,0.8382,4.0,351.0,False,False,ad-lattices,
+R:VP324,excluded,bpm_v,362,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP325,excluded,bpm_h,363,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V325,variable,corr_v,364,RR Vert Dipole @ 325,Unit,-0.862427,0.172485,logged,-0.689941,-0.602051,0.0,-0.584473,90.0,90.0,0.6546,3.0,1.0,False,False,ad-lattices,
+R:VP325,observable,bpm_v,365,RR Vert Position AT Q325,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP326,observable,bpm_h,366,RR Horz Position AT Q326,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H326,variable,corr_h,367,RR Horz Dipole @ 326,Unit,-0.485504,0.441193,logged,-0.331055,0.0380859,0.286743,0.253418,90.0,90.0,0.6806,3.0,1.0,False,False,ad-lattices,
+R:VP326,excluded,bpm_v,368,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP327,excluded,bpm_h,369,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V327,variable,corr_v,370,RR Vert Dipole @ 327,Unit,-0.727661,1.6344,logged,-0.333984,1.12756,1.24072,1.16016,90.0,90.0,0.7264,3.0,1.0,False,False,ad-lattices,
+R:VP327,observable,bpm_v,371,RR Vert Position AT Q327,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP328,observable,bpm_h,372,RR Horz Position AT Q328,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H328,variable,corr_h,373,RR Horz Dipole @ 328,Unit,-0.695801,0.156738,logged,-0.553711,-0.463623,0.0146484,-0.504639,90.0,90.0,0.7065,4.0,102.0,False,False,ad-lattices,
+R:VP328,excluded,bpm_v,374,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP329,excluded,bpm_h,375,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V329,variable,corr_v,376,RR Vert Dipole @ 329,Unit,-0.857391,1.89633,logged,-0.398438,1.36523,1.43738,1.3916,90.0,90.0,0.7042,3.0,1.0,False,False,ad-lattices,
+R:VP329,observable,bpm_v,377,RR Vert Position AT Q329,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:TOR330,observable,toroid,378,RR TOROID 330 INT,E12,,,,,,,,,,,,,False,,ad-lattices,
+R:HP330,observable,bpm_h,379,RR Horz Position AT Q330,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H330,variable,corr_h,380,RR Horz Dipole @ 330,Unit,-0.708984,1.62891,logged,-0.319336,1.14954,1.23926,1.22681,90.0,90.0,0.7559,4.0,102.0,False,False,ad-lattices,
+R:VP330,excluded,bpm_v,381,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP331,excluded,bpm_h,382,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V331,variable,corr_v,383,RR Vert Dipole @ 331,Unit,-2.59607,0.535034,logged,-2.07422,-2.03613,0.0131836,-2.07202,90.0,90.0,0.7228,4.0,1532.0,False,False,ad-lattices,
+R:VP331,observable,bpm_v,384,RR Vert Position AT Q331,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP332,observable,bpm_h,385,RR Horz Position AT Q332,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H332,variable,corr_h,386,RR Horz Dipole @ 332,Unit,-2.43842,0.550964,logged,-1.94019,-1.86621,0.0527344,-1.89331,90.0,90.0,0.5477,4.0,102.0,False,False,ad-lattices,
+R:VP332,excluded,bpm_v,387,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP333,excluded,bpm_h,388,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V333,variable,corr_v,389,RR Vert Dipole @ 333,Unit,-0.626221,0.986572,logged,-0.357422,0.684814,0.717773,0.655518,90.0,90.0,0.5833,4.0,1532.0,False,False,ad-lattices,
+R:VP333,observable,bpm_v,390,RR Vert Position AT Q333,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP334,observable,bpm_h,391,RR Horz Position AT Q334,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H334,variable,corr_h,392,RR Horz Dipole @ 334,Unit,-0.864075,2.42194,logged,-0.316406,1.81641,1.87427,1.83325,90.0,90.0,0.6046,3.0,1.0,False,False,ad-lattices,
+R:VP334,excluded,bpm_v,393,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP335,excluded,bpm_h,394,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V335,variable,corr_v,395,RR Vert Dipole @ 335,Unit,-0.435791,0.456299,logged,-0.287109,0.245361,0.307617,0.245361,90.0,90.0,0.4924,4.0,1532.0,False,False,ad-lattices,
+R:VP335,observable,bpm_v,396,RR Vert Position AT Q335,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP336,observable,bpm_h,397,RR Horz Position AT Q336,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H336,variable,corr_h,398,RR Horz Dipole @ 336,Unit,-1.19312,2.52026,logged,-0.574219,0.415283,1.90137,0.421143,90.0,90.0,0.5625,4.0,33.0,False,False,ad-lattices,
+R:VP336,excluded,bpm_v,399,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP337,excluded,bpm_h,400,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V337,variable,corr_v,401,RR Vert Dipole @ 337,Unit,-0.249573,1.51154,logged,0.0439453,1.16455,1.21802,1.19458,90.0,90.0,0.5104,3.0,1.0,False,False,ad-lattices,
+R:VP337,observable,bpm_v,402,RR Vert Position AT Q337,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP338,observable,bpm_h,403,RR Horz Position AT Q338,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H338,variable,corr_h,404,RR Horz Dipole @ 338,Unit,-0.524231,0.582092,logged,-0.339844,0.128906,0.397705,0.362549,90.0,90.0,0.5298,4.0,33.0,False,False,ad-lattices,
+R:VP338,excluded,bpm_v,405,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP339,excluded,bpm_h,406,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V339,variable,corr_v,407,RR Vert Dipole @ 339,Unit,-1.18323,0.185669,logged,-0.955078,-0.920654,-0.0424805,-0.932373,90.0,90.0,0.5122,3.0,1.0,False,False,ad-lattices,
+R:VP339,observable,bpm_v,408,RR Vert Position AT Q339,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP340,observable,bpm_h,409,RR Horz Position AT Q340,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H340,variable,corr_h,410,RR Horz Dipole @ 340,Unit,-2.50113,0.534943,logged,-1.99512,-0.0476074,0.0289307,-1.91895,90.0,90.0,0.7458,4.0,33.0,False,False,ad-lattices,
+R:VP340,excluded,bpm_v,411,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP341,excluded,bpm_h,412,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V341,variable,corr_v,413,RR Vert Dipole @ 341,Unit,-0.796509,1.00305,logged,-0.496582,0.641602,0.703125,0.65332,90.0,90.0,0.7309,4.0,941.0,False,False,ad-lattices,
+R:VP341,observable,bpm_v,414,RR Vert Position AT Q341,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP400,observable,bpm_h,415,RR Horz Position AT Q400,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H400,variable,corr_h,416,RR Horz Dipole @ 400,Unit,-0.536133,0.492188,logged,-0.364746,0.0322266,0.320801,0.244629,90.0,90.0,0.6931,6.0,571.0,False,False,ad-lattices,
+R:V401,variable,corr_v,417,RR Vert Dipole @ 401,Unit,-2.32626,0.552704,logged,-1.84644,-1.62964,0.072876,-1.71094,90.0,90.0,0.7479,4.0,941.0,False,False,ad-lattices,
+R:VP401,observable,bpm_v,418,RR Vert Position AT Q401,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP402,observable,bpm_h,419,RR Horz Position AT Q402,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H402,variable,corr_h,420,RR Horz Dipole @ 402,Unit,-3.93173,0.86326,logged,-3.13257,-3.05859,0.0640942,-3.02417,90.0,90.0,0.7319,6.0,571.0,False,False,ad-lattices,
+R:VP402,excluded,bpm_v,421,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP403,excluded,bpm_h,422,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V403,variable,corr_v,423,RR Vert Dipole @ 403,Unit,-0.763916,2.14966,logged,-0.27832,1.58203,1.66406,1.60254,90.0,90.0,0.7092,4.0,941.0,False,False,ad-lattices,
+R:VP403,observable,bpm_v,424,RR Vert Position AT Q403,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H404,variable,corr_h,425,RR Horz Dipole @ 404,Unit,-0.373418,0.177129,logged,-0.253418,0.0102539,0.0571289,-0.041748,90.0,90.0,0.7104,6.0,571.0,False,False,ad-lattices,
+R:HP404,observable,bpm_h,426,RR Horz Position AT Q404,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:VP404,excluded,bpm_v,427,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP405,excluded,bpm_h,428,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V405,variable,corr_v,429,RR Vert Dipole @ 405,Unit,-0.442632,0.116338,logged,-0.322632,-0.255249,-0.00366211,-0.251953,90.0,90.0,0.7944,3.0,1.0,False,False,ad-lattices,
+R:VP405,observable,bpm_v,430,RR Vert Position AT Q405,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP406,observable,bpm_h,431,RR Horz Position AT Q406,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H406,variable,corr_h,432,RR Horz Dipole @ 406,Unit,-1.46201,0.298553,logged,-1.16858,-1.03015,0.00512695,-1.05798,90.0,90.0,0.7632,3.0,1.0,False,False,ad-lattices,
+R:VP406,excluded,bpm_v,433,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP407,excluded,bpm_h,434,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V407,variable,corr_v,435,RR Vert Dipole @ 407,Unit,-2.91211,0.638672,logged,-2.32031,-2.22729,0.046875,-2.19214,90.0,90.0,0.3937,3.0,1.0,False,False,ad-lattices,
+R:VP407,observable,bpm_v,436,RR Vert Position AT Q407,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP408,observable,bpm_h,437,RR Horz Position AT Q408,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H408,variable,corr_h,438,RR Horz Dipole @ 408,Unit,-0.519836,0.243713,logged,-0.392578,0.0754395,0.116455,0.0871582,90.0,90.0,0.4917,3.0,1.0,False,False,ad-lattices,
+R:VP408,excluded,bpm_v,439,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP409,excluded,bpm_h,440,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V409,variable,corr_v,441,RR Vert Dipole @ 409,Unit,-0.738098,1.72174,logged,-0.328125,1.26855,1.31177,1.25903,90.0,90.0,0.4371,3.0,1.0,False,False,ad-lattices,
+R:VP409,observable,bpm_v,442,RR Vert Position AT Q409,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP410,observable,bpm_h,443,RR Horz Position AT Q410,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H410,variable,corr_h,444,RR Horz Dipole @ 410,Unit,-0.790833,1.66901,logged,-0.380859,1.22388,1.25903,1.24146,90.0,90.0,0.4427,3.0,1.0,False,False,ad-lattices,
+R:VP410,excluded,bpm_v,445,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP411,excluded,bpm_h,446,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V411,variable,corr_v,447,RR Vert Dipole @ 411,Unit,-1.47803,0.288574,logged,-1.18359,-1.12207,-0.00585938,-1.10815,90.0,90.0,0.4278,3.0,1.0,False,False,ad-lattices,
+R:VP411,observable,bpm_v,448,RR Vert Position AT Q411,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP412,observable,bpm_h,449,RR Horz Position AT Q412,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H412,variable,corr_h,450,RR Horz Dipole @ 412,Unit,-0.751465,1.40186,logged,-0.392578,1.0166,1.04297,1.00708,90.0,90.0,0.4306,3.0,1.0,False,False,ad-lattices,
+R:VP412,excluded,bpm_v,451,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP413,excluded,bpm_h,452,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V413,variable,corr_v,453,RR Vert Dipole @ 413,Unit,-0.713196,1.42145,logged,-0.357422,0.971924,1.06567,1.0188,90.0,90.0,0.5222,3.0,1.0,False,False,ad-lattices,
+R:VP413,observable,bpm_v,454,RR Vert Position AT Q413,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP414,observable,bpm_h,455,RR Horz Position at Q414,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H414,variable,corr_h,456,RR Horz Dipole @ 414,Unit,-0.752197,1.54614,logged,-0.369141,1.12793,1.16309,1.14185,90.0,90.0,0.5896,3.0,1.0,False,False,ad-lattices,
+R:VP414,excluded,bpm_v,457,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP415,excluded,bpm_h,458,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V415,variable,corr_v,459,RR Vert Dipole @ 415,Unit,-0.524231,1.00397,logged,-0.269531,0.708984,0.749268,0.749268,90.0,90.0,0.4444,3.0,1.0,False,False,ad-lattices,
+R:VP415,observable,bpm_v,460,RR Vert Position at Q415,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP416,observable,bpm_h,461,RR Horz Position at Q416,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H416,variable,corr_h,462,RR Horz Dipole @ 416,Unit,-0.707336,1.49762,logged,-0.339844,1.10156,1.13013,1.08911,90.0,90.0,0.5028,3.0,1.0,False,False,ad-lattices,
+R:VP416,excluded,bpm_v,463,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP417,excluded,bpm_h,464,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V417,variable,corr_v,465,RR Vert Dipole @ 417,Unit,-0.87085,0.245361,logged,-0.684814,-0.626221,0.0593262,-0.610107,90.0,90.0,0.829,3.0,1.0,False,False,ad-lattices,
+R:VP417,observable,bpm_v,466,RR Vert Position at Q417,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP418,observable,bpm_h,467,RR Horz Position at Q418,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H418,variable,corr_h,468,RR Horz Dipole @ 418,Unit,-0.392944,2.17566,logged,0.0351562,1.71606,1.74756,1.72632,90.0,90.0,0.7333,3.0,1.0,False,False,ad-lattices,
+R:VP418,excluded,bpm_v,469,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP419,excluded,bpm_h,470,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V419,variable,corr_v,471,RR Vert Dipole @ 419,Unit,-0.226318,1.16675,logged,0.00585938,0.767578,0.93457,0.785889,90.0,90.0,0.8021,4.0,1879.0,False,False,ad-lattices,
+R:VP419,observable,bpm_v,472,RR Vert Position at Q419,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP420,observable,bpm_h,473,RR Horz Position at Q420,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H420,variable,corr_h,474,RR Horz Dipole @ 420,Unit,-0.125859,0.400518,logged,-0.00585938,0.246094,0.280518,0.249023,90.0,90.0,0.784,3.0,1.0,False,False,ad-lattices,
+R:VP420,excluded,bpm_v,475,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP421,excluded,bpm_h,476,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V421,variable,corr_v,477,RR Vert Dipole @ 421,Unit,-5.02368,0.992432,logged,-4.021,-3.94775,-0.0102539,-3.96167,90.0,90.0,0.7701,4.0,1879.0,False,False,ad-lattices,
+R:VP421,observable,bpm_v,478,RR Vert Position at Q421,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP422,observable,bpm_h,479,RR Horz Position at Q422,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H422,variable,corr_h,480,RR Horz Dipole @ 422,Unit,-0.348625,2.05074,logged,0.0512695,1.61572,1.65085,1.62598,90.0,90.0,0.7654,3.0,1.0,False,False,ad-lattices,
+R:VP422,excluded,bpm_v,481,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP423,excluded,bpm_h,482,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V423,variable,corr_v,483,RR Vert Dipole @ 423,Unit,-0.405396,2.13684,logged,0.0183105,1.56445,1.71313,1.51978,90.0,90.0,0.7743,4.0,1879.0,False,False,ad-lattices,
+R:VP423,observable,bpm_v,484,RR Vert Position at Q423,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP424,observable,bpm_h,485,RR Horz Position at Q424,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H424,variable,corr_h,486,RR Horz Dipole @ 424,Unit,-0.420227,2.17145,logged,0.0117188,1.58936,1.7395,1.59009,90.0,90.0,0.7646,3.0,1.0,False,False,ad-lattices,
+R:VP424,excluded,bpm_v,487,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP425,excluded,bpm_h,488,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V425,variable,corr_v,489,RR Vert Dipole @ 425,Unit,-0.860413,0.241516,logged,-0.676758,-0.530273,0.0578613,-0.671631,90.0,90.0,0.8215,3.0,1.0,False,False,ad-lattices,
+R:VP425,observable,bpm_v,490,RR Vert Position at Q425,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP426,observable,bpm_h,491,RR Horz Position at Q426,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H426,variable,corr_h,492,RR Horz Dipole @ 426,Unit,-0.593079,0.174866,logged,-0.465088,-0.318604,0.046875,-0.346436,90.0,90.0,0.7361,3.0,1.0,False,False,ad-lattices,
+R:VP426,excluded,bpm_v,493,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP427,excluded,bpm_h,494,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V427,variable,corr_v,495,RR Vert Dipole @ 427,Unit,-0.216797,1.13672,logged,0.00878906,0.730225,0.911133,0.891357,90.0,90.0,0.7917,5.0,1921.0,False,False,ad-lattices,
+R:VP427,observable,bpm_v,496,RR Vert Position at Q427,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP428,observable,bpm_h,497,RR Horz Position at Q428,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H428,variable,corr_h,498,RR Horz Dipole @ 428,Unit,-0.621826,3.00366,logged,-0.0175781,2.33203,2.39941,2.34009,90.0,90.0,0.8021,3.0,1.0,False,False,ad-lattices,
+R:VP428,excluded,bpm_v,499,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP429,excluded,bpm_h,500,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V429,variable,corr_v,501,RR Vert Dipole @ 429,Unit,-0.263555,0.182988,logged,-0.143555,-0.0366211,0.0629883,-0.120117,90.0,90.0,0.8181,5.0,1921.0,False,False,ad-lattices,
+R:VP429,observable,bpm_v,502,RR Vert Position at Q429,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP430,observable,bpm_h,503,RR Horz Position at Q430,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H430,variable,corr_h,504,RR Horz Dipole @ 430,Unit,-0.103887,0.562383,logged,0.0161133,0.414551,0.442383,0.424072,90.0,90.0,0.791,3.0,1.0,False,False,ad-lattices,
+R:VP430,excluded,bpm_v,505,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP501,excluded,bpm_h,506,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V501,variable,corr_v,507,RR Vert Dipole @ 501,Unit,-0.0972949,0.40125,logged,0.0227051,0.098877,0.28125,0.277588,90.0,90.0,0.8049,5.0,2785.0,False,False,ad-lattices,
+R:VP501,observable,bpm_v,508,RR Vert Position at Q501,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP502,observable,bpm_h,509,RR Horz Position at Q502,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H502,variable,corr_h,510,RR Horz Dipole @ 502,Unit,-0.420776,1.87097,logged,-0.0388184,1.40845,1.48901,1.43774,90.0,90.0,0.7771,4.0,341.0,False,False,ad-lattices,
+R:VP502,excluded,bpm_v,511,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP503,excluded,bpm_h,512,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V503,variable,corr_v,513,RR Vert Dipole @ 503,Unit,-0.354126,1.80139,logged,0.00512695,1.32715,1.44214,1.32788,90.0,90.0,0.7651,4.0,864.0,False,False,ad-lattices,
+R:VP503,observable,bpm_v,514,RR Vert Position at Q503,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP504,observable,bpm_h,515,RR Horz Position at Q504,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H504,variable,corr_h,516,RR Horz Dipole @ 504,Unit,-0.137578,0.431279,logged,-0.0175781,0.290039,0.311279,0.298096,90.0,90.0,0.7556,4.0,341.0,False,False,ad-lattices,
+R:VP504,excluded,bpm_v,517,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP505,excluded,bpm_h,518,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V505,variable,corr_v,519,RR Vert Dipole @ 505,Unit,-1.02722,0.205444,logged,-0.821777,-0.77417,0.0,-0.776367,90.0,90.0,0.8028,4.0,864.0,False,False,ad-lattices,
+R:VP505,observable,bpm_v,520,RR Vert Position at Q505,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP506,observable,bpm_h,521,RR Horz Position at Q506,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H506,variable,corr_h,522,RR Horz Dipole @ 506,Unit,-0.199768,1.08673,logged,0.0146484,0.824707,0.872314,0.832031,90.0,90.0,0.7961,4.0,341.0,False,False,ad-lattices,
+R:VP506,excluded,bpm_v,523,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP507,excluded,bpm_h,524,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V507,variable,corr_v,525,RR Vert Dipole @ 507,Unit,-0.166443,0.906921,logged,0.0124512,0.70752,0.728027,0.712646,90.0,90.0,0.8063,4.0,823.0,False,False,ad-lattices,
+R:VP507,observable,bpm_v,526,RR Vert Position at Q507,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP508,observable,bpm_h,527,RR Horz Position at Q508,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H508,variable,corr_h,528,RR Horz Dipole @ 508,Unit,-0.123047,0.681152,logged,0.0109863,0.518555,0.547119,0.54126,90.0,90.0,0.7323,3.0,1.0,False,False,ad-lattices,
+R:VP508,excluded,bpm_v,529,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP509,excluded,bpm_h,530,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V509,variable,corr_v,531,RR Vert Dipole @ 509,Unit,-1.42017,0.328857,logged,-1.12866,-1.1001,0.0373535,-1.12793,90.0,90.0,0.7903,4.0,823.0,False,False,ad-lattices,
+R:VP509,observable,bpm_v,532,RR Vert Position at Q509,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP510,observable,bpm_h,533,RR Horz Position at Q510,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H510,variable,corr_h,534,RR Horz Dipole @ 510,Unit,-0.14124,0.295049,logged,-0.0212402,0.103271,0.175049,0.148682,90.0,90.0,0.775,3.0,1.0,False,False,ad-lattices,
+R:VP510,excluded,bpm_v,535,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP511,excluded,bpm_h,536,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V511,variable,corr_v,537,RR Vert Dipole @ 511,Unit,-0.570923,0.286011,logged,-0.428101,0.0465088,0.143188,0.13147,90.0,90.0,0.2495,5.0,823.0,False,False,ad-lattices,
+R:VP511,observable,bpm_v,538,RR Vert Position at Q511,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP512,observable,bpm_h,539,RR Horz Position at Q512,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H512,variable,corr_h,540,RR Horz Dipole @ 512,Unit,-0.536382,0.113774,logged,-0.416382,-0.0413818,-0.00622559,-0.0355225,90.0,90.0,0.3113,4.0,1.0,False,False,ad-lattices,
+R:VP512,excluded,bpm_v,541,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP513,excluded,bpm_h,542,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V513,variable,corr_v,543,RR Vert Dipole @ 513,Unit,-1.15906,0.308716,logged,-0.914429,-0.814819,0.0640869,-0.914429,90.0,90.0,0.3875,4.0,1.0,False,False,ad-lattices,
+R:VP513,observable,bpm_v,544,RR Vert Position at Q513,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP514,observable,bpm_h,545,RR Horz Position at Q514,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H514,variable,corr_h,546,RR Horz Dipole @ 514,Unit,-0.567993,0.798706,logged,-0.34021,0.298462,0.570923,0.471313,90.0,90.0,0.3542,4.0,1.0,False,False,ad-lattices,
+R:VP514,excluded,bpm_v,547,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP515,excluded,bpm_h,548,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V515,variable,corr_v,549,RR Vert Dipole @ 515,Unit,-0.490356,0.480835,logged,-0.328491,0.275024,0.31897,0.31311,90.0,90.0,0.4069,4.0,1.0,False,False,ad-lattices,
+R:VP515,observable,bpm_v,550,RR Vert Position at Q515,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP516,observable,bpm_h,551,RR Horz Position at Q516,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H516,variable,corr_h,552,RR Horz Dipole @ 516,Unit,-1.02795,0.19812,logged,-0.823608,-0.71521,-0.00622559,-0.735718,90.0,90.0,0.4264,4.0,1.0,False,False,ad-lattices,
+R:VP516,excluded,bpm_v,553,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP517,excluded,bpm_h,554,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V517,variable,corr_v,555,RR Vert Dipole @ 517,Unit,-0.707886,0.724731,logged,-0.469116,0.424438,0.485962,0.401001,90.0,88.0,0.1736,4.0,1.0,False,False,ad-lattices,
+R:VP517,observable,bpm_v,556,RR Vert Position at Q517,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP518,observable,bpm_h,557,RR Horz Position at Q518,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H518,variable,corr_h,558,RR Horz Dipole @ 518,Unit,-1.01917,2.31628,logged,-0.463257,1.51721,1.76038,1.73694,90.0,88.0,0.1952,9.0,1637.0,False,False,ad-lattices,
+R:VP518,excluded,bpm_v,559,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP519,excluded,bpm_h,560,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V519,variable,corr_v,561,RR Vert Dipole @ 519,Unit,-0.595093,0.12561,logged,-0.474976,-0.354858,0.00549316,-0.33728,90.0,90.0,0.1922,9.0,682.0,False,False,ad-lattices,
+R:VP519,observable,bpm_v,562,RR Vert Position at Q519,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP520,observable,bpm_h,563,RR Horz Position at Q520,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H520,variable,corr_h,564,RR Horz Dipole @ 520,Unit,-4.20227,0.882202,logged,-3.35486,-3.30212,0.03479,-3.30212,90.0,88.0,0.2267,12.0,2497.0,False,False,ad-lattices,
+R:VP520,excluded,bpm_v,565,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP521,excluded,bpm_h,566,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V521,variable,corr_v,567,RR Vert Dipole @ 521,Unit,-1.70398,0.36145,logged,-1.35974,-1.28943,0.0172119,-1.29529,90.0,90.0,0.3708,10.0,1399.0,False,False,ad-lattices,
+R:VP521,observable,bpm_v,568,RR Vert Position at Q521,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP522,observable,bpm_h,569,RR Horz Position at Q522,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H522,variable,corr_h,570,RR Horz Dipole @ 522,Unit,-2.31628,0.469849,logged,-1.85193,-1.76697,0.00549316,-1.79041,90.0,84.0,0.3939,12.0,2497.0,False,False,ad-lattices,
+R:V523,variable,corr_v,571,RR Vert Dipole @ 523,Unit,-0.543823,0.607544,logged,-0.351929,0.260376,0.415649,0.260376,90.0,90.0,0.3747,10.0,1399.0,False,False,ad-lattices,
+R:VP523,observable,bpm_v,572,RR Vert Position at Q523,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP524,observable,bpm_h,573,RR Horz Position at Q524,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H524,variable,corr_h,574,RR Horz Dipole @ 524,Unit,-2.32874,0.549683,logged,-1.849,-1.7406,0.0699463,-1.8197,90.0,90.0,0.3363,12.0,1157.0,False,False,ad-lattices,
+R:VP524,excluded,bpm_v,575,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP525,excluded,bpm_h,576,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V525,variable,corr_v,577,RR Vert Dipole @ 525,Unit,-1.15323,0.279426,logged,-0.914458,-0.882202,0.0406494,-0.893921,90.0,90.0,0.4431,7.0,736.0,False,False,ad-lattices,
+R:VP525,observable,bpm_v,578,RR Vert Position at Q525,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP526,observable,bpm_h,579,RR Horz Position at Q526,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H526,variable,corr_h,580,RR Horz Dipole @ 526,Unit,-0.580444,0.368774,logged,-0.422241,0.160767,0.210571,0.108032,90.0,90.0,0.366,6.0,323.0,False,False,ad-lattices,
+R:VP526,excluded,bpm_v,581,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP527,excluded,bpm_h,582,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V527,variable,corr_v,583,RR Vert Dipole @ 527,Unit,-0.916626,2.08484,logged,-0.416382,1.52307,1.58459,1.56702,90.0,86.0,0.2715,5.0,741.0,False,False,ad-lattices,
+R:VP527,observable,bpm_v,584,RR Vert Position at Q527,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP528,observable,bpm_h,585,RR Horz Position at Q528,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H528,variable,corr_h,586,RR Horz Dipole @ 528,Unit,-1.19128,0.294067,logged,-0.943726,-0.879272,0.0465088,-0.893921,90.0,90.0,0.475,6.0,503.0,False,False,ad-lattices,
+R:VP528,excluded,bpm_v,587,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP529,excluded,bpm_h,588,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V529,variable,corr_v,589,RR Vert Dipole @ 529,Unit,-1.24329,0.307983,logged,-0.984741,-0.918823,0.0494385,-0.923218,90.0,90.0,0.6676,6.0,2757.0,False,False,ad-lattices,
+R:VP529,observable,bpm_v,590,RR Vert Position at Q529,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP530,observable,bpm_h,591,RR Horz Position at Q530,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H530,variable,corr_h,592,RR Horz Dipole @ 530,Unit,-0.455933,0.379028,logged,-0.316772,0.175415,0.239868,0.147583,90.0,90.0,0.6311,6.0,503.0,False,False,ad-lattices,
+R:VP530,excluded,bpm_v,593,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP531,excluded,bpm_h,594,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V531,variable,corr_v,595,RR Vert Dipole @ 531,Unit,-0.651489,1.05798,logged,-0.366577,0.36731,0.773071,0.338013,90.0,90.0,0.6535,7.0,2757.0,False,False,ad-lattices,
+R:VP531,observable,bpm_v,596,RR Vert Position at Q531,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP532,observable,bpm_h,597,RR Horz Position at Q532,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H532,variable,corr_h,598,RR Horz Dipole @ 532,Unit,-0.403931,0.400269,logged,-0.269897,0.206177,0.266235,0.247192,90.0,90.0,0.6336,8.0,1053.0,False,False,ad-lattices,
+R:VP532,excluded,bpm_v,599,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP601,excluded,bpm_h,600,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V601,variable,corr_v,601,RR Vert Dipole @ 601,Unit,-1.20703,0.2146,logged,-0.970093,-0.860229,-0.0223389,-0.870483,90.0,90.0,0.59,7.0,2258.0,False,False,ad-lattices,
+R:VP601,observable,bpm_v,602,RR Vert Position at Q601,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP602,observable,bpm_h,603,RR Horz Position at Q602,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H602,variable,corr_h,604,RR Horz Dipole @ 602,Unit,-0.124649,0.572042,logged,-0.00464916,0.307202,0.452042,0.380516,90.0,90.0,0.9396,6.0,1053.0,False,False,ad-lattices,
+R:VP602,excluded,bpm_v,605,RrBlt beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP603,excluded,bpm_h,606,RrBlt beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V603,variable,corr_v,607,RR Vert Dipole @ 603,Unit,-1.66637,1.80441,logged,-1.0879,0.753522,1.22595,0.647306,90.0,90.0,0.9444,4.0,108.0,False,False,ad-lattices,
+R:VP603,observable,bpm_v,608,RR Vert Position at Q603,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:HP604,observable,bpm_h,609,RR Horz Position at Q604,mm,,,,,,,,,,,,,False,,ad-lattices,
+R:H604,variable,corr_h,610,RR Horz Dipole @ 604,Unit,-0.319809,0.446767,logged,-0.192046,0.0693798,0.319004,0.0607967,90.0,90.0,0.9486,6.0,1053.0,False,False,ad-lattices,
+R:VP604,excluded,bpm_v,611,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:HP605,excluded,bpm_h,612,RBpm beam position,,,,,,,,,,,,,,False,,ad-lattices,not in the device database (obsolete or never defined): never read or written
+R:V605,variable,corr_v,613,RR Vert Dipole @ 605,Unit,-0.186324,0.908017,logged,-0.00393391,0.494242,0.725627,0.654459,90.0,90.0,0.932,5.0,107.0,False,False,ad-lattices,
+R:BEAM,observable,intensity/efficiency/loss,614,RR DCCT (MIBEAM CH2),E12,,,,,,,,,,,,,False,,device search,
+R:BEAMS,observable,intensity/efficiency/loss,615,R:BEAM RESCALED TO E10,E10,,,,,,,,,,,,,False,,device search,
+R:EFF,observable,intensity/efficiency/loss,616,RECYCLER Efficiency,%,,,,,,,,,,,,,False,,device search,
+R:TRNEFF,observable,intensity/efficiency/loss,617,acc to RR trans eff,%,,,,,,,,,,,,,False,,device search,
+R:LMSUM,observable,intensity/efficiency/loss,618,Loss monitor sum,Rad,,,,,,,,,,,,,False,,device search,
+R:LMRING,observable,intensity/efficiency/loss,619,Non collimator loss sum,Rad,,,,,,,,,,,,,False,,device search,
+R:LMCOLL,observable,intensity/efficiency/loss,620,Collimator loss sum,Rad,,,,,,,,,,,,,False,,device search,

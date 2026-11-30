@@ -1,0 +1,6 @@
+name: "06_MIRR_MainInjector_Pacsys"
+version: "0.1"
+dependencies:
+  - badger-opt
+interface:
+  - BasicPacsysInterface
