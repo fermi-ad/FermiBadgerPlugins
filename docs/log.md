@@ -2115,6 +2115,11 @@ Fixes (main):
   valley" in the horizontal chromaticity was wrong overall (the late breakpoints are
   pinned near -8.5) but right early in the fill (both loss terms near zero over a wide
   band).
+- Calibrated (user: more realistic): a mild chromaticity cost and new thresholds put the
+  optimum where operators run `$E3` (h -4.6 / -5.6 / -6.0, v -5.9 / -8.4 / -9.8). User asked
+  what grounding it in apertures would take: tracking with space charge, Recycler apertures
+  (none available), a calibration loop: days of CPU, no guarantee; offered a cheaper step
+  first (measured momentum spread, lattice resonance strengths).
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a

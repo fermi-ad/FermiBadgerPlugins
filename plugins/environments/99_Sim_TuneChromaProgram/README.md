@@ -22,13 +22,16 @@ The environment starts from the real `$E3` programs: tunes from 2026-11-04, chro
 
 ## What it can read (objectives, constraints, observables)
 
-- `loss_total`: the sum over snapshots of the two terms below.
+- `loss_total`: the sum over breakpoints of the three terms below.
 - `loss_resonance`: the tune spread (chromaticity times momentum deviation, the
   second-order chromaticity, and the space-charge spread, which grows as the ring fills)
   overlapping the low-order resonance lines (orders 1-3, sum and single-plane), each with
   a stop-band width.
 - `loss_instability`: chromaticity above a threshold that falls as the intensity rises
   (head-tail; below transition, negative chromaticity is stable).
+- `loss_chromaticity`: a mild cost of strong chromaticity, standing for what keeps
+  operators from running more negative than needed (lifetime, emittance growth, dynamic
+  aperture: not modeled). Without it the chromaticity early in the fill is undetermined.
 - `loss_01` ... `loss_15`: the loss at each breakpoint, the loss against time in the cycle.
 
 ## Parameters (Machine Interface)
@@ -55,19 +58,21 @@ The hidden machine (the optimizer must find these; every value is invented and u
 - `instability_threshold_x`, `instability_threshold_y`, `instability_slope_x`,
   `instability_slope_y`, `instability_weight`: each plane's chromaticity threshold at zero
   intensity, how far it falls at full intensity, and the size of the instability loss.
+- `chroma_cost`: the weight of `loss_chromaticity`.
+
+These are calibrated (2026-11-30, the user: more realistic) so the optimum falls where
+operators run `$E3`: direct search gives horizontal -4.6 / -5.6 / -6.0 early / mid / late
+(operators -5, then -5.5 to -6.3) and vertical -5.9 / -8.4 / -9.8 (operators -6.5, then
+-7.5 to -10). That is a fit of invented numbers to one observed choice: realistic in
+outcome, not evidence for the mechanism.
 
 ## Notes
 
 - Templates set the design from the ad-lattices models with
   `scripts/make_mirr_sim_lattices.py` (the Recycler: `simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml`).
-- Both chromaticities have a clear optimum. Setting every horizontal breakpoint to one
-  value c, with the rest at the optimum: total loss 0.058 at -6, 0.0068 at -8, 0.0066 at
-  -9, 0.010 at -10, 0.034 at -12 (instability losses rise toward zero, resonance losses
-  from the wider chromatic spread toward more negative values); vertical, minimum near
-  -9.5. The vertical lands where operators run (-7.5 to -10 late in the fill); the
-  horizontal (-8 to -9) is more negative than they run (-5.5 to -6.3). Where it lands is
-  set by invented numbers: the instability thresholds and how fast resonance losses grow
-  with the spread.
+- Before the calibration the horizontal optimum was -8 to -9 late in the fill, more
+  negative than operators run, and undetermined early (both loss terms near zero over a
+  wide band).
 - Unexplored: resonance strengths from the lattice, real stop-band widths, and other
   reasons operators keep chromaticity modest (e.g. dynamic aperture).
 - The real Recycler's programs (e-log, 2025-26): `docs/mirr-environments.md`.

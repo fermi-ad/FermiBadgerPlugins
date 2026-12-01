@@ -19,12 +19,12 @@ E = M.Environment
 
 assert sorted(M.LINES) == sorted([(0, 1, 1), (0, 2, 2), (0, 3, 3), (1, 0, 1), (1, 1, 2), (1, 2, 3),
                                   (2, 0, 2), (2, 1, 3), (3, 0, 3)]), M.LINES
-assert len(E.variables) == 60 and len(E.observables) == 18  # 15 $E3 breakpoints
+assert len(E.variables) == 60 and len(E.observables) == 19  # 15 $E3 breakpoints
 
 e = E()
 names = [f"loss_{j:02d}" for j in range(1, 16)]
-o = e.get_observables(["loss_total", "loss_resonance", "loss_instability", *names])
-assert np.isclose(o["loss_total"], o["loss_resonance"] + o["loss_instability"])
+o = e.get_observables(["loss_total", "loss_resonance", "loss_instability", "loss_chromaticity", *names])
+assert np.isclose(o["loss_total"], o["loss_resonance"] + o["loss_instability"] + o["loss_chromaticity"])
 assert np.isclose(o["loss_total"], sum(o[n] for n in names))
 
 # instability: chromaticity well below its threshold everywhere removes it
@@ -56,5 +56,9 @@ f = lambda x: (e.set_variables(dict(zip(keys, x))), e.get_observables(["loss_tot
 start = f(x0)
 best = minimize(f, x0, method="Powell", bounds=bounds, options={"maxfev": 6000}).fun
 print(f"as found {start:.3f}, direct search {best:.4f}")
-assert best < 0.05 * start, (start, best)
+assert best < 0.5 * start, (start, best)
+# calibrated so the optimum is where operators run $E3: horizontal about -5 early, -6 late
+b = dict(zip(keys, minimize(f, x0, method="Powell", bounds=bounds, options={"maxfev": 12000}).x))
+assert -5.5 < b["chx_01"] < -4.0 and -6.8 < b["chx_15"] < -5.3, (b["chx_01"], b["chx_15"])
+assert -10.5 < b["chy_15"] < -9.0, b["chy_15"]
 print("TUNE CHROMA PROGRAM TEST PASSED")

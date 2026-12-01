@@ -26,10 +26,19 @@ the slip-stacked batches arrive:
                with intensity (head-tail; below transition, negative chromaticity is
                stable): too much chromaticity spreads the tunes onto resonances, too little
                lets the beam go unstable
+  chromaticity a mild cost of strong chromaticity, chroma_cost (xi_x^2 + xi_y^2) / 100 per
+               breakpoint, standing for what keeps operators from running more negative
+               than needed (lifetime, emittance growth, dynamic aperture: not modeled).
+               Without it, early in the fill both loss terms are near zero over a wide
+               band and the chromaticity there is undetermined; operators run the least
+               negative stable value ("decreased ... for stability")
 The hidden machine (drift, chromaticity offsets, intensity, space charge, thresholds) is
 what the optimizer must find. Every number in it is an invented, untested choice, labeled
-in the parameters, set so that the optimum falls in the range the operators use (2026:
-horizontal -5.5 to -6.3, vertical -7.5 to -10 late in the fill). The reference tunes and
+in the parameters, calibrated (user, 2026-11-30: more realistic) so that the optimum falls
+where operators run $E3 (2026): direct search gives horizontal -4.6 / -5.6 / -6.0 early /
+mid / late (operators -5, then -5.5 to -6.3), vertical -5.9 / -8.4 / -9.8 (operators
+-6.5, then -7.5 to -10). Fitting invented numbers to one observed choice: realistic in
+outcome, not evidence for the mechanism. The reference tunes and
 the starting programs come from the logbook; the second-order chromaticity and amplitude
 detuning from the ad-lattices Recycler model (scripts/make_mirr_sim_lattices.py).
 """
@@ -73,7 +82,7 @@ class Environment(environment.Environment):
         **{v: [-15.0, 0.0] for v in _names("chx")},
         **{v: [-15.0, 0.0] for v in _names("chy")},
     }
-    observables = (["loss_total", "loss_resonance", "loss_instability"]
+    observables = (["loss_total", "loss_resonance", "loss_instability", "loss_chromaticity"]
                    + [f"loss_{j:02d}" for j in range(1, N + 1)])
 
     # reference tunes: the $E3 flat file (logbook, 2026); the ad-lattices model's own are
@@ -99,10 +108,11 @@ class Environment(environment.Environment):
     dq_sc_max: float = 0.05  # space-charge tune spread at full intensity
     fill_end: float = 0.8  # s: intensity rises from 0.1 to 1 by then (the slip-stacked batches)
     instability_threshold_x: float = -2.0  # chromaticity threshold at zero intensity
-    instability_threshold_y: float = -3.0
-    instability_slope_x: float = 3.0  # the threshold falls by this at full intensity
-    instability_slope_y: float = 5.0
+    instability_threshold_y: float = -4.0
+    instability_slope_x: float = 0.5  # the threshold falls by this at full intensity
+    instability_slope_y: float = 4.0
     instability_weight: float = 0.05
+    chroma_cost: float = 0.002  # per breakpoint, x (xi_x^2 + xi_y^2) / 100
 
     _settings: dict = None
 
@@ -120,7 +130,7 @@ class Environment(environment.Environment):
         return np.clip(0.1 + 0.9 * t / self.fill_end, 0.1, 1.0)
 
     def losses(self):
-        """(resonance, instability) loss per breakpoint, arrays of N."""
+        """(resonance, instability, chromaticity cost) per breakpoint, arrays of N."""
         s = self._settings
         program = {p: np.array([s[v] for v in _names(p)]) for p in ("dqx", "dqy", "chx", "chy")}
         xi_x = program["chx"] + self.chroma_offset_x
@@ -148,11 +158,14 @@ class Environment(environment.Environment):
         instability = self.instability_weight * inten * (
             step(xi_x, self.instability_threshold_x, self.instability_slope_x)
             + step(xi_y, self.instability_threshold_y, self.instability_slope_y))
-        return resonance, instability
+        cost = self.chroma_cost * (program["chx"] ** 2 + program["chy"] ** 2) / 100.0
+        return resonance, instability, cost
 
     def get_observables(self, observable_names):
-        res, inst = self.losses()
-        values = {"loss_resonance": float(res.sum()), "loss_instability": float(inst.sum())}
-        values["loss_total"] = values["loss_resonance"] + values["loss_instability"]
-        values |= {f"loss_{j:02d}": float(res[j - 1] + inst[j - 1]) for j in range(1, N + 1)}
+        res, inst, cost = self.losses()
+        values = {"loss_resonance": float(res.sum()), "loss_instability": float(inst.sum()),
+                  "loss_chromaticity": float(cost.sum())}
+        values["loss_total"] = sum(values.values())
+        values |= {f"loss_{j:02d}": float(res[j - 1] + inst[j - 1] + cost[j - 1])
+                   for j in range(1, N + 1)}
         return {n: values[n] for n in observable_names}

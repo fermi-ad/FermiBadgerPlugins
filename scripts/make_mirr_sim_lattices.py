@@ -287,9 +287,11 @@ def write_tunes_template(mad):
             "chromaticity 2026-11-03, read from the logbook's R2 screenshots).\n"
             f"From the lattice (ad-lattices Recycler MAD-X model): second-order chromaticity "
             f"{ddq[0]:.1f}, {ddq[1]:.2f}; amplitude detuning.\n"
-            "A direct search finds 0.006 from 0.18 for the real programs, with a clear "
-            "chromaticity optimum: vertical -8 to -10 (where operators run), horizontal -8 to -9 "
-            "(more negative than their -5.5 to -6.3; set by the invented thresholds).\n"
+            "Calibrated (user: more realistic) so the optimum is where operators run $E3: a "
+            "direct search finds 0.038 from 0.112 for the real programs, with chromaticity "
+            "horizontal -4.6 / -5.6 / -6.0 and vertical -5.9 / -8.4 / -9.8 early / mid / late "
+            "(operators: -5 then -5.5 to -6.3; -6.5 then -7.5 to -10). A fit of invented numbers "
+            "to one observed choice.\n"
             "Observables: the two loss terms, and the loss at each breakpoint (loss against "
             "time).\n"),
         "relative_to_current": False,

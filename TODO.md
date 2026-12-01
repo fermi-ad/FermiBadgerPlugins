@@ -339,6 +339,15 @@ it to paste in.
     - [x] Realigned to the real `$E3` programs (2026-11-30): 15 breakpoints, 60 variables,
       flat-file reference tunes, started from the November files. TuRBO 0.176 to 0.077 in
       60 steps (direct search 0.0063).
+    - [x] Calibrated to the operators' `$E3` chromaticities (user, 2026-11-30): mild cost of
+      strong chromaticity, recalibrated thresholds; optimum -4.6 / -5.6 / -6.0 (h).
+    - [ ] **Inverse problem: horizontal chromaticity confined by apertures** (user,
+      2026-11-30). Fit Recycler apertures (arc half-apertures, a few local restrictions;
+      none in ad-lattices) so that tracking with space charge (xsuite, xfields) puts the
+      optimum horizontal chromaticity where operators run `$E3` (-5.5 to -6.3 late). Each
+      outer step is a full inner optimization over hours of tracking: run it on GPUs
+      (gmpsai2; the EAF containers). No guarantee: the logbook's one stated reason ("for
+      stability") is the instability limit, not the aperture.
     - [ ] Physical grounding (offered): the slip-stacked beam's measured momentum spread and
       the lattice's resonance strengths in place of guesses; tracking with apertures only
       if that falls short (days of CPU, no guarantee).

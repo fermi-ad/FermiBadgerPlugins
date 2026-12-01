@@ -117,10 +117,19 @@ second-order chromaticity (MAD-X: 25.4421, 24.3905; 146.4, 12.70; xtrack gives 2
   the same from three starts). TuRBO expected improvement: 0.077 in 60 steps, about 5 s a
   step, still improving. Unexplored: using the sum-over-breakpoints structure
   (per-breakpoint objectives, or an additive model), which is where Xopt should gain.
-- Both chromaticities have a clear optimum (a sweep: 9 times the loss at -6 horizontal, 5
-  times at -12): vertical -8 to -10, where operators run; horizontal -8 to -9, more
-  negative than their -5.5 to -6.3, set by the invented instability thresholds. An earlier
-  reading of the horizontal as "a flat valley" was wrong.
+- Calibrated (user: more realistic): late in the fill the horizontal optimum had been -8
+  to -9, more negative than operators run, and early it was undetermined (both loss terms
+  near zero over a wide band). Now a mild cost of strong chromaticity (`loss_chromaticity`,
+  standing for lifetime, emittance growth, dynamic aperture) and recalibrated thresholds
+  put the direct-search optimum at horizontal -4.6 / -5.6 / -6.0 and vertical -5.9 / -8.4 /
+  -9.8 early / mid / late, against the operators' -5 then -5.5 to -6.3, and -6.5 then -7.5
+  to -10. Realistic in outcome; a fit of invented numbers, not evidence for the mechanism.
+  The real programs score 0.112, the direct search 0.038 (the cost is part of the total).
+- What grounding it physically would take: the slip-stacked beam's measured momentum
+  spread and the lattice's resonance strengths in place of guesses (hours); then, only if
+  needed, tracking with space charge and Recycler apertures (none in ad-lattices) and a
+  calibration loop around it (days of CPU, no guarantee: the logbook's one stated reason,
+  "for stability", is the instability limit, not the aperture).
 
 ## The real machine's tunes and chromaticities (e-log, Dec 2025 - Nov 2026)
 
