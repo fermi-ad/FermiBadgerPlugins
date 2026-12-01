@@ -2126,8 +2126,22 @@ Fixes (main):
   (operators -5.5 to -6.3), mid from -8.1 to -7.1; early stays too negative. No measured
   momentum spread found (two slip-stacked streams ~2.7e-3 apart, computed). TODO (user):
   aperture inverse problem on gmpsai2 and EAF GPUs.
+- Pushed through bab2648 (user). gmpsai2 needs `git pull && pixi install` (nafflib).
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a
-  mixture); gmpsai2 pull and setup for f113503 and 5761a2b (until then, no Reset in
-  the RIL templates); Badger PR for `get_current_vars`.
+  mixture); Badger PR for `get_current_vars`. (The gmpsai2 setup for f113503 and 5761a2b
+  is done, user, 2026-11-25.)
+
+## 2026-12-01 — logbook database errors reach the DBAs
+
+- Learned (user): Postgres errors on the logbook database are emailed to the DBAs. New
+  rules (global instructions): read only; read the schema before naming columns; fetch
+  distinct values and filter client-side instead of guessing patterns; errors only when
+  unavoidable.
+- The session's read-only query wrapper now stops at the first error, and flags any
+  server ERROR, FATAL, or PANIC, or an interrupted query, with a banner and exit status
+  97 (98), appending time, query, and error to the gitignored `logs/elog_errors.log`;
+  any such error is reported to the user at once (memory). Checked offline with a stub
+  client; no error provoked. The schema of all 34 tables cached locally before further
+  queries. Tunnel re-created (same recipe).

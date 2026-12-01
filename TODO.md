@@ -147,6 +147,8 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
 
 - [ ] Constraints also listed as observables (e.g. L:D7TOR, L:D7LMSM in the loss-objective
   RIL template): redundant like the objective was? User: needs more thought (2026-11-25).
+- [ ] **On gmpsai2 (2026-11-30):** `git pull && pixi install` for nafflib (amplitude
+  detuning in `99_Sim_TuneChromaProgram`; pushed through bab2648).
 - [x] (user: done, 2026-11-25) **On gmpsai2 again:** `git pull && pixi run setup -- --yes` for f113503 (Reset and
   Apply Solution mispaired values: `badger-1.6.0-current-vars-order`) and 5761a2b (the
   percent-change tables: `badger-1.6.0-change-tables`). Until then, avoid Reset
@@ -693,6 +695,11 @@ exists and what it would touch.
   operators tune and watch; estimate each variable's valid range from its
   history; hand back a working draft environment. The screen grabs in Elog
   entries (parameter pages, plots) could help build those first lists.
+  - Logbook database reads (user, 2026-12-01): its errors are emailed to the DBAs. Read
+    only; read the schema before naming columns; fetch distinct values and filter
+    client-side; bound queries by date and limit. Any server error is flagged at once to
+    the user (who coordinates with the DBAs) and logged in the gitignored
+    `logs/elog_errors.log`.
   - Would reuse: `pixi run new-env` (the draft is a filled-in copy of the
     archetype, so the lint, smoke, and feature tests check it at once); the
     Elog search work in `~/Development/elog_investigation` (access, speed).
