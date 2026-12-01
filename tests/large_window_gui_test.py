@@ -2,14 +2,14 @@
 tall mini window for stacked screens (the MCR's are three high).
 
 - the launcher drops -L / --large from Badger's arguments and sets FERMIBADGER_LARGE=1;
-- the screen stack: the lowest screen (ties: leftmost) and the column above it;
+- the bottom screen: the lowest (ties: leftmost);
 - without the flag the window opens as before (1250 x 790);
 - with it, on three stacked 1920 x 1080 screens: the window opens at the lower left of the
   bottom screen (790 tall, or taller if the empty Tuning tab already scrolls), its width
   kept (1250 asked, wider if its content needs it); loaded with the RIL loss-objective
-  template (about 1470 px needed), it grows upward until the Tuning tab needs no
-  scrolling, its bottom edge and width kept, into the middle screen;
-- on a single screen it grows no higher than the screen's top (the tab scrolls);
+  template (about 1470 px needed), it grows upward, its bottom edge and width kept, to
+  85 % of the bottom screen's height (918 px) and no more: the tab scrolls;
+- on a 2160-px screen, the cap is not reached: it grows until the tab needs no scrolling;
 - a docs window opens beside the main window, as tall, narrowed to the room there; a
   later show keeps where the user moved it.
 
@@ -98,12 +98,11 @@ def main():
         for _ in range(10):
             app.processEvents()
 
-    # the stack: three high at x 0, a fourth screen right of the middle one
+    # the bottom screen: three high at x 0, a fourth right of the middle one; ties leftmost
     three = [QRect(0, 0, 1920, 1080), QRect(0, 1080, 1920, 1080), QRect(0, 2160, 1920, 1080)]
-    bottom, column = large_window.stack(three + [QRect(1920, 1080, 1920, 1080)])
-    assert bottom == three[2] and column == QRect(0, 0, 1920, 3240), (bottom, column)
-    bottom, _ = large_window.stack([QRect(1920, 0, 1920, 1080), QRect(0, 0, 1920, 1080)])
-    assert bottom.left() == 0, bottom
+    assert large_window.bottom_screen(three + [QRect(1920, 1080, 1920, 1080)]) == three[2]
+    assert large_window.bottom_screen([QRect(1920, 0, 1920, 1080), QRect(0, 0, 1920, 1080)]).left() == 0
+    cap = int(large_window.MAX_SCREEN_FRACTION * 1080)  # 918 px, frame included
 
     # off: as before
     os.environ.pop("FERMIBADGER_LARGE", None)
@@ -127,14 +126,17 @@ def main():
         settle()
         return w, editor
 
+    def shown(editor):
+        area = editor.tabs.widget(1)
+        return area.widget().sizeHint().height(), area.viewport().height()
+
     os.environ["FERMIBADGER_LARGE"] = "1"
     w, editor = tall(three)
-    g, area = w.geometry(), editor.tabs.widget(1)
-    content, view = area.widget().sizeHint().height(), area.viewport().height()
-    assert view >= content, (view, content)  # no scrolling
-    assert g.bottom() == 3239 and g.width() == width and 1080 < g.height() < 3240, g
-    print(f"three screens: window {g.height()} px tall (bottom at {g.bottom()}), "
-          f"Tuning tab {content} px shown in {view}")
+    g, (content, view) = w.geometry(), shown(editor)
+    assert view < content, (view, content)  # the template needs more than the cap: it scrolls
+    assert w.frameGeometry().height() == cap and g.bottom() == 3239 and g.width() == width, g
+    print(f"1080-px screens: window {w.frameGeometry().height()} px tall, capped "
+          f"(bottom at {g.bottom()}); Tuning tab {content} px, {view} shown")
 
     docs = editor.window_env_docs
     docs.show()
@@ -151,10 +153,14 @@ def main():
     docs.close()
     w.close()
 
-    one = [QRect(0, 0, 1920, 1080)]
-    w, editor = tall(one)
-    g = w.geometry()
-    assert w.frameGeometry().top() >= 0 and g.bottom() == 1079 and g.width() == width, (w.frameGeometry(), g)
+    tall_screen = [QRect(0, 0, 3840, 2160)]  # room under the cap: grows only as needed
+    w, editor = tall(tall_screen)
+    g, (content, view) = w.geometry(), shown(editor)
+    assert view >= content, (view, content)  # no scrolling
+    assert w.frameGeometry().height() < int(large_window.MAX_SCREEN_FRACTION * 2160), w.frameGeometry()
+    assert g.bottom() == 2159 and g.width() == width, g
+    print(f"2160-px screen: window {w.frameGeometry().height()} px tall, Tuning tab "
+          f"{content} px all shown")
     w.close()
     print("LARGE WINDOW GUI TEST PASSED")
 

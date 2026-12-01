@@ -3,7 +3,7 @@ wherever the optimizer put it.
 
     pixi run safe-badger mini [badger args ...]   e.g.  mini -t 01_Linac_RIL_tuning.yaml
     pixi run safe-badger mini -L [badger args ...]  tall window for stacked screens (the MCR):
-                                                   bottom screen, grows upward to show every list
+                                                   bottom screen, grows upward to show every list (to 85 % of it)
     pixi run safe-badger g [badger args ...]      the full GUI, same protection
     pixi run safe-badger diff <snapshot.json>      what differs from the snapshot now
     pixi run safe-badger restore <snapshot.json>   write the snapshot back

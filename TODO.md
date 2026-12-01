@@ -477,14 +477,14 @@ and doesn't need Badger-developer concepts surfaced as main-window rows.
   2026-12-01): `pixi run safe-badger mini -L` sets `FERMIBADGER_LARGE=1`
   (`badger-1.6.0-mini-large-window.patch`, `tests/large_window_gui_test.py`). The window
   keeps its width, opens at the lower left of the bottom screen, and grows upward whenever
-  the Tuning tab would scroll, up to the top of the stack; Docs windows open beside it,
-  as tall. Measured offscreen: the operations RIL templates need 1349 and 1468 px (the
-  default is 790), so on 1080-px screens it reaches into the middle one; the Variables
-  table keeps its 400 px cap (a smaller one in this mode not done: add if the window
-  still reaches too high).
-  - [ ] On the MCR host: check the bottom screen is found (Qt's screen list over the
-    operators' X forwarding), the title bar clears the screen above, and where Docs
-    windows land.
+  the Tuning tab would scroll, up to 85 % of the bottom screen's height (user, on the MCR
+  host: the first version, which grew up the stack past one screen, was too tall); Docs
+  windows open beside it, as tall. Measured offscreen: the operations RIL templates need
+  1349 and 1468 px (the default is 790), so on 1080-px screens the window stops at 918 px
+  and the tab scrolls; the Variables table keeps its 400 px cap (a smaller one in this
+  mode would show more of the other lists: not done).
+  - [ ] On the MCR host (first try, user: too tall; capped since): the 85 % cap, where
+    Docs windows land, and whether a shorter Variables table is wanted.
 - [ ] More `simpler_mini` streamlining changes to come; this file should
   track each one as it lands, same as this entry.
 

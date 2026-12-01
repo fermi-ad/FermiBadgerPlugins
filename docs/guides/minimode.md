@@ -10,7 +10,8 @@ if Badger is interrupted:
 
 On a desk with stacked screens (the MCR), add `-L` for a tall window: it opens on the
 bottom screen and grows upward until the variables, objectives, constraints, and
-observables all show without scrolling; Docs windows open beside it.
+observables all show without scrolling, up to 85 % of that screen's height (past that,
+the Tuning tab scrolls); Docs windows open beside it.
 
     pixi run safe-badger mini -L -t 01_Linac_RIL_tuning.yaml
 

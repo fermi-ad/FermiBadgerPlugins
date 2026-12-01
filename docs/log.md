@@ -2156,3 +2156,6 @@ Fixes (main):
   table fit alone missed later growth). Docs windows open beside it, narrowed to the room
   there (minimum 400 px, untested). Offscreen, the window is 1353 px wide, not 1250 (its
   content's minimum). `tests/large_window_gui_test.py`. Untested on real stacked screens.
+- Tried on the MCR host (user): too tall, past one screen. Capped at 85 % of the bottom
+  screen's height (user's number; the frame included): 918 px on a 1080-px screen, where
+  the RIL templates' Tuning tab then scrolls (778 of 1439 px shown).
