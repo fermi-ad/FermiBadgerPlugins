@@ -47,6 +47,7 @@ xpart = "==0.23.13"
 xsuite = "==0.54.0"
 xtrack = "==0.107.0"
 pacsys = "==0.3.0"
+nafflib = "==2.1.1"  # xtrack's amplitude detuning (get_amplitude_detuning_coefficients)
 # acsys and the onsite/offsite split were retired 2026-11-04 (all templates use
 # pacsys, from PyPI): one environment, on or off the FNAL network. The last
 # version with them is the git tag `last-acsys`.

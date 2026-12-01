@@ -31,6 +31,11 @@ The design, from a lattice:
 
 - `qx0`, `qy0`: the design tunes.
 - `ddqx`, `ddqy`: the second-order chromaticity.
+- `det_xx`, `det_xy`, `det_yx`, `det_yy`: the amplitude detuning, dQ/d(2J) in 1/m
+  (xtrack's `get_amplitude_detuning_coefficients`, which needs `nafflib`); `emittance_norm`
+  (rms normalized, m) and `beta_gamma` set the particles' actions. At 2.5 mm mrad the
+  detuning spreads the tunes by about 1e-4, small next to chromaticity and space charge.
+  The model's cross terms (377 and 178) should be equal in theory; unexplained.
 
 The hidden machine (the optimizer must find these; every value is invented and untested):
 
@@ -47,5 +52,5 @@ The hidden machine (the optimizer must find these; every value is invented and u
 
 - Templates set the design from the ad-lattices models with
   `scripts/make_mirr_sim_lattices.py` (the Recycler: `simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml`).
-- Unexplored: amplitude detuning (xtrack needs `nafflib`, not installed), resonance
-  strengths from the lattice, and real stop-band widths.
+- Unexplored: resonance strengths from the lattice, and real stop-band widths.
+- The real Recycler's programs (e-log, 2025-26): `docs/mirr-environments.md`.

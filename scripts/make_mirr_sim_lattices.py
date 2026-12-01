@@ -28,8 +28,8 @@ sector sums standing in for the total loss monitors (TLMs).
 Recycler tunes and chromaticities along the cycle: writes the template
 tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml for the environment
 99_Sim_TuneChromaProgram, with the model's design tunes and second-order chromaticity
-(from tunes at dp = +-DP2: (Q+ - 2 Q0 + Q-) / DP2^2). Only those numbers come from the
-lattice; the losses are that environment's stand-in.
+(from tunes at dp = +-DP2: (Q+ - 2 Q0 + Q-) / DP2^2), and its amplitude detuning (xtrack,
+with nafflib). Only those numbers come from the lattice; the losses are that environment's stand-in.
 
 MI-8 line matching into the Recycler (sim_configs/local/MI8/mi8_matching.madx, the
 ad-lattices MI-8 line MAD-X model flattened; template
@@ -255,6 +255,13 @@ def write_tunes_template(mad):
         mad.input(f"twiss, sequence={SEQUENCE}, deltap={dp!s};")  # cpymad takes no float deltap
         q[dp] = (mad.table.summ.q1[0], mad.table.summ.q2[0])
     ddq = [(q[DP2][i] - 2 * q[0.0][i] + q[-DP2][i]) / DP2 ** 2 for i in (0, 1)]
+    import xtrack as xt  # amplitude detuning (needs nafflib)
+    line = xt.Line.from_madx_sequence(mad.sequence[SEQUENCE], deferred_expressions=True)
+    b = mad.sequence[SEQUENCE].beam
+    line.particle_ref = xt.Particles(mass0=b.mass * 1e9, q0=1, p0c=b.pc * 1e9)
+    line.build_tracker()
+    det = line.get_amplitude_detuning_coefficients(nemitt_x=EMITTANCE[0], nemitt_y=EMITTANCE[1],
+                                                   num_turns=256)
     import importlib
     import sys
     sys.path.insert(0, "plugins")
@@ -293,7 +300,8 @@ def write_tunes_template(mad):
                                   {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
         "environment": {"name": "99_Sim_TuneChromaProgram", "params": {
             "qx0": round(float(q[0.0][0]), 6), "qy0": round(float(q[0.0][1]), 6),
-            "ddqx": round(float(ddq[0]), 3), "ddqy": round(float(ddq[1]), 3)}},
+            "ddqx": round(float(ddq[0]), 3), "ddqy": round(float(ddq[1]), 3),
+            **{k: round(float(det[k]), 2) for k in ("det_xx", "det_xy", "det_yx", "det_yy")}}},
         "vocs": {
             "variables": {n: list(E.variables[n]) for n in names},
             "objectives": {"loss_total": "MINIMIZE"},

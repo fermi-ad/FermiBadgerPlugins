@@ -8,10 +8,13 @@ breakpoints are interpolated linearly.
 
 At each snapshot a fixed sample of beam particles (seeded, the same every evaluation) has
 tunes
-    Q = Q_set + drift(t) + xi dp + xi2 dp^2 / 2 - dQ_sc(t) u
+    Q = Q_set + drift(t) + xi dp + xi2 dp^2 / 2 + det 2J - dQ_sc(t) u
 with dp the momentum deviation (Gaussian, dp_rms), u in [0, 1] how much of the space-charge
-tune spread dQ_sc a particle feels, and xi the machine's chromaticity: the setting plus
-a hidden offset. Two loss terms, each times the beam intensity I(t):
+tune spread dQ_sc a particle feels, xi the machine's chromaticity (the setting plus a
+hidden offset), and det 2J the amplitude detuning: 2Jx, 2Jy each exponential with mean
+twice the geometric emittance (a Gaussian beam), det the lattice's coefficients (xtrack's
+get_amplitude_detuning_coefficients, with nafflib). At the default emittance it spreads
+the tunes by about 1e-4, small next to the chromatic and space-charge spreads. Two loss terms, each times the beam intensity I(t):
   resonance    the mean over particles of sum_lines exp(-(d / w)^2 / 2), d the
                particle's distance from a resonance line m Qx + n Qy = p (sum and
                single-plane resonances of orders 1-3; difference resonances couple, they
@@ -22,7 +25,8 @@ a hidden offset. Two loss terms, each times the beam intensity I(t):
                lets the beam go unstable
 The hidden machine (drift, chromaticity offset, intensity, space charge) is what the
 optimizer must find. Every number in it is an invented, untested choice, labeled in the
-parameters; only the design tunes and the second-order chromaticity come from a lattice
+parameters; only the design tunes, the second-order chromaticity, and the amplitude detuning come
+from a lattice
 (the template sets them from the ad-lattices model, scripts/make_mirr_sim_lattices.py).
 """
 from typing import Dict
@@ -44,6 +48,7 @@ LINES = [(m, n, m + n) for m in range(4) for n in range(4) if 1 <= m + n <= 3]
 _rng = np.random.default_rng(0)
 _DP_UNIT = _rng.standard_normal(N_PARTICLES)  # momentum deviations in units of dp_rms
 _U = _rng.random(N_PARTICLES)  # space-charge fraction felt
+_J = _rng.exponential(size=(2, N_PARTICLES))  # 2Jx, 2Jy in units of 2 x geometric emittance
 
 
 class Environment(environment.Environment):
@@ -62,6 +67,13 @@ class Environment(environment.Environment):
     qy0: float = 24.3905
     ddqx: float = 146.4  # second-order chromaticity
     ddqy: float = 12.70
+    # amplitude detuning dQ/d(2J), 1/m (xtrack on the same model): xx, xy (dQx/d2Jy), yx, yy
+    det_xx: float = 180.7
+    det_xy: float = 377.3
+    det_yx: float = 177.6
+    det_yy: float = 380.4
+    emittance_norm: float = 2.5e-6  # rms normalized, m (untested)
+    beta_gamma: float = 9.416  # 8 GeV kinetic protons
     dp_rms: float = 2e-3  # untested
     # the hidden machine (all untested, invented)
     drift_x: float = 0.012  # tune drift amplitude, x: + drift_x sin(pi t)
@@ -99,10 +111,13 @@ class Environment(environment.Environment):
         xi_y = np.array([s[f"chy_{i}"] for i in range(1, N_CHROMA + 1)]) + self.chroma_offset_y
         inten = self.intensity(T_POINTS)
         dp = self.dp_rms * _DP_UNIT  # (particles,)
+        two_jx, two_jy = 2 * self.emittance_norm / self.beta_gamma * _J
+        det_x = self.det_xx * two_jx + self.det_xy * two_jy
+        det_y = self.det_yx * two_jx + self.det_yy * two_jy
         qx = (self.qx0 + qx_set + self.drift_x * np.sin(np.pi * T_POINTS))[:, None] \
-            + xi_x[:, None] * dp + 0.5 * self.ddqx * dp ** 2 - (self.dq_sc_max * inten)[:, None] * _U
+            + xi_x[:, None] * dp + 0.5 * self.ddqx * dp ** 2 + det_x - (self.dq_sc_max * inten)[:, None] * _U
         qy = (self.qy0 + qy_set + self.drift_y * np.sin(2 * np.pi * T_POINTS))[:, None] \
-            + xi_y[:, None] * dp + 0.5 * self.ddqy * dp ** 2 - (self.dq_sc_max * inten)[:, None] * _U
+            + xi_y[:, None] * dp + 0.5 * self.ddqy * dp ** 2 + det_y - (self.dq_sc_max * inten)[:, None] * _U
         rate = np.zeros_like(qx)
         for m, n, order in LINES:
             v = m * qx + n * qy
