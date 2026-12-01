@@ -58,6 +58,10 @@ environment:
     det_xy: 377.31
     det_yx: 177.55
     det_yy: 380.42
+    width_3qx: 1.767
+    width_qx2qy: 1.475
+    width_2qxqy: 0.567
+    width_3qy: 0.191
 vocs:
   variables:
     dqx_01:

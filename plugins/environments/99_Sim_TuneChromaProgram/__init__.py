@@ -21,7 +21,9 @@ the slip-stacked batches arrive:
   resonance    the mean over particles of sum_lines exp(-(d / w)^2 / 2), d the
                particle's distance from a resonance line m Qx + n Qy = p (sum and
                single-plane resonances of orders 1-3; difference resonances couple, they
-               do not lose beam), w the stop-band width of that order
+               do not lose beam), w the stop-band width of that order; the third-order
+               widths scaled line by line by the lattice's driving terms (width_3qx, ...,
+               their mean 1), so a line the sextupoles drive harder is wider
   instability  per plane, a logistic step when xi rises above a threshold that falls
                with intensity (head-tail; below transition, negative chromaticity is
                stable): too much chromaticity spreads the tunes onto resonances, too little
@@ -113,6 +115,12 @@ class Environment(environment.Environment):
     instability_slope_y: float = 4.0
     instability_weight: float = 0.05
     chroma_cost: float = 0.002  # per breakpoint, x (xi_x^2 + xi_y^2) / 100
+    # third-order stop-band widths relative to ORDER_WIDTH[3], from the lattice's first-order
+    # driving terms (|h3000|, |h1020| normal; |h0030|, |h2010| skew; mean 1)
+    width_3qx: float = 1.767
+    width_qx2qy: float = 1.475
+    width_2qxqy: float = 0.567
+    width_3qy: float = 0.191
 
     _settings: dict = None
 
@@ -147,10 +155,13 @@ class Environment(environment.Environment):
         qy = (self.qy0 + program["dqy"] + self.drift_y * np.sin(2 * np.pi * phase))[:, None] \
             + xi_y[:, None] * dp + 0.5 * self.ddqy * dp ** 2 + det_y - sc
         rate = np.zeros_like(qx)
+        third = {(3, 0): self.width_3qx, (1, 2): self.width_qx2qy, (2, 1): self.width_2qxqy,
+                 (0, 3): self.width_3qy}
         for m, n, order in LINES:
             v = m * qx + n * qy
             d = (v - np.round(v)) / np.hypot(m, n)  # distance in tune space from the line
-            rate += ORDER_STRENGTH[order] * np.exp(-0.5 * (d / ORDER_WIDTH[order]) ** 2)
+            w = ORDER_WIDTH[order] * third.get((m, n), 1.0)
+            rate += ORDER_STRENGTH[order] * np.exp(-0.5 * (d / w) ** 2)
         resonance = rate.mean(axis=1) * inten
 
         def step(xi, threshold, slope):

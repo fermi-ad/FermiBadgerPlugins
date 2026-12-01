@@ -348,9 +348,11 @@ it to paste in.
       outer step is a full inner optimization over hours of tracking: run it on GPUs
       (gmpsai2; the EAF containers). No guarantee: the logbook's one stated reason ("for
       stability") is the instability limit, not the aperture.
-    - [ ] Physical grounding (offered): the slip-stacked beam's measured momentum spread and
-      the lattice's resonance strengths in place of guesses; tracking with apertures only
-      if that falls short (days of CPU, no guarantee).
+    - [x] Resonance strengths from the lattice (2026-11-30): third-order widths scaled by the
+      driving terms; on their own they move the late horizontal optimum into the
+      operators' range.
+    - [ ] Momentum spread of the slip-stacked beam: no measurement found; ask the RF
+      experts (two streams, about 2.7e-3 apart?), and model two streams if so.
   - [x] MI-8 line into the Recycler (2026-11-30): template
     `simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml`; target the line's
     design end (the 13 m to LAM102 not modeled). EI 0.076 to 0.0086 in 30 steps.

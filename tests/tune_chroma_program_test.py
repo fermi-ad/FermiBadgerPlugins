@@ -1,6 +1,7 @@
 """Offline check of 99_Sim_TuneChromaProgram (a stand-in for tuning tune and chromaticity
 programs along a cycle): the resonance set; the loss terms respond as built (a tune on a
-resonance line loses most; clear of the lines, more chromatic spread loses more;
+resonance line loses most, the lattice's strong 3Qx line more than its weak 3Qy; clear of
+the lines, more chromatic spread loses more;
 chromaticity below the threshold removes the instability loss); per-snapshot losses add up to the total; settings
 round-trip; and the problem has a clear optimum far below the as-found loss.
 
@@ -30,18 +31,21 @@ assert np.isclose(o["loss_total"], sum(o[n] for n in names))
 # instability: chromaticity well below its threshold everywhere removes it
 e.set_variables({f"ch{p}_{i:02d}": -15.0 for p in "xy" for i in range(1, 16)})
 assert e.get_observables(["loss_instability"])["loss_instability"] < 1e-3 * o["loss_instability"]
-# resonance: the vertical tune on the third-integer line loses far more than clear of it;
-# clear of it, more chromatic spread reaches the lines and loses more (on the line, it
-# moves particles off it)
-def res(qy, ch):
-    env = E(qy0=qy, dq_sc_max=0.0)
-    env.set_variables({f"chy_{i:02d}": ch for i in range(1, 16)})
+# resonance: a tune on the third-integer line loses far more than clear of it; clear of
+# it, more chromatic spread reaches the lines and loses more (on the line, it moves
+# particles off it). The lattice's driving terms make 3Qx strong and 3Qy weak.
+def res(qx=25.42, qy=24.42, ch=-7.5, plane="x"):
+    env = E(qx0=qx, qy0=qy, dq_sc_max=0.0)
+    env.set_variables({f"ch{plane}_{i:02d}": ch for i in range(1, 16)})
     return env.get_observables(["loss_resonance"])["loss_resonance"]
 
 
-assert res(24.333, -7.5) > 10 * res(24.42, -7.5), (res(24.333, -7.5), res(24.42, -7.5))
-assert res(24.42, -15.0) > 3 * res(24.42, -7.5)
-assert res(24.333, -15.0) < res(24.333, -7.5)
+assert res(qx=25.333) > 10 * res(), (res(qx=25.333), res())
+assert res(qx=25.40, ch=-15.0) > 2 * res(qx=25.40), (res(qx=25.40, ch=-15.0), res(qx=25.40))
+assert res(qx=25.333, ch=-15.0) < res(qx=25.333)
+on_3qy = res(qy=24.333, plane="y") - res(plane="y")
+on_3qx = res(qx=25.333) - res()
+assert on_3qy < 0.5 * on_3qx, (on_3qy, on_3qx)  # width_3qy 0.19 vs width_3qx 1.77
 
 # round trip
 e.set_variables({"dqx_03": 0.01})

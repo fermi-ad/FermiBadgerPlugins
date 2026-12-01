@@ -125,6 +125,19 @@ second-order chromaticity (MAD-X: 25.4421, 24.3905; 146.4, 12.70; xtrack gives 2
   -9.8 early / mid / late, against the operators' -5 then -5.5 to -6.3, and -6.5 then -7.5
   to -10. Realistic in outcome; a fit of invented numbers, not evidence for the mechanism.
   The real programs score 0.112, the direct search 0.038 (the cost is part of the total).
+- Physical grounding, the cheaper step (user, 2026-11-30): replace two guesses with machine
+  numbers. Resonance strengths: the lattice's first-order third-order driving terms
+  (|h3000| 0.99, |h1020| 0.82, |h2010| 0.32, |h0030| 0.11 m^-1/2; relative 1.77, 1.47, 0.57,
+  0.19) now scale the third-order stop-band widths line by line. Without the invented
+  cost they move the horizontal optimum toward the operators (early / mid / late: -8.3 /
+  -8.1 / -6.8 with uniform widths, -7.5 / -7.1 / -6.3 with the lattice's; operators -5 /
+  -5.5 / -5.5 to -6.3): late in the fill, inside their range. Early stays too negative
+  (both loss terms near zero at low intensity), so the cost stays. The vertical barely
+  moves (3Qy is weak: only skew components drive it). Momentum spread: no measurement
+  found (no ACNET device; no logbook value); a Recycler BPM plot read dp/p 0.0028 at
+  injection, and slip stacking makes two streams about 2.7e-3 apart (computed from a
+  typical frequency split, not measured), which one Gaussian does not represent. The
+  integer and half-integer widths stay invented (a design model drives none).
 - What grounding it physically would take: the slip-stacked beam's measured momentum
   spread and the lattice's resonance strengths in place of guesses (hours); then, only if
   needed, tracking with space charge and Recycler apertures (none in ad-lattices) and a

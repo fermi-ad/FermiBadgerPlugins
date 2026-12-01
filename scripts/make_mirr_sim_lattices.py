@@ -250,6 +250,34 @@ def write_matching(ad_lattices):
           f"{by - 1:.3f} (y); end dx {real.dx:.3f} vs design {design.dx:.3f} m")
 
 
+def third_order_widths(line):
+    """Relative third-order stop-band widths (mean 1) from the first-order driving terms of
+    the lattice's sextupole components: |h3000|, |h1020| (normal), |h2010|, |h0030| (skew)."""
+    import xtrack as xt  # noqa: F401
+    tw = line.twiss(method="4d")
+    idx = {n: i for i, n in enumerate(tw.name)}
+    b2, a2, rows = [], [], []
+    for n in line.element_names:
+        e = line.element_dict[n]
+        if type(e).__name__ == "Sextupole":
+            b, a = e.k2 * e.length, getattr(e, "k2s", 0.0) * e.length
+        elif hasattr(e, "knl") and len(e.knl) > 2:
+            b, a = e.knl[2], e.ksl[2]
+        else:
+            continue
+        if b or a:
+            b2.append(b); a2.append(a); rows.append(idx[n])
+    b2, a2, rows = np.array(b2), np.array(a2), np.array(rows, int)
+    bx, by = tw.betx[rows], tw.bety[rows]
+    px, py = 2 * np.pi * tw.mux[rows], 2 * np.pi * tw.muy[rows]
+    h = {"width_3qx": abs(np.sum(b2 * bx ** 1.5 * np.exp(3j * px))) / 48,
+         "width_qx2qy": abs(np.sum(b2 * bx ** 0.5 * by * np.exp(1j * (px + 2 * py)))) / 16,
+         "width_2qxqy": abs(np.sum(a2 * bx * by ** 0.5 * np.exp(1j * (2 * px + py)))) / 16,
+         "width_3qy": abs(np.sum(a2 * by ** 1.5 * np.exp(3j * py))) / 48}
+    mean = np.mean(list(h.values()))
+    return {k: round(float(v / mean), 3) for k, v in h.items()}
+
+
 def write_tunes_template(mad):
     import yaml
     q = {}
@@ -264,6 +292,7 @@ def write_tunes_template(mad):
     line.build_tracker()
     det = line.get_amplitude_detuning_coefficients(nemitt_x=EMITTANCE[0], nemitt_y=EMITTANCE[1],
                                                    num_turns=256)
+    widths = third_order_widths(line)
     import importlib
     import sys
     sys.path.insert(0, "plugins")
@@ -306,7 +335,8 @@ def write_tunes_template(mad):
                                   {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
         "environment": {"name": "99_Sim_TuneChromaProgram", "params": {
             "ddqx": round(float(ddq[0]), 3), "ddqy": round(float(ddq[1]), 3),
-            **{k: round(float(det[k]), 2) for k in ("det_xx", "det_xy", "det_yx", "det_yy")}}},
+            **{k: round(float(det[k]), 2) for k in ("det_xx", "det_xy", "det_yx", "det_yy")},
+            **widths}},
         "vocs": {
             "variables": {n: list(E.variables[n]) for n in names},
             "objectives": {"loss_total": "MINIMIZE"},

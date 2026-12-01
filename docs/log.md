@@ -2120,6 +2120,12 @@ Fixes (main):
   what grounding it in apertures would take: tracking with space charge, Recycler apertures
   (none available), a calibration loop: days of CPU, no guarantee; offered a cheaper step
   first (measured momentum spread, lattice resonance strengths).
+- Cheaper physical step (user): third-order resonance strengths from the lattice's driving
+  terms (3Qx 1.77, Qx+2Qy 1.47, 2Qx+Qy 0.57, 3Qy 0.19 of their mean) scale the stop-band
+  widths; without the invented cost the late horizontal optimum moves from -6.8 to -6.3
+  (operators -5.5 to -6.3), mid from -8.1 to -7.1; early stays too negative. No measured
+  momentum spread found (two slip-stacked streams ~2.7e-3 apart, computed). TODO (user):
+  aperture inverse problem on gmpsai2 and EAF GPUs.
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a

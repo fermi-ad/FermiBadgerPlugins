@@ -59,6 +59,15 @@ The hidden machine (the optimizer must find these; every value is invented and u
   `instability_slope_y`, `instability_weight`: each plane's chromaticity threshold at zero
   intensity, how far it falls at full intensity, and the size of the instability loss.
 - `chroma_cost`: the weight of `loss_chromaticity`.
+- `width_3qx`, `width_qx2qy`, `width_2qxqy`, `width_3qy`: the third-order stop-band widths,
+  relative to their common average (0.004, invented), from the lattice's first-order
+  driving terms (normal sextupoles drive 3Qx and Qx+2Qy; skew components, 2Qx+Qy and
+  3Qy). Recycler model: 1.767, 1.475, 0.567, 0.191. On their own (no `chroma_cost`) they
+  move the horizontal optimum toward the operators' values (late in the fill -6.8 to -6.3,
+  mid -8.1 to -7.1), but not early, where both loss terms are near zero over a wide band.
+  The integer and half-integer widths stay invented (a design model has no errors to drive
+  them), as does the momentum spread: no measurement was found (slip stacking makes two
+  streams about 2.7e-3 apart, which one Gaussian does not represent).
 
 These are calibrated (2026-11-30, the user: more realistic) so the optimum falls where
 operators run `$E3`: direct search gives horizontal -4.6 / -5.6 / -6.0 early / mid / late
