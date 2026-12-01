@@ -2145,3 +2145,4 @@ Fixes (main):
   any such error is reported to the user at once (memory). Checked offline with a stub
   client; no error provoked. The schema of all 34 tables cached locally before further
   queries. Tunnel re-created (same recipe).
+- gmpsai2 pulled and `pixi install` run (user): nafflib in place.
