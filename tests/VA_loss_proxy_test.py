@@ -7,7 +7,8 @@ fraction outside an element's half-aperture at the closed orbit) and the statist
 - at one element, the value equals the Gaussian tail computed by hand from its twiss;
 - an orbit offset toward the aperture raises the loss there; elements without an
   aperture read 0;
-- 'total' and 'sumsq' are the sum and the sum of squares of the per-element values.
+- 'total' and 'sumsq' are the sum and the sum of squares of the per-element values;
+- 'mismatch_x(<element>)' is 0 against its own optics and B - 1 by hand against others.
 
 Run from the repo root:
     pixi run python tests/VA_loss_proxy_test.py
@@ -72,4 +73,13 @@ after = off.get_observables([f"total(lossx@{QUADS})"])[f"total(lossx@{QUADS})"]
 assert after > 10 * before, (before, after)
 print(f"{q}: loss {got[f'{q}.loss']:.3e} (by hand {1 - (1 - fx) * (1 - fy):.3e}); "
       f"horizontal total {before:.2e} -> {after:.2e} with a 2 mm quad offset")
+
+# mismatch: against the element's own optics 0; against beta doubled, B - 1 by hand
+b, a = float(tw["betx", q]), float(tw["alfx", q])
+same = env(setpoints={f"{q}.betx": b, f"{q}.alfx": a})
+assert abs(same.get_observables([f"mismatch_x({q})"])[f"mismatch_x({q})"]) < 1e-9
+other = env(setpoints={f"{q}.betx": 2 * b, f"{q}.alfx": a + 0.5})
+b0, a0 = 2 * b, a + 0.5
+expect = 0.5 * (b * (1 + a0 ** 2) / b0 - 2 * a * a0 + (1 + a ** 2) / b * b0) - 1
+assert np.isclose(other.get_observables([f"mismatch_x({q})"])[f"mismatch_x({q})"], expect), expect
 print("VA LOSS PROXY TEST PASSED")

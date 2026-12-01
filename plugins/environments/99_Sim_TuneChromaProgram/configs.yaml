@@ -1,0 +1,5 @@
+name: "99_Sim_TuneChromaProgram"
+version: "0.1"
+dependencies:
+  - badger-opt
+  - numpy

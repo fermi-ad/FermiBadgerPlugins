@@ -2090,6 +2090,15 @@ Fixes (main):
   stand-in (`apertures`, `emittance_norm_x/y`, `dp_rms`; columns `loss`, `lossx`,
   `lossy`; stats `total`, `sumsq`), `tests/VA_loss_proxy_test.py`. First run: 9.0e-5 to
   4.6e-5 in 30 steps. MAD-X ignored `elem->kick :=`; numpy 2 reprs broke the knob file.
+- The other two simulation tasks, Recycler first (user): tunes and chromaticities along
+  the cycle (new `99_Sim_TuneChromaProgram`, 56 variables, 20 snapshots, resonance and
+  instability stand-ins; TuRBO 0.85 to 0.62 in 60 steps, direct search 0.007), and the
+  MI-8 line matched into the Recycler (six last quads against the line's design end
+  optics, hidden start from measured Booster optics; new `mismatch_x/y(<element>)`
+  observables; EI 0.076 to 0.0086 in 30 steps). The MI-8 line is fixed at 8 GeV (user).
+  Fixes on the way: the load-time design pass needed the setpoints and the beam; cpymad
+  takes no float `deltap`; template bounds rounded to 8 digits fell outside the
+  environment's own range.
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a

@@ -99,9 +99,44 @@ flattened Recycler lattice with closed 3-bump knobs into `sim_configs/local/`
   MAD-X silently rejects. The GUI's parameter editor takes no list defaults, so the
   emittance is two scalars.
 
+## Simulation: Recycler tune and chromaticity programs
+
+Template `tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml`, environment
+`99_Sim_TuneChromaProgram` (new; its README has the model). 56 variables: tune offsets at 8
+breakpoints and chromaticities at 20, both planes. 20 snapshots along the cycle, each an
+8 GeV ring (user's choice; no ramp physics): resonance losses from the tune spread
+(chromaticity times momentum spread, second-order chromaticity, space charge growing as
+the ring fills) on lines of orders 1-3, and instability losses when chromaticity rises
+above an intensity-dependent threshold. From the lattice only the design tunes and the
+second-order chromaticity (MAD-X: 25.4421, 24.3905; 146.4, 12.70; xtrack gives 25.445,
+24.393 and 138, 5.9). Everything in the hidden machine is invented.
+
+- A direct search from the as-found program: 0.85 to 0.007 (thousands of evaluations;
+  the same from four starts). TuRBO expected improvement: 0.85 to 0.62 in 60 steps, about
+  5 s a step. Unexplored: using the sum-over-snapshots structure (per-snapshot
+  objectives, or an additive model), which is where Xopt should gain.
+
+## Simulation: MI-8 line matching into the Recycler
+
+Template `tuning_templates/simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml`
+(the MI-8 line at fixed 8 GeV: one static match). The beam enters with optics
+transported from measured Booster values (the alternative start in the model's driver,
+2022) instead of the design start; the six last electromagnetic quads (k1_q47 ...
+k1_q52, +-10 %) re-match it. Objective: the betatron mismatch B - 1 in each plane at the
+line's end (MI101) against its design optics, plus the squared errors of the dispersion
+and its slope (new observables `mismatch_x(<element>)`, `mismatch_y(<element>)`).
+
+- Before: B - 1 of 0.001 (x), 0.032 (y), and the end dispersion 0.27 m against 0.066 m:
+  mostly a dispersion error. Direct search: 0.076 to 0.0015 (betatron matched, Dx 0.071
+  m); the dispersion slope stays off (-0.014 against 0.024) with q47 at its +10 % limit.
+  Expected improvement: 0.076 to 0.0086 in 30 steps.
+- The target is the line's design end, not the Recycler's optics at LAM102: the line
+  model stops about 13 m short, and the Recycler's optics carried back 13 m as a drift do
+  not agree with the line's design end (the alphas differ). The gap is not modeled.
+
 Not yet: realistic apertures (Lambertsons, collimators, injection and extraction); the
-smooth-file step for the Main Injector; the other two tasks (tunes and chromaticities
-along the ramp, as 8 GeV snapshots; matching the 8 GeV line into the Recycler).
+smooth-file step for the Main Injector; the Main Injector versions of the tune and
+chromaticity task.
 
 ## Not yet
 

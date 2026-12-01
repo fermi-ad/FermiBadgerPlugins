@@ -331,10 +331,15 @@ it to paste in.
     steps.
   - [ ] Realistic apertures (Lambertsons, collimators, injection and extraction) from the
     experts; a longer run; the Main Injector smooth file.
-  - [ ] Tunes and chromaticities along the ramp: each breakpoint an 8 GeV snapshot (user);
-    loss stand-in from the chromatic tune footprint vs resonance lines.
-  - [ ] 8 GeV line into the Recycler: MI-8 line quads matched to the Recycler's optics at
-    injection (the line model ends about 13 m before LAM102).
+  - [x] Recycler tunes and chromaticities (2026-11-30): `99_Sim_TuneChromaProgram`,
+    template `simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml`, 56 variables. TuRBO
+    0.85 to 0.62 in 60 steps (direct search 0.007).
+    - [ ] Use the sum-over-snapshots structure; the Main Injector version (its design
+      tunes and chromaticity from the MI model).
+  - [x] MI-8 line into the Recycler (2026-11-30): template
+    `simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml`; target the line's
+    design end (the 13 m to LAM102 not modeled). EI 0.076 to 0.0086 in 30 steps.
+    - [ ] Model the 13 m to LAM102; more quads or wider ranges for the dispersion slope.
 - [ ] **Booster templates for the other tasks** (plan set aside 2026-11-20, user's call:
   `docs/plans/booster-templates.md`): orbit, RF capture and RF transition (two), extraction,
   notching, tunes, and chromaticity against `03_Booster_Pacsys`, every logbook-named

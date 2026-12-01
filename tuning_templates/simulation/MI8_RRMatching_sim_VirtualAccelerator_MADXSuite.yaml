@@ -1,0 +1,121 @@
+badger_version: 1.6.0
+name: MI8_RRMatching_sim
+description: 'MI-8 line matching into the Recycler (simulation; the tuning task outlined 2026-11-30: lattice
+  matching, 8 GeV into RR line tuning).
+
+  Objective: sum(mismatch_x(mi101),mismatch_y(mi101),mi101.dx-SETPOINT,mi101.dpx-SETPOINT) MINIMIZE: the
+  betatron mismatch B - 1 in each plane at the line''s end (mi101) against its design optics, plus the
+  squared errors of the dispersion and its slope there.
+
+  Variables: the six last electromagnetic quads, k1_q47 ... k1_q52 (+-10 %).
+
+  Hidden: the beam enters with optics transported from measured Booster values (the alternative start
+  in the model''s driver, 2022), not the design start: B - 1 0.001 (x), 0.032 (y) at the end before matching.
+
+  Target: the line''s own design optics at its end, which by design feed the Recycler; the 13 m from there
+  to the injection Lambertson LAM102 are not in the model.
+
+  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py (from an ad-lattices checkout;
+  not public).
+
+  '
+relative_to_current: false
+critical_constraint_names: []
+formulas: {}
+constraint_formulas: {}
+observable_formulas: {}
+vrange_hard_limit: {}
+vrange_limit_options: {}
+additional_variables:
+- k1_q47
+- k1_q48
+- k1_q49
+- k1_q50
+- k1_q51
+- k1_q52
+generator:
+  name: expected_improvement
+  max_travel_distances: null
+  numerical_optimizer:
+    name: LBFGS
+    n_restarts: 5
+    max_iter: 1000
+    max_time: 2.0
+  turbo_controller: null
+initial_point_actions:
+- type: add_curr
+- type: add_rand
+  config:
+    n_points: 3
+    fraction: 0.1
+    method: 0
+environment:
+  name: 99_Sim_VirtualAccelerator_MADXSuite
+  params:
+    lattice_filename: sim_configs/local/MI8/mi8_matching.madx
+    sequence_name: mi8
+    rel_range: 0.1
+    zero_half_range: 0.1
+    debug: false
+    twiss_init:
+      betx: 5.779581
+      bety: 23.426532
+      alfx: 0.308652
+      alfy: 0.176764
+      dx: -1.786105
+      dpx: -0.037404
+      dy: 0.289708
+      dpy: -0.006317
+    setpoints:
+      mi101.betx: 11.895292
+      mi101.alfx: 0.097949
+      mi101.bety: 59.42029
+      mi101.alfy: -0.128347
+      mi101.dx: 0.066345
+      mi101.dpx: 0.024275
+    extra_observables:
+    - sum(mismatch_x(mi101),mismatch_y(mi101),mi101.dx-SETPOINT,mi101.dpx-SETPOINT)
+    - mismatch_x(mi101)
+    - mismatch_y(mi101)
+    - mi101.betx
+    - mi101.alfx
+    - mi101.bety
+    - mi101.alfy
+    - mi101.dx
+    - mi101.dpx
+vocs:
+  variables:
+    k1_q47:
+    - -0.2446174055
+    - -0.2001415945
+    k1_q48:
+    - 0.1947130633
+    - 0.2379825367
+    k1_q49:
+    - -0.2604442026
+    - -0.2130907974
+    k1_q50:
+    - 0.2167764782
+    - 0.2649489218
+    k1_q51:
+    - -0.258668473
+    - -0.211637927
+    k1_q52:
+    - 0.2139793676
+    - 0.2615302324
+  objectives:
+    sum(mismatch_x(mi101),mismatch_y(mi101),mi101.dx-SETPOINT,mi101.dpx-SETPOINT): MINIMIZE
+  constraints:
+    optics_stable:
+    - GREATER_THAN
+    - 0.5
+  observables:
+  - mismatch_x(mi101)
+  - mismatch_y(mi101)
+  - mi101.betx
+  - mi101.alfx
+  - mi101.bety
+  - mi101.alfy
+  - mi101.dx
+  - mi101.dpx
+  constants: {}

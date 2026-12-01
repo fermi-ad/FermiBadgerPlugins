@@ -21,6 +21,7 @@ Deduced from the lattice: its knobs and element strengths, such as quad
 - Whole-ring quantities, typed by name:
   - `<stat>(<column>@<regex>)`: a statistic (`rms`, `mean`, `max`, `min`, `maxabs`, `total`, `sumsq`) of one column over the elements whose names match the regex. Examples: `rms(x@^p_dhp)`, the RMS horizontal orbit at the horizontal BPMs; `max(betx@^d_dkk)`, the largest beta at the kickers. The columns `bbetx` and `bbety` are the beta beat, beta / design beta − 1.
   - `phase_x(<a>,<b>)`, `phase_y(<a>,<b>)`: the phase advance from element a to a downstream element b, in degrees.
+  - `mismatch_x(<element>)`, `mismatch_y(<element>)`: B - 1, the betatron mismatch factor of the optics at an element against the targets `<element>.betx`, `<element>.alfx` (or `bety`, `alfy`) in `setpoints`; 0 when matched. For matching a transfer line.
   - `sum(<observable>,...)`: the sum of other observables, e.g. `sum(dqx-SETPOINT,dqy-SETPOINT)`, one objective from two targets.
 - `orm_rms`: with `truth_errors` set, the RMS difference (mm/A) between this machine's orbit response to each corrector and that of the hidden "real" machine. For fitting the model.
 

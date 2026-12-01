@@ -25,6 +25,24 @@ aperture at every gradient magnet and quad; APERTURE and the beam's EMITTANCE an
 untested choices, the aperture not from the machine) as objective and observables, with
 sector sums standing in for the total loss monitors (TLMs).
 
+Recycler tunes and chromaticities along the cycle: writes the template
+tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml for the environment
+99_Sim_TuneChromaProgram, with the model's design tunes and second-order chromaticity
+(from tunes at dp = +-DP2: (Q+ - 2 Q0 + Q-) / DP2^2). Only those numbers come from the
+lattice; the losses are that environment's stand-in.
+
+MI-8 line matching into the Recycler (sim_configs/local/MI8/mi8_matching.madx, the
+ad-lattices MI-8 line MAD-X model flattened; template
+tuning_templates/simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml): the beam
+enters with the optics transported from measured Booster values (the alternative start
+recorded in the model's driver, 2022) instead of the design start; the six last
+electromagnetic quads (k1_q47 ... k1_q52) re-match it. Target: the line's own design
+optics at its end, MI101 (computed from the design start), which by design feed the
+Recycler. Not the Recycler's optics at its injection Lambertson LAM102 directly: the line
+model ends about 13 m upstream, and that gap (a half-quad and the shared enclosure) is not
+modeled; the Recycler's optics carried back 13 m as a drift do not agree with the
+line's design end (the alphas differ).
+
 Run from the repo root:
     pixi run python scripts/make_mirr_sim_lattices.py [--ad-lattices ~/Development/ad-lattices]
         [--errors-seed 1] [--errors-rms-mm 0.5]
@@ -43,6 +61,17 @@ MAGNETS = r"^(g|h?s?qt?)\d"  # gradient magnets (arcs) and quads: where the loss
 APERTURE = [0.047, 0.021]  # m, half-apertures: nominal, NOT from the machine (untested)
 EMITTANCE = [2.5e-6, 2.5e-6]  # m, rms normalized (about 15 pi mm mrad at 95 %; untested)
 DP = 1e-3  # rms momentum spread (untested)
+TUNES_TEMPLATE = "tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml"
+DP2 = 1e-3  # momentum offset for the second-order chromaticity
+MI8_OUT = "sim_configs/local/MI8/mi8_matching.madx"
+MI8_TEMPLATE = "tuning_templates/simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml"
+MI8_END = "mi101"
+MI8_KNOBS = ["k1_q47", "k1_q48", "k1_q49", "k1_q50", "k1_q51", "k1_q52"]
+# the model's design start, and the start transported from measured Booster values (2022)
+MI8_DESIGN = dict(betx=5.5524092898, bety=21.0591733175, alfx=0.3283174740, alfy=-0.0566326286,
+                  dx=-1.6541329445, dy=0.0368862718)
+MI8_MEASURED = dict(betx=5.779581, bety=23.426532, alfx=0.308652, alfy=0.176764, dx=-1.786105,
+                    dpx=-0.037404, dy=0.289708, dpy=-0.006317)
 SEQUENCE = "ring605_fodo"
 CLOSURE_TOL = 1e-5  # m, orbit outside a 1 mm bump: 1 %; the sextupoles leave about 0.1 %
 
@@ -134,6 +163,8 @@ def main():
     print(f"wrote {OUT}: {nh} horizontal and {len(knobs) - nh} vertical 3-bump knobs, "
           f"closure checked: worst leak {worst * 1e6:.2f} um outside a 1 mm bump")
 
+    write_tunes_template(mad)
+    write_matching(a.ad_lattices)
     rng = np.random.default_rng(a.errors_seed)
     quads = [e for e in tw.index[tw.keyword == "quadrupole"] if "[" not in e]  # not repeats
     errors = {f"{q}.shift_{ax}": float(f"{rng.normal(0, a.errors_rms_mm * 1e-3):.3e}")
@@ -141,6 +172,138 @@ def main():
     write_template(sorted(knobs, key=lambda k: names.index(k.removeprefix("bump_"))), errors,
                    a.errors_rms_mm, a.errors_seed)
     print(f"wrote {TEMPLATE}: {len(knobs)} variables, {len(errors)} hidden quad offsets")
+
+
+def inward(a, b):
+    """[lo, hi] shrunk by a millionth of the span, so the template's range lies within the
+    environment's own (computed from a value that can differ in its last bits)."""
+    lo, hi = sorted([a, b])
+    m = 1e-6 * (hi - lo)
+    return [float(f"{lo + m:.10g}"), float(f"{hi - m:.10g}")]
+
+
+def write_matching(ad_lattices):
+    import yaml
+    mad = Madx(stdout=False)
+    mad.chdir(os.path.join(ad_lattices, "sections/mi8-line/models/madx/lattice"))
+    mad.call("mi8.madx")
+    mad.use(sequence="mi8")
+    design = mad.twiss(sequence="mi8", **MI8_DESIGN).dframe().loc[MI8_END]
+    real = mad.twiss(sequence="mi8", **MI8_MEASURED).dframe().loc[MI8_END]
+    os.makedirs(os.path.dirname(MI8_OUT), exist_ok=True)
+    mad.input('set, format="25.17g";')
+    mad.command.save(sequence="mi8", file=os.path.abspath(MI8_OUT), beam=True)
+    cols = ("betx", "alfx", "bety", "alfy", "dx", "dpx")
+    target = {f"{MI8_END}.{c}": round(float(design[c]), 6) for c in cols}
+
+    def bmag(b, a, b0, a0):
+        return 0.5 * (b * (1 + a0 ** 2) / b0 - 2 * a * a0 + (1 + a ** 2) / b * b0)
+    bx = bmag(real.betx, real.alfx, design.betx, design.alfx)
+    by = bmag(real.bety, real.alfy, design.bety, design.alfy)
+    objective = (f"sum(mismatch_x({MI8_END}),mismatch_y({MI8_END}),"
+                 f"{MI8_END}.dx-SETPOINT,{MI8_END}.dpx-SETPOINT)")
+    observables = [f"mismatch_x({MI8_END})", f"mismatch_y({MI8_END})",
+                   *[f"{MI8_END}.{c}" for c in cols]]
+    t = {
+        "badger_version": "1.6.0",
+        "name": "MI8_RRMatching_sim",
+        "description": (
+            "MI-8 line matching into the Recycler (simulation; the tuning task outlined "
+            "2026-11-30: lattice matching, 8 GeV into RR line tuning).\n"
+            f"Objective: {objective} MINIMIZE: the betatron mismatch B - 1 in each plane at the "
+            f"line's end ({MI8_END}) against its design optics, plus the squared errors of the "
+            "dispersion and its slope there.\n"
+            "Variables: the six last electromagnetic quads, k1_q47 ... k1_q52 (+-10 %).\n"
+            "Hidden: the beam enters with optics transported from measured Booster values "
+            "(the alternative start in the model's driver, 2022), not the design start: "
+            f"B - 1 {bx - 1:.3f} (x), {by - 1:.3f} (y) at the end before matching.\n"
+            "Target: the line's own design optics at its end, which by design feed the Recycler; "
+            "the 13 m from there to the injection Lambertson LAM102 are not in the model.\n"
+            "Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py "
+            "(from an ad-lattices checkout; not public).\n"),
+        "relative_to_current": False,
+        "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
+        "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},
+        "additional_variables": list(MI8_KNOBS),
+        "generator": {"name": "expected_improvement", "max_travel_distances": None,
+                      "numerical_optimizer": {"name": "LBFGS", "n_restarts": 5, "max_iter": 1000,
+                                              "max_time": 2.0},
+                      "turbo_controller": None},
+        "initial_point_actions": [{"type": "add_curr"},
+                                  {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
+        "environment": {"name": "99_Sim_VirtualAccelerator_MADXSuite", "params": {
+            "lattice_filename": MI8_OUT, "sequence_name": "mi8", "rel_range": 0.1,
+            "zero_half_range": 0.1, "debug": False,
+            "twiss_init": dict(MI8_MEASURED), "setpoints": target,
+            "extra_observables": [objective, *observables]}},
+        "vocs": {
+            "variables": {k: inward(mad.globals[k] * 0.9, mad.globals[k] * 1.1) for k in MI8_KNOBS},
+            "objectives": {objective: "MINIMIZE"},
+            "constraints": {"optics_stable": ["GREATER_THAN", 0.5]},
+            "observables": observables, "constants": {}},
+    }
+    with open(MI8_TEMPLATE, "w") as f:
+        yaml.safe_dump(t, f, sort_keys=False, width=100)
+    print(f"wrote {MI8_OUT} and {MI8_TEMPLATE}: before matching B - 1 = {bx - 1:.3f} (x), "
+          f"{by - 1:.3f} (y); end dx {real.dx:.3f} vs design {design.dx:.3f} m")
+
+
+def write_tunes_template(mad):
+    import yaml
+    q = {}
+    for dp in (-DP2, 0.0, DP2):
+        mad.input(f"twiss, sequence={SEQUENCE}, deltap={dp!s};")  # cpymad takes no float deltap
+        q[dp] = (mad.table.summ.q1[0], mad.table.summ.q2[0])
+    ddq = [(q[DP2][i] - 2 * q[0.0][i] + q[-DP2][i]) / DP2 ** 2 for i in (0, 1)]
+    import importlib
+    import sys
+    sys.path.insert(0, "plugins")
+    E = importlib.import_module("environments.99_Sim_TuneChromaProgram").Environment
+    names = list(E.variables)
+    t = {
+        "badger_version": "1.6.0",
+        "name": "RR_TunesChroma_sim",
+        "description": (
+            "Recycler tune and chromaticity programs along the cycle (simulation; the tuning "
+            "task outlined 2026-11-30: tunes and chromaticities along the ramp, losses).\n"
+            "Objective: loss_total MINIMIZE, summed over 20 snapshots along the cycle, each an "
+            "8 GeV ring (no ramp physics): resonance losses (the tune spread from chromaticity, "
+            "momentum spread, and space charge overlapping low-order resonance lines) and "
+            "instability losses (chromaticity above an intensity-dependent threshold). A "
+            "stand-in, not tracking; every number in the hidden machine is invented.\n"
+            "Variables: 16 tune offsets from the design (dqx_1-8, dqy_1-8, at 8 breakpoints, "
+            "-0.06 to 0.06) and 40 chromaticity settings (chx_1-20, chy_1-20, at 20 "
+            "breakpoints, -20 to 5).\n"
+            f"From the lattice (ad-lattices Recycler MAD-X model): design tunes {q[0.0][0]:.4f}, "
+            f"{q[0.0][1]:.4f}; second-order chromaticity {ddq[0]:.1f}, {ddq[1]:.2f}.\n"
+            "Hidden machine: a tune drift, a chromaticity offset, space charge growing as the "
+            "ring fills (parameters of the environment). A direct search finds 0.007 from 0.82 "
+            "as found.\n"
+            "Observables: the two loss terms, and the loss at each snapshot (loss against "
+            "time).\n"),
+        "relative_to_current": False,
+        "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
+        "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},
+        "additional_variables": [],
+        "generator": {"name": "expected_improvement", "max_travel_distances": None,
+                      "numerical_optimizer": {"name": "LBFGS", "n_restarts": 5, "max_iter": 1000,
+                                              "max_time": 2.0},
+                      "turbo_controller": {"name": "OptimizeTurboController"}},
+        "initial_point_actions": [{"type": "add_curr"},
+                                  {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
+        "environment": {"name": "99_Sim_TuneChromaProgram", "params": {
+            "qx0": round(float(q[0.0][0]), 6), "qy0": round(float(q[0.0][1]), 6),
+            "ddqx": round(float(ddq[0]), 3), "ddqy": round(float(ddq[1]), 3)}},
+        "vocs": {
+            "variables": {n: list(E.variables[n]) for n in names},
+            "objectives": {"loss_total": "MINIMIZE"},
+            "constraints": {},
+            "observables": [o for o in E.observables if o != "loss_total"], "constants": {}},
+    }
+    with open(TUNES_TEMPLATE, "w") as f:
+        yaml.safe_dump(t, f, sort_keys=False, width=100)
+    print(f"wrote {TUNES_TEMPLATE}: Q {q[0.0][0]:.4f}, {q[0.0][1]:.4f}; second-order chromaticity "
+          f"{ddq[0]:.1f}, {ddq[1]:.2f}")
 
 
 def write_template(knobs, errors, rms_mm, seed):

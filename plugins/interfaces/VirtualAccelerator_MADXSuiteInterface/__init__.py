@@ -24,6 +24,11 @@ quantity by name:
   '-SETPOINT' channels, e.g. 'sum(dqx-SETPOINT,dqy-SETPOINT)' (one objective
   from two squared errors).
 
+Mismatch (added 2026-11-30): 'mismatch_x(<element>)', 'mismatch_y(<element>)' read
+B - 1, B = (beta gamma0 - 2 alpha alpha0 + gamma beta0) / 2 the mismatch factor of the
+optics at that element against the targets in the environment's setpoints,
+'<element>.betx' and '<element>.alfx' (or bety, alfy): 0 when matched.
+
 Loss stand-in (added 2026-11-30): an optics proxy, not tracking. With the
 environment's apertures set, the columns 'lossx', 'lossy' and 'loss' give, at each
 element with an aperture, the fraction of a Gaussian beam (rms size sqrt(emit beta +
@@ -58,6 +63,7 @@ LOSS_COLUMNS = ('loss', 'lossx', 'lossy')
 STAT_CHANNEL = re.compile(r'^(' + '|'.join(STATS) + r')\((\w+)@(.+)\)$')
 PHASE_CHANNEL = re.compile(r'^phase_([xy])\(([\w.$]+),([\w.$]+)\)$')
 SUM_CHANNEL = re.compile(r'^sum\((.+)\)$')
+MISMATCH_CHANNEL = re.compile(r'^mismatch_([xy])\(([\w.$]+)\)$')
 BEAT_COLUMNS = {'bbetx': 'betx', 'bbety': 'bety'}  # beta beat against the design
 _MASKS: dict = {}  # (regex, element names) -> boolean row mask; names never change
 
@@ -166,6 +172,19 @@ class Interface(interface.Interface):
         if total:
             return sum(self._read_channel(part, twiss, design_twiss, setpoints)
                        for part in split_top_level(total.group(1)))
+        mismatch = MISMATCH_CHANNEL.match(raw_name)
+        if mismatch:
+            plane, element = mismatch.groups()
+            if twiss is None:
+                return float('nan')
+            try:
+                b0 = setpoints[f'{element}.bet{plane}']
+                a0 = setpoints[f'{element}.alf{plane}']
+            except KeyError:
+                raise ValueError(f"'{raw_name}' needs setpoints '{element}.bet{plane}' and "
+                                 f"'{element}.alf{plane}' (the target optics)")
+            b, a = float(twiss[f'bet{plane}', element]), float(twiss[f'alf{plane}', element])
+            return 0.5 * (b * (1 + a0 ** 2) / b0 - 2 * a * a0 + (1 + a ** 2) / b * b0) - 1.0
         base_name = raw_name.removesuffix(SETPOINT_SUFFIX)
         value = self._read_observable(base_name, twiss, design_twiss)
         if raw_name == base_name:

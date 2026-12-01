@@ -914,7 +914,8 @@ class Environment(environment.Environment):
             if not name.endswith(SETPOINT_SUFFIX) and name != OPTICS_STABLE
         ]
         design_values = self.interface.get_values(
-            base_names, self._line, design_twiss, debug=self.debug, beam=self._loss_beam()
+            base_names, self._line, design_twiss, setpoints=self._setpoints, debug=self.debug,
+            beam=self._loss_beam()
         )
         for name, value in design_values.items():
             if value is not None and np.isfinite(value):

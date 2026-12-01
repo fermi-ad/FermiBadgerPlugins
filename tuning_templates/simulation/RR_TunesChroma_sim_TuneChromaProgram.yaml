@@ -1,0 +1,251 @@
+badger_version: 1.6.0
+name: RR_TunesChroma_sim
+description: 'Recycler tune and chromaticity programs along the cycle (simulation; the tuning task outlined
+  2026-11-30: tunes and chromaticities along the ramp, losses).
+
+  Objective: loss_total MINIMIZE, summed over 20 snapshots along the cycle, each an 8 GeV ring (no ramp
+  physics): resonance losses (the tune spread from chromaticity, momentum spread, and space charge overlapping
+  low-order resonance lines) and instability losses (chromaticity above an intensity-dependent threshold).
+  A stand-in, not tracking; every number in the hidden machine is invented.
+
+  Variables: 16 tune offsets from the design (dqx_1-8, dqy_1-8, at 8 breakpoints, -0.06 to 0.06) and 40
+  chromaticity settings (chx_1-20, chy_1-20, at 20 breakpoints, -20 to 5).
+
+  From the lattice (ad-lattices Recycler MAD-X model): design tunes 25.4421, 24.3905; second-order chromaticity
+  146.4, 12.70.
+
+  Hidden machine: a tune drift, a chromaticity offset, space charge growing as the ring fills (parameters
+  of the environment). A direct search finds 0.007 from 0.82 as found.
+
+  Observables: the two loss terms, and the loss at each snapshot (loss against time).
+
+  '
+relative_to_current: false
+critical_constraint_names: []
+formulas: {}
+constraint_formulas: {}
+observable_formulas: {}
+vrange_hard_limit: {}
+vrange_limit_options: {}
+additional_variables: []
+generator:
+  name: expected_improvement
+  max_travel_distances: null
+  numerical_optimizer:
+    name: LBFGS
+    n_restarts: 5
+    max_iter: 1000
+    max_time: 2.0
+  turbo_controller:
+    name: OptimizeTurboController
+initial_point_actions:
+- type: add_curr
+- type: add_rand
+  config:
+    n_points: 3
+    fraction: 0.1
+    method: 0
+environment:
+  name: 99_Sim_TuneChromaProgram
+  params:
+    qx0: 25.442148
+    qy0: 24.390499
+    ddqx: 146.443
+    ddqy: 12.7
+vocs:
+  variables:
+    dqx_1:
+    - -0.06
+    - 0.06
+    dqx_2:
+    - -0.06
+    - 0.06
+    dqx_3:
+    - -0.06
+    - 0.06
+    dqx_4:
+    - -0.06
+    - 0.06
+    dqx_5:
+    - -0.06
+    - 0.06
+    dqx_6:
+    - -0.06
+    - 0.06
+    dqx_7:
+    - -0.06
+    - 0.06
+    dqx_8:
+    - -0.06
+    - 0.06
+    dqy_1:
+    - -0.06
+    - 0.06
+    dqy_2:
+    - -0.06
+    - 0.06
+    dqy_3:
+    - -0.06
+    - 0.06
+    dqy_4:
+    - -0.06
+    - 0.06
+    dqy_5:
+    - -0.06
+    - 0.06
+    dqy_6:
+    - -0.06
+    - 0.06
+    dqy_7:
+    - -0.06
+    - 0.06
+    dqy_8:
+    - -0.06
+    - 0.06
+    chx_1:
+    - -20.0
+    - 5.0
+    chx_2:
+    - -20.0
+    - 5.0
+    chx_3:
+    - -20.0
+    - 5.0
+    chx_4:
+    - -20.0
+    - 5.0
+    chx_5:
+    - -20.0
+    - 5.0
+    chx_6:
+    - -20.0
+    - 5.0
+    chx_7:
+    - -20.0
+    - 5.0
+    chx_8:
+    - -20.0
+    - 5.0
+    chx_9:
+    - -20.0
+    - 5.0
+    chx_10:
+    - -20.0
+    - 5.0
+    chx_11:
+    - -20.0
+    - 5.0
+    chx_12:
+    - -20.0
+    - 5.0
+    chx_13:
+    - -20.0
+    - 5.0
+    chx_14:
+    - -20.0
+    - 5.0
+    chx_15:
+    - -20.0
+    - 5.0
+    chx_16:
+    - -20.0
+    - 5.0
+    chx_17:
+    - -20.0
+    - 5.0
+    chx_18:
+    - -20.0
+    - 5.0
+    chx_19:
+    - -20.0
+    - 5.0
+    chx_20:
+    - -20.0
+    - 5.0
+    chy_1:
+    - -20.0
+    - 5.0
+    chy_2:
+    - -20.0
+    - 5.0
+    chy_3:
+    - -20.0
+    - 5.0
+    chy_4:
+    - -20.0
+    - 5.0
+    chy_5:
+    - -20.0
+    - 5.0
+    chy_6:
+    - -20.0
+    - 5.0
+    chy_7:
+    - -20.0
+    - 5.0
+    chy_8:
+    - -20.0
+    - 5.0
+    chy_9:
+    - -20.0
+    - 5.0
+    chy_10:
+    - -20.0
+    - 5.0
+    chy_11:
+    - -20.0
+    - 5.0
+    chy_12:
+    - -20.0
+    - 5.0
+    chy_13:
+    - -20.0
+    - 5.0
+    chy_14:
+    - -20.0
+    - 5.0
+    chy_15:
+    - -20.0
+    - 5.0
+    chy_16:
+    - -20.0
+    - 5.0
+    chy_17:
+    - -20.0
+    - 5.0
+    chy_18:
+    - -20.0
+    - 5.0
+    chy_19:
+    - -20.0
+    - 5.0
+    chy_20:
+    - -20.0
+    - 5.0
+  objectives:
+    loss_total: MINIMIZE
+  constraints: {}
+  observables:
+  - loss_resonance
+  - loss_instability
+  - loss_01
+  - loss_02
+  - loss_03
+  - loss_04
+  - loss_05
+  - loss_06
+  - loss_07
+  - loss_08
+  - loss_09
+  - loss_10
+  - loss_11
+  - loss_12
+  - loss_13
+  - loss_14
+  - loss_15
+  - loss_16
+  - loss_17
+  - loss_18
+  - loss_19
+  - loss_20
+  constants: {}
