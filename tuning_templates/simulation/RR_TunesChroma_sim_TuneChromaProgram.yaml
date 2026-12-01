@@ -1,23 +1,26 @@
 badger_version: 1.6.0
 name: RR_TunesChroma_sim
-description: 'Recycler tune and chromaticity programs along the cycle (simulation; the tuning task outlined
-  2026-11-30: tunes and chromaticities along the ramp, losses).
+description: 'Recycler $E3 (RR: reset for NuMI) tune and chromaticity programs (simulation; the tuning
+  task outlined 2026-11-30: tunes and chromaticities along the cycle, losses).
 
-  Objective: loss_total MINIMIZE, summed over 20 snapshots along the cycle, each an 8 GeV ring (no ramp
-  physics): resonance losses (the tune spread from chromaticity, momentum spread, and space charge overlapping
-  low-order resonance lines) and instability losses (chromaticity above an intensity-dependent threshold).
-  A stand-in, not tracking; every number in the hidden machine is invented.
+  Objective: loss_total MINIMIZE, summed over the 15 breakpoints of the R2 page''s $E3 tables (0.01-0.84
+  s), each an 8 GeV ring (no ramp physics): resonance losses (the tune spread from chromaticity, momentum
+  spread, and space charge overlapping low-order resonance lines) and instability losses (chromaticity
+  above an intensity-dependent threshold). A stand-in, not tracking; every number in the hidden machine
+  is invented.
 
-  Variables: 16 tune offsets from the design (dqx_1-8, dqy_1-8, at 8 breakpoints, -0.06 to 0.06) and 40
-  chromaticity settings (chx_1-20, chy_1-20, at 20 breakpoints, -20 to 5).
+  Variables: 60: at each of the 15 breakpoints, the tune offsets dqx_nn, dqy_nn from the $E3 flat file
+  (25.42, 24.425; -0.05 to 0.05) and the chromaticities chx_nn, chy_nn (-15 to 0). Starts from the real
+  $E3 programs (tunes 2026-11-04, chromaticity 2026-11-03, read from the logbook''s R2 screenshots).
 
-  From the lattice (ad-lattices Recycler MAD-X model): design tunes 25.4421, 24.3905; second-order chromaticity
-  146.4, 12.70.
+  From the lattice (ad-lattices Recycler MAD-X model): second-order chromaticity 146.4, 12.70; amplitude
+  detuning.
 
-  Hidden machine: a tune drift, a chromaticity offset, space charge growing as the ring fills (parameters
-  of the environment). A direct search finds 0.007 from 0.82 as found.
+  A direct search finds 0.006 from 0.18 for the real programs, with a clear chromaticity optimum: vertical
+  -8 to -10 (where operators run), horizontal -8 to -9 (more negative than their -5.5 to -6.3; set by
+  the invented thresholds).
 
-  Observables: the two loss terms, and the loss at each snapshot (loss against time).
+  Observables: the two loss terms, and the loss at each breakpoint (loss against time).
 
   '
 relative_to_current: false
@@ -48,8 +51,6 @@ initial_point_actions:
 environment:
   name: 99_Sim_TuneChromaProgram
   params:
-    qx0: 25.442148
-    qy0: 24.390499
     ddqx: 146.443
     ddqy: 12.7
     det_xx: 180.68
@@ -58,174 +59,186 @@ environment:
     det_yy: 380.42
 vocs:
   variables:
-    dqx_1:
-    - -0.06
-    - 0.06
-    dqx_2:
-    - -0.06
-    - 0.06
-    dqx_3:
-    - -0.06
-    - 0.06
-    dqx_4:
-    - -0.06
-    - 0.06
-    dqx_5:
-    - -0.06
-    - 0.06
-    dqx_6:
-    - -0.06
-    - 0.06
-    dqx_7:
-    - -0.06
-    - 0.06
-    dqx_8:
-    - -0.06
-    - 0.06
-    dqy_1:
-    - -0.06
-    - 0.06
-    dqy_2:
-    - -0.06
-    - 0.06
-    dqy_3:
-    - -0.06
-    - 0.06
-    dqy_4:
-    - -0.06
-    - 0.06
-    dqy_5:
-    - -0.06
-    - 0.06
-    dqy_6:
-    - -0.06
-    - 0.06
-    dqy_7:
-    - -0.06
-    - 0.06
-    dqy_8:
-    - -0.06
-    - 0.06
-    chx_1:
-    - -20.0
-    - 5.0
-    chx_2:
-    - -20.0
-    - 5.0
-    chx_3:
-    - -20.0
-    - 5.0
-    chx_4:
-    - -20.0
-    - 5.0
-    chx_5:
-    - -20.0
-    - 5.0
-    chx_6:
-    - -20.0
-    - 5.0
-    chx_7:
-    - -20.0
-    - 5.0
-    chx_8:
-    - -20.0
-    - 5.0
-    chx_9:
-    - -20.0
-    - 5.0
+    dqx_01:
+    - -0.05
+    - 0.05
+    dqx_02:
+    - -0.05
+    - 0.05
+    dqx_03:
+    - -0.05
+    - 0.05
+    dqx_04:
+    - -0.05
+    - 0.05
+    dqx_05:
+    - -0.05
+    - 0.05
+    dqx_06:
+    - -0.05
+    - 0.05
+    dqx_07:
+    - -0.05
+    - 0.05
+    dqx_08:
+    - -0.05
+    - 0.05
+    dqx_09:
+    - -0.05
+    - 0.05
+    dqx_10:
+    - -0.05
+    - 0.05
+    dqx_11:
+    - -0.05
+    - 0.05
+    dqx_12:
+    - -0.05
+    - 0.05
+    dqx_13:
+    - -0.05
+    - 0.05
+    dqx_14:
+    - -0.05
+    - 0.05
+    dqx_15:
+    - -0.05
+    - 0.05
+    dqy_01:
+    - -0.05
+    - 0.05
+    dqy_02:
+    - -0.05
+    - 0.05
+    dqy_03:
+    - -0.05
+    - 0.05
+    dqy_04:
+    - -0.05
+    - 0.05
+    dqy_05:
+    - -0.05
+    - 0.05
+    dqy_06:
+    - -0.05
+    - 0.05
+    dqy_07:
+    - -0.05
+    - 0.05
+    dqy_08:
+    - -0.05
+    - 0.05
+    dqy_09:
+    - -0.05
+    - 0.05
+    dqy_10:
+    - -0.05
+    - 0.05
+    dqy_11:
+    - -0.05
+    - 0.05
+    dqy_12:
+    - -0.05
+    - 0.05
+    dqy_13:
+    - -0.05
+    - 0.05
+    dqy_14:
+    - -0.05
+    - 0.05
+    dqy_15:
+    - -0.05
+    - 0.05
+    chx_01:
+    - -15.0
+    - 0.0
+    chx_02:
+    - -15.0
+    - 0.0
+    chx_03:
+    - -15.0
+    - 0.0
+    chx_04:
+    - -15.0
+    - 0.0
+    chx_05:
+    - -15.0
+    - 0.0
+    chx_06:
+    - -15.0
+    - 0.0
+    chx_07:
+    - -15.0
+    - 0.0
+    chx_08:
+    - -15.0
+    - 0.0
+    chx_09:
+    - -15.0
+    - 0.0
     chx_10:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chx_11:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chx_12:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chx_13:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chx_14:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chx_15:
-    - -20.0
-    - 5.0
-    chx_16:
-    - -20.0
-    - 5.0
-    chx_17:
-    - -20.0
-    - 5.0
-    chx_18:
-    - -20.0
-    - 5.0
-    chx_19:
-    - -20.0
-    - 5.0
-    chx_20:
-    - -20.0
-    - 5.0
-    chy_1:
-    - -20.0
-    - 5.0
-    chy_2:
-    - -20.0
-    - 5.0
-    chy_3:
-    - -20.0
-    - 5.0
-    chy_4:
-    - -20.0
-    - 5.0
-    chy_5:
-    - -20.0
-    - 5.0
-    chy_6:
-    - -20.0
-    - 5.0
-    chy_7:
-    - -20.0
-    - 5.0
-    chy_8:
-    - -20.0
-    - 5.0
-    chy_9:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
+    chy_01:
+    - -15.0
+    - 0.0
+    chy_02:
+    - -15.0
+    - 0.0
+    chy_03:
+    - -15.0
+    - 0.0
+    chy_04:
+    - -15.0
+    - 0.0
+    chy_05:
+    - -15.0
+    - 0.0
+    chy_06:
+    - -15.0
+    - 0.0
+    chy_07:
+    - -15.0
+    - 0.0
+    chy_08:
+    - -15.0
+    - 0.0
+    chy_09:
+    - -15.0
+    - 0.0
     chy_10:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chy_11:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chy_12:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chy_13:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chy_14:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
     chy_15:
-    - -20.0
-    - 5.0
-    chy_16:
-    - -20.0
-    - 5.0
-    chy_17:
-    - -20.0
-    - 5.0
-    chy_18:
-    - -20.0
-    - 5.0
-    chy_19:
-    - -20.0
-    - 5.0
-    chy_20:
-    - -20.0
-    - 5.0
+    - -15.0
+    - 0.0
   objectives:
     loss_total: MINIMIZE
   constraints: {}
@@ -247,9 +260,4 @@ vocs:
   - loss_13
   - loss_14
   - loss_15
-  - loss_16
-  - loss_17
-  - loss_18
-  - loss_19
-  - loss_20
   constants: {}

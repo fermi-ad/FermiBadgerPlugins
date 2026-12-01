@@ -336,9 +336,12 @@ it to paste in.
     0.85 to 0.62 in 60 steps (direct search 0.007).
     - [ ] Use the sum-over-snapshots structure; the Main Injector version (its design
       tunes and chromaticity from the MI model; its $2A ramp tune program is in the docs).
-    - [ ] Realign to the real $E3 programs (offered 2026-11-30): 15 breakpoints per plane
-      for both, centered on the operating base tunes (25.4214 / 24.3799), started from a
-      real $E3 file (`docs/mirr-environments.md`).
+    - [x] Realigned to the real `$E3` programs (2026-11-30): 15 breakpoints, 60 variables,
+      flat-file reference tunes, started from the November files. TuRBO 0.176 to 0.077 in
+      60 steps (direct search 0.0063).
+    - [ ] Physical grounding (offered): the slip-stacked beam's measured momentum spread and
+      the lattice's resonance strengths in place of guesses; tracking with apertures only
+      if that falls short (days of CPU, no guarantee).
   - [x] MI-8 line into the Recycler (2026-11-30): template
     `simulation/MI8_RRMatching_sim_VirtualAccelerator_MADXSuite.yaml`; target the line's
     design end (the 13 m to LAM102 not modeled). EI 0.076 to 0.0086 in 30 steps.

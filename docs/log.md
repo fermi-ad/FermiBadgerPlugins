@@ -2108,6 +2108,13 @@ Fixes (main):
   more negative as the ring fills, $E3 on a 15-point grid for both; the Main Injector's
   $2A ramp tunes as well. `docs/mirr-environments.md`. Offered: realign the simulation to
   the $E3 programs (15 breakpoints per plane, operating base tunes).
+- Clock events written `$E3` etc. (user: the Fermilab standard; memory). MI studies:
+  `$2B` (studies beam cycle), `$2E` (reset for MI studies); Booster `$14`/`$15`/`$16`.
+- Tune/chromaticity simulation realigned to the `$E3` programs (user): 15 breakpoints,
+  60 variables, real starting files; TuRBO 0.176 -> 0.077 in 60 steps. A claimed "flat
+  valley" in the horizontal chromaticity was wrong overall (the late breakpoints are
+  pinned near -8.5) but right early in the fill (both loss terms near zero over a wide
+  band).
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a

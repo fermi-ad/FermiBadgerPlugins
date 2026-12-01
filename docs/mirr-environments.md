@@ -102,19 +102,25 @@ flattened Recycler lattice with closed 3-bump knobs into `sim_configs/local/`
 ## Simulation: Recycler tune and chromaticity programs
 
 Template `tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml`, environment
-`99_Sim_TuneChromaProgram` (new; its README has the model). 56 variables: tune offsets at 8
-breakpoints and chromaticities at 20, both planes. 20 snapshots along the cycle, each an
-8 GeV ring (user's choice; no ramp physics): resonance losses from the tune spread
+`99_Sim_TuneChromaProgram` (new; its README has the model). Laid out as the real `$E3`
+programs (user: start there): 60 variables, the tune offsets from the `$E3` flat file
+(25.42, 24.425) and the chromaticities, both planes, at the R2 page's 15 `$E3` breakpoints
+(0.01-0.84 s), started from the November `$E3` files. Each breakpoint an 8 GeV ring
+(user's choice; no ramp physics): resonance losses from the tune spread
 (chromaticity times momentum spread, second-order chromaticity, space charge growing as
 the ring fills) on lines of orders 1-3, and instability losses when chromaticity rises
 above an intensity-dependent threshold. From the lattice only the design tunes and the
 second-order chromaticity (MAD-X: 25.4421, 24.3905; 146.4, 12.70; xtrack gives 25.445,
 24.393 and 138, 5.9). Everything in the hidden machine is invented.
 
-- A direct search from the as-found program: 0.85 to 0.007 (thousands of evaluations;
-  the same from four starts). TuRBO expected improvement: 0.85 to 0.62 in 60 steps, about
-  5 s a step. Unexplored: using the sum-over-snapshots structure (per-snapshot
-  objectives, or an additive model), which is where Xopt should gain.
+- From the real `$E3` programs: 0.176. A direct search: 0.0063 (thousands of evaluations;
+  the same from three starts). TuRBO expected improvement: 0.077 in 60 steps, about 5 s a
+  step, still improving. Unexplored: using the sum-over-breakpoints structure
+  (per-breakpoint objectives, or an additive model), which is where Xopt should gain.
+- Both chromaticities have a clear optimum (a sweep: 9 times the loss at -6 horizontal, 5
+  times at -12): vertical -8 to -10, where operators run; horizontal -8 to -9, more
+  negative than their -5.5 to -6.3, set by the invented instability thresholds. An earlier
+  reading of the horizontal as "a flat valley" was wrong.
 
 ## The real machine's tunes and chromaticities (e-log, Dec 2025 - Nov 2026)
 

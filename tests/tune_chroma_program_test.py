@@ -19,23 +19,23 @@ E = M.Environment
 
 assert sorted(M.LINES) == sorted([(0, 1, 1), (0, 2, 2), (0, 3, 3), (1, 0, 1), (1, 1, 2), (1, 2, 3),
                                   (2, 0, 2), (2, 1, 3), (3, 0, 3)]), M.LINES
-assert len(E.variables) == 56 and len(E.observables) == 23
+assert len(E.variables) == 60 and len(E.observables) == 18  # 15 $E3 breakpoints
 
 e = E()
-names = [f"loss_{j:02d}" for j in range(1, 21)]
+names = [f"loss_{j:02d}" for j in range(1, 16)]
 o = e.get_observables(["loss_total", "loss_resonance", "loss_instability", *names])
 assert np.isclose(o["loss_total"], o["loss_resonance"] + o["loss_instability"])
 assert np.isclose(o["loss_total"], sum(o[n] for n in names))
 
 # instability: chromaticity well below its threshold everywhere removes it
-e.set_variables({f"ch{p}_{i}": -15.0 for p in "xy" for i in range(1, 21)})
+e.set_variables({f"ch{p}_{i:02d}": -15.0 for p in "xy" for i in range(1, 16)})
 assert e.get_observables(["loss_instability"])["loss_instability"] < 1e-3 * o["loss_instability"]
 # resonance: the vertical tune on the third-integer line loses far more than clear of it;
 # clear of it, more chromatic spread reaches the lines and loses more (on the line, it
 # moves particles off it)
 def res(qy, ch):
     env = E(qy0=qy, dq_sc_max=0.0)
-    env.set_variables({f"chy_{i}": ch for i in range(1, 21)})
+    env.set_variables({f"chy_{i:02d}": ch for i in range(1, 16)})
     return env.get_observables(["loss_resonance"])["loss_resonance"]
 
 
@@ -44,8 +44,8 @@ assert res(24.42, -15.0) > 3 * res(24.42, -7.5)
 assert res(24.333, -15.0) < res(24.333, -7.5)
 
 # round trip
-e.set_variables({"dqx_3": 0.01})
-assert e.get_variables(["dqx_3", "chy_7"]) == {"dqx_3": 0.01, "chy_7": -15.0}
+e.set_variables({"dqx_03": 0.01})
+assert e.get_variables(["dqx_03", "chy_07"]) == {"dqx_03": 0.01, "chy_07": -15.0}
 
 # a clear optimum: a direct search from the as-found program
 e = E()

@@ -25,11 +25,13 @@ aperture at every gradient magnet and quad; APERTURE and the beam's EMITTANCE an
 untested choices, the aperture not from the machine) as objective and observables, with
 sector sums standing in for the total loss monitors (TLMs).
 
-Recycler tunes and chromaticities along the cycle: writes the template
+Recycler tunes and chromaticities along the $E3 cycle: writes the template
 tuning_templates/simulation/RR_TunesChroma_sim_TuneChromaProgram.yaml for the environment
-99_Sim_TuneChromaProgram, with the model's design tunes and second-order chromaticity
-(from tunes at dp = +-DP2: (Q+ - 2 Q0 + Q-) / DP2^2), and its amplitude detuning (xtrack,
-with nafflib). Only those numbers come from the lattice; the losses are that environment's stand-in.
+99_Sim_TuneChromaProgram, with the model's second-order chromaticity (from tunes at
+dp = +-DP2: (Q+ - 2 Q0 + Q-) / DP2^2) and amplitude detuning (xtrack, with nafflib). The
+reference tunes and starting programs are the environment's own, from the logbook's R2
+screenshots (the model's tunes are 0.02-0.04 off). Only those two numbers come from the
+lattice; the losses are that environment's stand-in.
 
 MI-8 line matching into the Recycler (sim_configs/local/MI8/mi8_matching.madx, the
 ad-lattices MI-8 line MAD-X model flattened; template
@@ -271,22 +273,24 @@ def write_tunes_template(mad):
         "badger_version": "1.6.0",
         "name": "RR_TunesChroma_sim",
         "description": (
-            "Recycler tune and chromaticity programs along the cycle (simulation; the tuning "
-            "task outlined 2026-11-30: tunes and chromaticities along the ramp, losses).\n"
-            "Objective: loss_total MINIMIZE, summed over 20 snapshots along the cycle, each an "
-            "8 GeV ring (no ramp physics): resonance losses (the tune spread from chromaticity, "
-            "momentum spread, and space charge overlapping low-order resonance lines) and "
-            "instability losses (chromaticity above an intensity-dependent threshold). A "
-            "stand-in, not tracking; every number in the hidden machine is invented.\n"
-            "Variables: 16 tune offsets from the design (dqx_1-8, dqy_1-8, at 8 breakpoints, "
-            "-0.06 to 0.06) and 40 chromaticity settings (chx_1-20, chy_1-20, at 20 "
-            "breakpoints, -20 to 5).\n"
-            f"From the lattice (ad-lattices Recycler MAD-X model): design tunes {q[0.0][0]:.4f}, "
-            f"{q[0.0][1]:.4f}; second-order chromaticity {ddq[0]:.1f}, {ddq[1]:.2f}.\n"
-            "Hidden machine: a tune drift, a chromaticity offset, space charge growing as the "
-            "ring fills (parameters of the environment). A direct search finds 0.007 from 0.82 "
-            "as found.\n"
-            "Observables: the two loss terms, and the loss at each snapshot (loss against "
+            "Recycler $E3 (RR: reset for NuMI) tune and chromaticity programs (simulation; the "
+            "tuning task outlined 2026-11-30: tunes and chromaticities along the cycle, losses).\n"
+            "Objective: loss_total MINIMIZE, summed over the 15 breakpoints of the R2 page's $E3 "
+            "tables (0.01-0.84 s), each an 8 GeV ring (no ramp physics): resonance losses (the "
+            "tune spread from chromaticity, momentum spread, and space charge overlapping "
+            "low-order resonance lines) and instability losses (chromaticity above an "
+            "intensity-dependent threshold). A stand-in, not tracking; every number in the "
+            "hidden machine is invented.\n"
+            "Variables: 60: at each of the 15 breakpoints, the tune offsets dqx_nn, dqy_nn from "
+            "the $E3 flat file (25.42, 24.425; -0.05 to 0.05) and the chromaticities chx_nn, "
+            "chy_nn (-15 to 0). Starts from the real $E3 programs (tunes 2026-11-04, "
+            "chromaticity 2026-11-03, read from the logbook's R2 screenshots).\n"
+            f"From the lattice (ad-lattices Recycler MAD-X model): second-order chromaticity "
+            f"{ddq[0]:.1f}, {ddq[1]:.2f}; amplitude detuning.\n"
+            "A direct search finds 0.006 from 0.18 for the real programs, with a clear "
+            "chromaticity optimum: vertical -8 to -10 (where operators run), horizontal -8 to -9 "
+            "(more negative than their -5.5 to -6.3; set by the invented thresholds).\n"
+            "Observables: the two loss terms, and the loss at each breakpoint (loss against "
             "time).\n"),
         "relative_to_current": False,
         "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
@@ -299,7 +303,6 @@ def write_tunes_template(mad):
         "initial_point_actions": [{"type": "add_curr"},
                                   {"type": "add_rand", "config": {"n_points": 3, "fraction": 0.1, "method": 0}}],
         "environment": {"name": "99_Sim_TuneChromaProgram", "params": {
-            "qx0": round(float(q[0.0][0]), 6), "qy0": round(float(q[0.0][1]), 6),
             "ddqx": round(float(ddq[0]), 3), "ddqy": round(float(ddq[1]), 3),
             **{k: round(float(det[k]), 2) for k in ("det_xx", "det_xy", "det_yx", "det_yy")}}},
         "vocs": {
