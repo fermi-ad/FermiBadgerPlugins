@@ -127,24 +127,24 @@ Entry text states few numbers. Not from the data logger: the R2 settings (`R:QX`
 - Tune parameters (all cycles): bare tunes 25.4243, 24.3682 (dated 10/27/22); base tunes
   25.4214, 24.3799; beam compensation dQ = a x intensity, a(h) = -0.011, a(v) = +0.012 per
   1e13.
-- Operating tunes: February start-up (E9) 25.455 / 24.445, then 25.435 / 24.45; September
-  (E0) 25.43 / 24.44-24.45; October (E0) 25.42 / 24.45; October-November (E3, "6+6 slip
+- Operating tunes: February start-up ($E9) 25.455 / 24.445, then 25.435 / 24.45; September
+  ($E0) 25.43 / 24.44-24.45; October ($E0) 25.42 / 24.45; October-November ($E3, "6+6 slip
   stack 1.2/1.4 s") 25.405-25.425 / 24.423-24.44: flat files (25.419-25.424 / 24.423-24.432),
   or programs that ramp Qh 25.405 -> 25.416, or step both up mid-fill (25.42 -> 25.425 from
   0.44 s, 24.425 -> 24.44 from 0.51 s).
 - Chromaticity: horizontal -4.5 to -7, vertical -5 to -10, more negative later in the
-  fill: E9 -5.5 / -6.5; E0 -6 / -7.8 and -7 / -9; E3 -5 / -6.5 early and -5.5 / -6.5 to
+  fill: $E9 -5.5 / -6.5; $E0 -6 / -7.8 and -7 / -9; $E3 -5 / -6.5 early and -5.5 / -6.5 to
   -10 late (vertical to -10 from 0.71 s, 2026-11-03), or flat -4.5 / -5, -5.5 / -6,
-  -5.5 / -5. Text: horizontal -4.5 -> -5.5 on E3 "for stability" as Booster intensity
+  -5.5 / -5. Text: horizontal -4.5 -> -5.5 on $E3 "for stability" as Booster intensity
   rose (2026-11-10); a measured -5.47 / -7.95 (2026-10-06).
-- Breakpoints: E3 tunes and chromaticity on the same 15-point grid, 0.01 to 0.84 s (dT
-  0.0316 to 0.0667 s); E0 and E9, 3-5 points.
-- Main Injector (I2, cycle 2A, 2026-11-03): ramp tune program at 15 breakpoints from 8.8 to
+- Breakpoints: $E3 tunes and chromaticity on the same 15-point grid, 0.01 to 0.84 s (dT
+  0.0316 to 0.0667 s); $E0 and $E9, 3-5 points.
+- Main Injector (I2, cycle $2A, 2026-11-03): ramp tune program at 15 breakpoints from 8.8 to
   119.7 GeV/c, Qh 26.42-26.56, Qv 25.37-25.53.
 
 Against the simulation: the model's design tunes (25.442 / 24.390) are 0.02-0.04 from
 the operating ones, so the template's -0.06 to 0.06 offsets barely reach 24.45 in y; the
-real E3 programs use 15 breakpoints per plane for both, not 8 and 20; the stand-in's
+real $E3 programs use 15 breakpoints per plane for both, not 8 and 20; the stand-in's
 optimum chromaticity has the operators' shape (more negative as the ring fills) but its
 horizontal value (-9.9) is beyond what operations run.
 

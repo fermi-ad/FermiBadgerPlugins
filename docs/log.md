@@ -2105,9 +2105,9 @@ Fixes (main):
 - The real Recycler's tunes and chromaticities over the year, from the R2 screenshots in
   the logbook (the settings are not logged; the measured-tune devices are stale): base
   25.4214 / 24.3799, operating ~25.42 / 24.425-24.45, chromaticity -4.5..-7 / -5..-10 and
-  more negative as the ring fills, E3 on a 15-point grid for both; the Main Injector's
-  2A ramp tunes as well. `docs/mirr-environments.md`. Offered: realign the simulation to
-  the E3 programs (15 breakpoints per plane, operating base tunes).
+  more negative as the ring fills, $E3 on a 15-point grid for both; the Main Injector's
+  $2A ramp tunes as well. `docs/mirr-environments.md`. Offered: realign the simulation to
+  the $E3 programs (15 breakpoints per plane, operating base tunes).
 - Open, from 2026-11-24/25: a designed test of knob response at two source states;
   whether the RIL GP uses the context variables (on the machine); the GP's own
   overshoot at the tolerance edge (15-30 % of fits); spikes above the tolerance (a
