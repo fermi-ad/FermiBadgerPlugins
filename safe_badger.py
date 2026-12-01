@@ -2,6 +2,8 @@
 wherever the optimizer put it.
 
     pixi run safe-badger mini [badger args ...]   e.g.  mini -t 01_Linac_RIL_tuning.yaml
+    pixi run safe-badger mini -L [badger args ...]  tall window for stacked screens (the MCR):
+                                                   bottom screen, grows upward to show every list
     pixi run safe-badger g [badger args ...]      the full GUI, same protection
     pixi run safe-badger diff <snapshot.json>      what differs from the snapshot now
     pixi run safe-badger restore <snapshot.json>   write the snapshot back
@@ -255,8 +257,11 @@ def main(argv) -> int:
                  'every device it changed is restored automatically. After that, use '
                  'Revert, or answer Keep/Revert when closing.',
                  snapshot.MAX_AUTO_RESTORE_HOURS)
+        args = [a for a in argv[1:] if a not in ('-L', '--large')]
+        if len(args) < len(argv) - 1:  # read by badger-1.6.0-mini-large-window.patch
+            os.environ['FERMIBADGER_LARGE'] = '1'
         badger = ['badger', GUIS[argv[0]], '-cf', str(REPO / 'config.local.yaml')]
-        return supervise(badger + argv[1:], path)
+        return supervise(badger + args, path)
 
     path = Path(argv[1])
     data = snapshot.load(path)

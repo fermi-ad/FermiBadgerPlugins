@@ -473,15 +473,18 @@ and doesn't need Badger-developer concepts surfaced as main-window rows.
   `QStyle.PM_ScrollBarExtent`), and renamed the "Environment + VOCS" tab
   to "Tuning" (now in `badger-1.6.0-mini-simpler-ui.patch`). See docs/log.md
   2026-10-21.
-- [ ] **A tall-window option for the MCR, `--large` / `-L`** (user, 2026-11-25): open the
-  mini GUI tall enough (not wider) to show all four VOCS lists at once (variables,
-  objectives, constraints, observables), perhaps with a shorter than usual Variables
-  section. For the MCR on the production machine, whose desktops are three screens high:
-  open the window on the bottom screen, and open the Docs windows there too, beside the
-  GUI window. To work out: the flag through `pixi run safe-badger mini -L` (the launcher
-  passes its arguments to `badger -mini`, so Badger's command line needs it, by patch, or
-  the launcher sets an environment variable); the bottom screen from Qt's screen list (the
-  one lowest in the virtual desktop); how the Docs windows are placed today.
+- [x] **A tall-window option for the MCR, `--large` / `-L`** (user, 2026-11-25; built
+  2026-12-01): `pixi run safe-badger mini -L` sets `FERMIBADGER_LARGE=1`
+  (`badger-1.6.0-mini-large-window.patch`, `tests/large_window_gui_test.py`). The window
+  keeps its width, opens at the lower left of the bottom screen, and grows upward whenever
+  the Tuning tab would scroll, up to the top of the stack; Docs windows open beside it,
+  as tall. Measured offscreen: the operations RIL templates need 1349 and 1468 px (the
+  default is 790), so on 1080-px screens it reaches into the middle one; the Variables
+  table keeps its 400 px cap (a smaller one in this mode not done: add if the window
+  still reaches too high).
+  - [ ] On the MCR host: check the bottom screen is found (Qt's screen list over the
+    operators' X forwarding), the title bar clears the screen above, and where Docs
+    windows land.
 - [ ] More `simpler_mini` streamlining changes to come; this file should
   track each one as it lands, same as this entry.
 

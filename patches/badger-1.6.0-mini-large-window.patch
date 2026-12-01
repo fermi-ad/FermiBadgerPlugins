@@ -1,0 +1,155 @@
+diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_window.py
+--- a/badger/gui/components/large_window.py	1969-12-31 18:00:00
++++ b/badger/gui/components/large_window.py	2026-12-01 13:38:40
+@@ -0,0 +1,85 @@
++"""Tall mini window for desks with stacked screens (the MCR's are three high).
++
++On when FERMIBADGER_LARGE=1 (`pixi run safe-badger mini -L`). The window keeps its width
++and opens at the lower left of the bottom screen; whenever the Tuning tab would scroll (at
++start, on loading a template, on adding rows), it grows upward (never wider, never
++shrinking) until the tab shows the variable, objective, constraint, and observable lists
++without scrolling, as far as the top of the screens stacked above the bottom one. Docs
++windows open beside it, as tall.
++"""
++
++import os
++
++from PyQt5.QtCore import QRect, QTimer
++from PyQt5.QtWidgets import QApplication
++
++
++def enabled() -> bool:
++    return os.environ.get("FERMIBADGER_LARGE") == "1"
++
++
++def screen_rects():
++    """The screens' available areas (replaced in the offscreen test)."""
++    return [s.availableGeometry() for s in QApplication.screens()]
++
++
++def stack(rects):
++    """(bottom, column): the lowest screen (ties: leftmost), and the area from the top of
++    the screens overlapping its horizontal span down to its bottom, at its width."""
++    bottom = max(rects, key=lambda r: (r.bottom(), -r.left()))
++    above = [r for r in rects if r.left() <= bottom.right() and r.right() >= bottom.left()]
++    top = min(r.top() for r in above)
++    return bottom, QRect(bottom.left(), top, bottom.width(), bottom.bottom() + 1 - top)
++
++
++def _decoration(window) -> int:
++    """Title bar height (0 until the window manager has framed the window)."""
++    return window.frameGeometry().height() - window.geometry().height()
++
++
++def place(window):
++    """The main window at the lower left of the bottom screen, its width kept."""
++    bottom, column = stack(screen_rects())
++    h = min(window.height(), column.height() - _decoration(window))
++    window.setGeometry(bottom.left(), bottom.bottom() + 1 - h, window.width(), h)
++
++
++def follow(area):
++    """Whenever the scroll area would scroll (its content grew: a template loaded, a row
++    added), grow its window upward by the hidden height, bottom edge and width kept, up to
++    the top of the screen stack. Never shrinks."""
++    bar = area.verticalScrollBar()
++    bar.rangeChanged.connect(lambda _lo, hi: hi > 0 and QTimer.singleShot(0, lambda: grow(area)))
++
++
++def grow(area):
++    short = area.verticalScrollBar().maximum()  # content height - viewport height
++    if short <= 0:
++        return
++    window = area.window()
++    g = window.geometry()
++    _, column = stack(screen_rects())
++    top = max(column.top() + _decoration(window), g.top() - short)
++    if top < g.top():
++        window.setGeometry(g.left(), top, g.width(), g.bottom() + 1 - top)
++
++
++MIN_DOCS_WIDTH = 400  # px; narrower, the docs' text wraps too much (untested choice)
++
++
++def beside(docs, main):
++    """A docs window right of the main window on the bottom screen, narrowed to the room
++    there; else left of it; else at the screen's right edge, over the main window. Top and
++    height as the main window's."""
++    bottom, _ = stack(screen_rects())
++    m, w = main.frameGeometry(), docs.width()
++    right, left = bottom.right() - m.right(), m.left() - bottom.left()  # room on each side
++    if right >= MIN_DOCS_WIDTH:
++        x, w = m.right() + 1, min(w, right)
++    elif left >= MIN_DOCS_WIDTH:
++        w = min(w, left)
++        x = m.left() - w
++    else:
++        x = bottom.right() + 1 - w
++    g = main.geometry()
++    docs.setGeometry(x, g.top(), w, g.height())
+diff -ruN a/badger/gui/mini/pages/routine_page.py b/badger/gui/mini/pages/routine_page.py
+--- a/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:20
++++ b/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:33
+@@ -24,6 +24,7 @@
+ from PyQt5.QtWidgets import QVBoxLayout, QScrollArea
+ from PyQt5.QtWidgets import QApplication, QStyle
+ from PyQt5.QtWidgets import QTableWidgetItem, QPlainTextEdit
++from badger.gui.components import large_window
+ from badger.gui.components.navigators import HistoryNavigator
+ from coolname import generate_slug
+ from xopt import VOCS
+@@ -234,6 +235,8 @@
+         scroll_area.setWidgetResizable(True)
+         scroll_area.setWidget(scroll_content_env)
+         tabs.addTab(scroll_area, "Tuning")
++        if large_window.enabled():  # safe-badger mini -L: grow to show every list
++            large_window.follow(scroll_area)
+ 
+         # Data panel
+         self.data_panel = BadgerDataPanel(self)
+diff -ruN a/badger/gui/mini/windows/main_window.py b/badger/gui/mini/windows/main_window.py
+--- a/badger/gui/mini/windows/main_window.py	2026-12-01 13:35:18
++++ b/badger/gui/mini/windows/main_window.py	2026-12-01 13:35:39
+@@ -5,6 +5,7 @@
+ from typing import Dict
+ from PyQt5.QtCore import QThread
+ from PyQt5.QtWidgets import QDesktopWidget, QMainWindow, QMessageBox, QStackedWidget
++from badger.gui.components import large_window
+ from badger.gui.components.create_process import CreateProcess
+ from badger.gui.components.process_manager import ProcessManager
+ from badger.gui.mini.pages.home_page import BadgerHomePage
+@@ -74,6 +75,8 @@
+         self.resize(1250, 790)
+ 
+         self.center()
++        if large_window.enabled():  # safe-badger mini -L: bottom screen, grows upward
++            large_window.place(self)
+ 
+         # Add pages
+         self.home_page = BadgerHomePage(self.process_manager)
+diff -ruN a/badger/gui/windows/docs_window.py b/badger/gui/windows/docs_window.py
+--- a/badger/gui/windows/docs_window.py	2026-12-01 13:35:18
++++ b/badger/gui/windows/docs_window.py	2026-12-01 13:35:39
+@@ -15,6 +15,7 @@
+     QTextBrowser,
+ )
+ from badger.factory import load_badger_docs, load_plugin_docs, list_generators
++from badger.gui.components import large_window
+ from typing import TYPE_CHECKING
+ 
+ if TYPE_CHECKING:
+@@ -52,6 +53,14 @@
+         self.init_ui()
+         self.config_logic()
+         self.load_docs()
++
++    def show(self):
++        # Tall-window mode: the first time, beside the main window, as tall (later shows
++        # keep wherever the user moved it)
++        if large_window.enabled() and not getattr(self, "_placed", False):
++            self._placed = True
++            large_window.beside(self, self.parentWidget().window())
++        super().show()
+ 
+     def init_ui(self):
+         self.setWindowTitle(f"Docs for {self.docs_name}")

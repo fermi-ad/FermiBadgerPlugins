@@ -147,6 +147,8 @@ print(h.hexdigest())" "$REPO/patches")"
         apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-current-vars-order.patch"
         # before/after tables with a percent-change column in the run monitor's dialogs
         apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-change-tables.patch"
+        # tall mini window on the bottom screen (safe-badger mini -L); diffed after all above
+        apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-mini-large-window.patch"
 
         apply_patch "$SP" 1 "$REPO/patches/xopt-3.2.2-turbo-serialization.patch"
         # must come after turbo-serialization: diffed against that tree

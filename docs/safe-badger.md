@@ -31,7 +31,7 @@ safe-badger adds three things:
 | Snapshot library | `plugins/settings_snapshot.py` | Which devices, read, save, diff, restore, table formatting. Imports only the standard library and pacsys, never Badger. |
 | Launcher and CLI | `safe_badger.py` (repo root) | `mini`, `g`, `diff` and `restore` subcommands; process supervision; automatic restore; stale-snapshot handling; Kerberos check. |
 | GUI hooks | `patches/badger-1.6.0-revert-settings.patch` | Adds one Badger file and patches five (below). Applied by `pixi_setup.sh` / `setup.sh`. |
-| pixi task | `pixi.toml`: `safe-badger = "python safe_badger.py"` | `pixi run safe-badger mini|g|diff|restore [args]` |
+| pixi task | `pixi.toml`: `safe-badger = "python safe_badger.py"` | `pixi run safe-badger mini|g|diff|restore [args]`; `mini -L` (or `--large`): tall window, removed from Badger's arguments and passed on as `FERMIBADGER_LARGE=1` (`badger-1.6.0-mini-large-window.patch`) |
 | Tests | `tests/settings_snapshot_test.py`, `tests/settings_snapshot_gui_test.py` | Offline, against `pacsys.testing.FakeBackend`. |
 | Output | `logs/snapshots/*.json`, `logs/safe-badger.log` | `logs/` is gitignored. |
 

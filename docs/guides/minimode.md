@@ -8,6 +8,12 @@ if Badger is interrupted:
 
     pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml
 
+On a desk with stacked screens (the MCR), add `-L` for a tall window: it opens on the
+bottom screen and grows upward until the variables, objectives, constraints, and
+observables all show without scrolling; Docs windows open beside it.
+
+    pixi run safe-badger mini -L -t 01_Linac_RIL_tuning.yaml
+
 ## Tuning tab
 
 **Tuning Task**: pick a task (template) from the dropdown, or **From file**.

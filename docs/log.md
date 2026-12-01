@@ -2146,3 +2146,13 @@ Fixes (main):
   client; no error provoked. The schema of all 34 tables cached locally before further
   queries. Tunnel re-created (same recipe).
 - gmpsai2 pulled and `pixi install` run (user): nafflib in place.
+- Priorities proposed for the open list (about 50 items); user picked the MCR tall window.
+- Tall mini window (user, from 2026-11-25): `pixi run safe-badger mini -L` (or `--large`)
+  sets `FERMIBADGER_LARGE=1`; `badger-1.6.0-mini-large-window.patch`. Measured offscreen
+  first: the two operations RIL templates need 1349 and 1468 px to show all four lists
+  (default 790; Variables already capped at 400 px), more than a 1080-px screen, so the
+  window opens at the lower left of the bottom screen and grows upward, never wider or
+  shorter, whenever the Tuning tab would scroll (following the scroll range: hooking the
+  table fit alone missed later growth). Docs windows open beside it, narrowed to the room
+  there (minimum 400 px, untested). Offscreen, the window is 1353 px wide, not 1250 (its
+  content's minimum). `tests/large_window_gui_test.py`. Untested on real stacked screens.
