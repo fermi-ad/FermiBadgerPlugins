@@ -1,7 +1,7 @@
 diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_window.py
 --- a/badger/gui/components/large_window.py	1969-12-31 18:00:00
-+++ b/badger/gui/components/large_window.py	2026-12-01 14:03:09
-@@ -0,0 +1,148 @@
++++ b/badger/gui/components/large_window.py	2026-12-04 14:38:26
+@@ -0,0 +1,160 @@
 +"""Tall mini window for desks with stacked screens (the MCR's are three high).
 +
 +On when FERMIBADGER_LARGE=1 (`pixi run safe-badger mini -L`). The window keeps its width
@@ -17,6 +17,7 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +to the top of the top monitor); such a screen is split into rows of monitors by its shape.
 +"""
 +
++import atexit
 +import logging
 +import os
 +
@@ -96,6 +97,13 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +        return False
 +
 +
++def _remove_filter(app, keep):
++    try:
++        app.removeEventFilter(keep)
++    except RuntimeError:  # already deleted, with its window or the application
++        pass
++
++
 +def place(window):
 +    """The main window at the lower left of the bottom monitor, its width kept; and every
 +    later window kept on that monitor."""
@@ -104,7 +112,11 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +    h = min(window.height(), bottom.bottom() + 1 - _top_limit(window, bottom))
 +    window.setGeometry(bottom.left(), bottom.bottom() + 1 - h, window.width(), h)
 +    window.setProperty(PLACED, True)
-+    QApplication.instance().installEventFilter(_KeepDown(window))
++    app, keep = QApplication.instance(), _KeepDown(window)
++    app.installEventFilter(keep)
++    # A Python event filter still on the application when the interpreter exits can
++    # crash it (seen offscreen: a segfault after the last line): take it off first.
++    atexit.register(_remove_filter, app, keep)
 +    logger.info("Tall window: screens %s -> monitors %s; bottom %s; height cap %d px",
 +                [(s.geometry().getRect(), s.availableGeometry().getRect()) for s in QApplication.screens()],
 +                [r.getRect() for r in rects], bottom.getRect(),

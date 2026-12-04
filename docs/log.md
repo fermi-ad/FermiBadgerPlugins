@@ -2173,3 +2173,34 @@ Fixes (main):
   shown off the bottom monitor over the main window (menus and popups untouched; a window
   the user moved stays put). The screens, monitors, and cap go to the log. Offscreen test
   extended; not yet tried on the MCR.
+
+## 2026-12-04 — the Delivery Ring lattice author's questions; the lattice goes private
+
+- The DR lattice author asked whether to make every assignment deferred. Checked on the
+  file: deferring only the 264 G_ and 95 H_ formulas and the element attributes moves the
+  model exactly as deferring everything (I_DQF +1 %, F_DQ303 +2 %: Qx 9.6489 -> 9.7666);
+  the file as is moves nothing; with `=`, a variable used before its definition is 0
+  without a warning. An EALIGN example for a stand quad and a fixed one: MAD-X and xtrack
+  agree (0.80 / 0.49 mm rms); xtrack imports the offsets as numbers, live once bound to the
+  variables. Our loader would drop them (a second USE erases them; no
+  `enable_align_errors`). The 240 position and stand variables are used nowhere.
+- Supply limits for a lattice-improvement run, from the device database (read-only ACL):
+  `I_DQ<X>` -> `D:Q<X>`, all 70; settings equal the lattice's currents; setting extrema are
+  full scale (alarm limits only narrow windows). Shared with the ad-lattices session,
+  which added them there (93909e0).
+- Least squares on all 69 supplies: tunes, phase, and straight dispersion all met; betx at
+  `D_DESSA` 9.5 -> 14.1 m of 17 asked, at the cost of ring betx max 21.7 m.
+- The ad-lattices session pointed out the DR lattice is `public: false` there, while this
+  public repo held v2026.03.23 since 2026-08-15. User: use by path. `scripts/copy_dr_lattice.py`
+  copies v2026.09.29 (newest; same optics and currents; a crystal element, drift lengths,
+  a renamed BPM length) into `sim_configs/local/`; 17 files repointed; DR tests skip without
+  it; the old file `git rm`ed (history kept).
+- The suite on the new lattice found two bugs, neither from the lattice:
+  - `DR_Chromaticity` failed to load ("No setpoint defined for 'dqx'") on any fresh load:
+    recording design setpoints read the composite `sum(dqx-SETPOINT,dqy-SETPOINT)` before
+    `dqx`'s setpoint existed. The old lattice's cache files had skipped that path, so the
+    suite passed only with them. Now channels that name a setpoint are not recorded.
+  - The tall-window test segfaulted at exit (exit 139) in about 2 runs of 3 since f3f4ba7:
+    the keep-down event filter (a Python object) was still on the QApplication when the
+    interpreter exited. Removed at exit now (8 of 8 clean). Production `-L` runs since
+    f3f4ba7 could crash the same way on exit (after the window has closed).

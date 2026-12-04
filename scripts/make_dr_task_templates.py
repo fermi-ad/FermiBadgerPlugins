@@ -15,7 +15,7 @@ logging.disable(logging.WARNING)
 sys.path.insert(0, 'plugins')
 va = importlib.import_module('environments.99_Sim_VirtualAccelerator_MADXSuite')
 from interfaces.VirtualAccelerator_MADXSuiteInterface import Interface
-LAT = 'sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx'
+LAT = 'sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx'
 base = yaml.safe_load(open('tuning_templates/simulation/DR_BetatronTunes_sim_VirtualAccelerator_MADXSuite.yaml'))
 env = va.Environment(interface=Interface(), lattice_filename=LAT, zero_half_range=3.0)
 bounds = dict(va.Environment.variables)

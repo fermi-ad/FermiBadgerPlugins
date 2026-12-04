@@ -9,7 +9,7 @@ environment:
   params:
     beam_p0c_eV: 8889999999.0
     debug: false
-    lattice_filename: sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx
+    lattice_filename: sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx
     rel_range: 0.1
     sequence_name: full
     setpoints: '{''qx'': 7.049, ''qy'': 8.035}'

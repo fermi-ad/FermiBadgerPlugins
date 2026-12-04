@@ -27,7 +27,7 @@ Deduced from the lattice: its knobs and element strengths, such as quad
 
 ## Parameters (Machine Interface)
 
-- `lattice_filename`: the MAD-X lattice, relative to the repo root (e.g. `sim_configs/DeliveryRing/...madx`).
+- `lattice_filename`: the MAD-X lattice, relative to the repo root (e.g. `sim_configs/Xfer400MeV/B400tracking.madx`; the default, the Delivery Ring lattice, is not public: `pixi run python scripts/copy_dr_lattice.py` copies it from ad-lattices into the gitignored `sim_configs/local/DeliveryRing/`).
 - `sequence_name`: the MAD-X sequence to use.
 - `beam_p0c_eV`: reference momentum × c in eV, used if the lattice defines no beam (default: Mu2e Delivery Ring protons, 8.89 GeV).
 - `rel_range`, `zero_half_range`: how the variable bounds are derived (above).

@@ -22,7 +22,10 @@ va = importlib.import_module('environments.99_Sim_VirtualAccelerator_MADXSuite')
 from interfaces.VirtualAccelerator_MADXSuiteInterface import Interface  # noqa: E402
 
 Env = va.Environment
-LATTICE = 'sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx'
+LATTICE = 'sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx'
+if not os.path.exists(LATTICE):
+    print("SKIPPED: the Delivery Ring lattice is not public; copy it from ad-lattices with `pixi run python scripts/copy_dr_lattice.py`")
+    sys.exit(0)
 calls = {'_verify_rewrite': 0, '_deduce_observables': 0}
 for name in calls:
     orig = getattr(Env, name)

@@ -16,6 +16,7 @@ Run from the repo root:
 import contextlib
 import importlib
 import io
+import os
 import sys
 
 import numpy as np
@@ -24,6 +25,10 @@ from scipy.special import ndtr
 sys.path.insert(0, "plugins")
 from interfaces.VirtualAccelerator_MADXSuiteInterface import Interface  # noqa: E402
 
+DR = "sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx"
+if not os.path.exists(DR):
+    print("SKIPPED: the Delivery Ring lattice is not public; copy it from ad-lattices with `pixi run python scripts/copy_dr_lattice.py`")
+    sys.exit(0)
 E = importlib.import_module("environments.99_Sim_VirtualAccelerator_MADXSuite").Environment
 EX, EY, DP, AX, AY = 2.5e-6, 2.5e-6, 1e-3, 0.010, 0.008
 QUADS = "^q_dq"
@@ -31,7 +36,7 @@ QUADS = "^q_dq"
 
 def env(**kw):
     with contextlib.redirect_stdout(io.StringIO()):
-        return E(interface=Interface(), lattice_filename="sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx",
+        return E(interface=Interface(), lattice_filename=DR,
                  sequence_name="full", **kw)
 
 

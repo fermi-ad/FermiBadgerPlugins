@@ -215,7 +215,7 @@ class Environment(environment.Environment):
     observables = []
 
     debug: bool = False
-    lattice_filename: str = Field(default='sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx')
+    lattice_filename: str = Field(default='sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx')
     sequence_name: str = 'full'
     # Reference momentum fallback, used only if the lattice's BEAM statement
     # does not define one.  Default: Mu2e Delivery Ring protons.
@@ -359,8 +359,11 @@ class Environment(environment.Environment):
             # a launch from somewhere else.
             self._lattice_path = REPO_ROOT / self.lattice_filename
         if not self._lattice_path.is_file():
+            hint = ('; the internal lattices are not in this repo: copy the Delivery Ring '
+                    'one with `pixi run python scripts/copy_dr_lattice.py`'
+                    if 'sim_configs/local/' in str(self.lattice_filename) else '')
             raise FileNotFoundError(
-                f'MAD-X lattice file not found: {self._lattice_path}'
+                f'MAD-X lattice file not found: {self._lattice_path}{hint}'
             )
         # Absolute, since mad.call() passes this straight to the MAD-X
         # subprocess, whose cwd is redirected to SIM_OUTPUT_DIR (_new_madx) --
@@ -909,9 +912,13 @@ class Environment(environment.Environment):
         """
         if not self.interface or design_twiss is None:
             return
+        # Not a channel that names a setpoint anywhere: '<name>-SETPOINT' itself, or a
+        # composite of them ('sum(dqx-SETPOINT,dqy-SETPOINT)') -- those have no design
+        # value, and reading one here would ask for a setpoint still being recorded
+        # (a fresh load raised; a cached one had skipped this path).
         base_names = [
             name for name in type(self).observables
-            if not name.endswith(SETPOINT_SUFFIX) and name != OPTICS_STABLE
+            if SETPOINT_SUFFIX not in name and name != OPTICS_STABLE
         ]
         design_values = self.interface.get_values(
             base_names, self._line, design_twiss, setpoints=self._setpoints, debug=self.debug,

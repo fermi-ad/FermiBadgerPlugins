@@ -392,6 +392,34 @@ it to paste in.
   seeds), but stops recording `qx`, `qy` and the rest. Decide.
 - [ ] **Not yet measured:** GUI overhead per step (plots, archive), a run's start-up
   cost, and timings on gmpsai2 (the profiles ran on the MacBook).
+- [ ] **DR lattice out of the public repo (user, 2026-12-04).** ad-lattices marks the Delivery
+  Ring lattice `public: false`; v2026.03.23 had been committed here since 2026-08-15. User's
+  choice: use by path. Now `scripts/copy_dr_lattice.py` copies v2026.09.29 (pinned, SHA-256
+  checked) into the gitignored `sim_configs/local/DeliveryRing/`; templates, the simulation
+  environment's default, and five tests point there (the tests skip without it). Git
+  history still holds the old copy (no rewrite, the user's call).
+  - [ ] gmpsai2 and any other clone: `pixi run python scripts/copy_dr_lattice.py` (needs an
+    ad-lattices checkout), or the DR templates will not load.
+- [ ] **Reply to the DR lattice author** (drafted 2026-12-04, in the session): deferral
+  (formulas and element attributes `:=`, literal inputs either way; checked in xtrack),
+  an EALIGN example for stands and offsets (tested: MAD-X and xtrack agree), aperture
+  dimensions for the ten restrictions, the supply limits question (answered from the
+  device database, below), and an offer of a lattice-improvement run.
+  - [ ] Loader, before the author adds EALIGN: skip the second `USE` when the file runs one,
+    import with `enable_align_errors=True`, bind `LX_`/`LH_` -> `shift_x` and `LY_`/`LV_` ->
+    `shift_y` by name (checked: today the second `USE` and the missing flag drop them).
+  - [ ] Realistic errors in the DR templates (quads a few % and a few mm; sextupoles off by
+    about 2 units of chromaticity); an orbit template with quad moves as knobs.
+  - [ ] Lattice-improvement template: all 69 quad supplies (`I_DQX` out) as knobs; tunes
+    9.650 / 9.735, 602->502 at 1050 deg, zero straight dispersion, larger betx at `D_DESSA`.
+    Least squares on v2026.03.23 (shunts 0..rating, buses +-5 %, others +-10 %): all met
+    but betx at `D_DESSA` 14.1 m of the 17 m asked, ring betx max 18.1 -> 21.7 m, kicker
+    bety at its 13.5 m limit; `I_DQS101` at its 20 A rating. Rerun on v2026.09.29.
+  - Supply names and limits (device database, 2026-12-04): `I_DQ<X>` -> `D:Q<X>`, all 70
+    confirmed (now in ad-lattices, 93909e0); setting extrema 0..300 A (`D:QF`, `D:QD`,
+    `D:QSS`), +-1200 (`D:Q404`), +-600 (`D:QT303/405/606`), none set for `D:QT205` (a 2000 A
+    supply), shunts +-rating (20/30/50/80 A; physically 0..rating). Alarm limits are
+    narrow windows around the operating point, not ranges.
 - [ ] **DR task templates (simulation, 2026-11-16): follow-ups.**
   - Confirm two readings of the task list with the DR experts: the "M_DSX602 ~
     M_DSX502" phase condition read as the horizontal phase advance from `m0_dsx602` to

@@ -40,7 +40,7 @@ For detailed information on versions and fixes, see `HANDOFF.md` section "Badger
 | `plugins/environments/99_Sim_VirtualAccelerator_MADXSuite/__init__.py` | Environment plugin - loads MAD-X lattice, deduces vars/observables |
 | `plugins/interfaces/VirtualAccelerator_MADXSuiteInterface/__init__.py` | Interface plugin - translates channel names to xtrack operations |
 | `tuning_templates/simulation/Xfer400MeV_example_VirtualAccelerator_MADXSuite.yaml` | Working example template |
-| `sim_configs/DeliveryRing/` | Lattice files for different accelerator configurations |
+| `sim_configs/local/` | Internal lattices (Delivery Ring, Recycler, MI-8), copied or built from ad-lattices; gitignored |
 | `patches/pydantic_editor-badger-1.6.0-fixes.patch` | Pydantic editor patches for Badger 1.6.0 |
 
 For more on patches, see `patches/README.md`.
@@ -204,7 +204,7 @@ See `patches/README.md` for detailed documentation of each fix.
 - **Badger Version**: 1.6.0 with patches applied
 - **Xopt Version**: 3.2.1
 - **Repository**: `plugins/environments/99_Sim_VirtualAccelerator_MADXSuite/` and `plugins/interfaces/VirtualAccelerator_MADXSuiteInterface/`
-- **Lattice**: Delivery Ring (mu2e-dr-model-v2026.03.23.madx)
+- **Lattice**: Delivery Ring (mu2e-dr-lattice-v2026.09.29.madx; not public: `scripts/copy_dr_lattice.py` copies it from ad-lattices into the gitignored `sim_configs/local/`)
 - **Variables**: 2907 (quad knobs, element attrs)
 - **Observables**: 262 (global optics, BPM reads, SETPOINT channels)
 
@@ -340,7 +340,7 @@ from pydantic import Field
 lattice_filename: str | None = None
 
 # CORRECT - uses Field with proper default
-lattice_filename: str = Field(default='sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx')
+lattice_filename: str = Field(default='sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx')
 ```
 
 **See also:** `plugins/environments/99_Sim_VirtualAccelerator_MADXSuite/__init__.py` for the fix.

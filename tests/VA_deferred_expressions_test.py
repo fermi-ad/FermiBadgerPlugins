@@ -30,7 +30,7 @@ to_deferred = importlib.import_module(
 ).to_deferred
 from interfaces.VirtualAccelerator_MADXSuiteInterface import Interface
 
-DELIVERY_RING = 'sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx'
+DELIVERY_RING = 'sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx'
 TRANSFER_LINE = 'sim_configs/Xfer400MeV/B400tracking.madx'
 
 # Values recorded in docs/progress.md from the old path, which rebuilt the
@@ -167,8 +167,12 @@ def check_transfer_line():
 
 
 if __name__ == '__main__':
-    for lattice in (DELIVERY_RING, TRANSFER_LINE):
+    have_dr = Path(DELIVERY_RING).is_file()
+    if not have_dr:
+        print('''SKIPPED (Delivery Ring part): the Delivery Ring lattice is not public; copy it from ad-lattices with `pixi run python scripts/copy_dr_lattice.py`''')
+    for lattice in (DELIVERY_RING, TRANSFER_LINE) if have_dr else (TRANSFER_LINE,):
         check_equivalence(lattice)
-    check_delivery_ring()
+    if have_dr:
+        check_delivery_ring()
     check_transfer_line()
     print('\nDEFERRED EXPRESSION TEST PASSED')

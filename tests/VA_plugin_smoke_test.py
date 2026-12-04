@@ -34,9 +34,13 @@ vars_alias = Environment.variables
 obs_alias = Environment.observables
 assert vars_alias == {} and obs_alias == []
 
+if not os.path.exists('sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx'):
+    print("SKIPPED: the Delivery Ring lattice is not public; copy it from ad-lattices with `pixi run python scripts/copy_dr_lattice.py`")
+    sys.exit(0)
+
 env = Environment(
     interface=Interface(),
-    lattice_filename='sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx',
+    lattice_filename='sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx',
     sequence_name='full',
     bpm_name_pattern='^p_d[hv]p',  # optional extra filter on top of base type
 )
@@ -181,7 +185,7 @@ except BadgerEnvVarError:
 t0 = time.time()
 env2 = Environment(
     interface=Interface(),
-    lattice_filename='sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx',
+    lattice_filename='sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx',
     sequence_name='full',
     bpm_name_pattern='^p_d[hv]p',
     setpoints='{qx: 9.60}',  # inline-YAML string, as the GUI/template pass it
@@ -212,7 +216,7 @@ va._LATTICE_CACHE.clear()
 t0 = time.time()
 env3 = Environment(
     interface=Interface(),
-    lattice_filename='sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx',
+    lattice_filename='sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx',
     sequence_name='full',
     bpm_name_pattern='^p_d[hv]p',  # part of the cache stamp: it picks monitors
 )

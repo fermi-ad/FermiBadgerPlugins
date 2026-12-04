@@ -1,6 +1,9 @@
 # The Delivery Ring lattice in the Badger simulator
 
-Notes for the lattice's author, 2026-11-16. Lattice: `sim_configs/DeliveryRing/mu2e-dr-model-v2026.03.23.madx`.
+Notes for the lattice's author, 2026-11-16 (written on v2026.03.23; since 2026-12-04 the
+simulator uses v2026.09.29: optics the same, all 70 quad currents identical). Lattice:
+`sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx`, not
+public: `pixi run python scripts/copy_dr_lattice.py` copies it from an ad-lattices checkout.
 
 The Mu2e Delivery Ring lattice now drives a fast Badger simulation: one optimizer
 evaluation (set knobs, recompute the optics) takes about 30 ms, and five new tuning
