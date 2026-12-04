@@ -2173,6 +2173,17 @@ Fixes (main):
   shown off the bottom monitor over the main window (menus and popups untouched; a window
   the user moved stays put). The screens, monitors, and cap go to the log. Offscreen test
   extended; not yet tried on the MCR.
+- Each version pulled and checked on this host (no display; offscreen only): `pixi run
+  setup` reapplied the full patch set cleanly each time, the installed
+  `badger/gui/components/large_window.py` matched the commit, and
+  `tests/large_window_gui_test.py` passed: three stacked 1080-px screens, window 918 px
+  (capped), Tuning tab 781 of 1461 px shown; one 2160-px screen, window 1598 px, all
+  shown. Setup skips the Badger patches when the patch set's hash is unchanged ("already
+  applied"), so after a pull, grep the installed file to confirm the new code is in.
+- `git pull` from a Claude session failed (2026-12-04): `Permission denied (publickey)`.
+  The session's `SSH_AUTH_SOCK` pointed at an ssh-agent that no longer existed, and the
+  key needs its passphrase. The user pulled in their own terminal (`eval $(ssh-agent) &&
+  ssh-add ~/.ssh/id_ed25519`).
 
 ## 2026-12-04 — the Delivery Ring lattice author's questions; the lattice goes private
 

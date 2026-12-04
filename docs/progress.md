@@ -2155,3 +2155,21 @@ environment goes there too, tested in `tests/archetype_test.py`.
 - A designed test on the machine: one knob scanned at two source states.
 - Booster templates (plan set aside: `docs/plans/booster-templates.md`).
 - gmpsai2: `git pull && pixi run setup -- --yes`.
+
+## 2026-12-04: status
+
+- Tall mini window, `pixi run safe-badger mini -L` (`badger-1.6.0-mini-large-window.patch`):
+  window on the bottom monitor, grows upward to at most 85 % of that monitor's height; Docs
+  windows beside it. One tall X screen (the MCR's three stacked monitors) is split into
+  monitors by its shape (`FERMIBADGER_SCREEN_ROWS` overrides), and any window or dialog
+  first shown off the bottom monitor is moved over the main window. Offscreen test passes;
+  on 1080-px monitors the RIL templates' Tuning tab still scrolls (781 of 1461 px).
+
+### Next
+
+- On the MCR host: `git pull && pixi run setup -- --yes`, then `pixi run safe-badger mini -L
+  -t 01_Linac_RIL_tuning.yaml`. Check the log line "Tall window: screens ..." finds three
+  monitors, the window stays within the bottom one, and the BO viewer, dialogs, and Docs
+  windows open there.
+- If the Tuning tab's scrolling at 918 px bothers operators: a smaller Variables table cap
+  in `-L` mode (TODO.md).
