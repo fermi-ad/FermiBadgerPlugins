@@ -1,37 +1,65 @@
 diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_window.py
 --- a/badger/gui/components/large_window.py	1969-12-31 18:00:00
-+++ b/badger/gui/components/large_window.py	2026-12-01 13:51:00
-@@ -0,0 +1,88 @@
++++ b/badger/gui/components/large_window.py	2026-12-01 14:03:09
+@@ -0,0 +1,148 @@
 +"""Tall mini window for desks with stacked screens (the MCR's are three high).
 +
 +On when FERMIBADGER_LARGE=1 (`pixi run safe-badger mini -L`). The window keeps its width
-+and opens at the lower left of the bottom screen; whenever the Tuning tab would scroll (at
++and opens at the lower left of the bottom monitor; whenever the Tuning tab would scroll (at
 +start, on loading a template, on adding rows), it grows upward (never wider, never
 +shrinking) until the tab shows the variable, objective, constraint, and observable lists
-+without scrolling, up to 85 % of the bottom screen's height (user, 2026-12-01: taller
-+was too tall; past that the tab scrolls). Docs windows open beside it, as tall.
++without scrolling, up to 85 % of the bottom monitor's height (user, 2026-12-01: taller
++was too tall; past that the tab scrolls). Docs windows open beside it, as tall; any other
++window or dialog that would open off the bottom monitor (at the top of the stack, or
++centered on it: the BO viewer) opens over the main window instead.
++
++Qt may report the stacked monitors as one tall screen (seen on the MCR: new windows went
++to the top of the top monitor); such a screen is split into rows of monitors by its shape.
 +"""
 +
++import logging
 +import os
 +
-+from PyQt5.QtCore import QTimer
-+from PyQt5.QtWidgets import QApplication
++from PyQt5.QtCore import QEvent, QObject, QRect, Qt, QTimer
++from PyQt5.QtWidgets import QApplication, QWidget
++
++logger = logging.getLogger(__name__)
++PLACED = "fermibadger_placed"  # Qt property: this window was placed; leave it alone
 +
 +
 +def enabled() -> bool:
 +    return os.environ.get("FERMIBADGER_LARGE") == "1"
 +
 +
++def rows(geometry) -> int:
++    """How many monitors are stacked in one screen Qt reports: from its shape, assuming
++    16:9 monitors (16:10 ones round the same way); FERMIBADGER_SCREEN_ROWS overrides."""
++    # ponytail: shape heuristic; portrait monitors, or columns side by side in one screen,
++    # fool it: set FERMIBADGER_SCREEN_ROWS there
++    if os.environ.get("FERMIBADGER_SCREEN_ROWS"):
++        return max(1, int(os.environ["FERMIBADGER_SCREEN_ROWS"]))
++    return max(1, round(geometry.height() / (geometry.width() * 9 / 16)))
++
++
++def monitors(geometry, available):
++    """The screen split into its stacked monitors, each cut to the available area."""
++    n = rows(geometry)
++    h = geometry.height() // n
++    out = [QRect(geometry.left(), geometry.top() + i * h, geometry.width(), h).intersected(available)
++           for i in range(n)]
++    return [r for r in out if not r.isEmpty()]
++
++
 +def screen_rects():
-+    """The screens' available areas (replaced in the offscreen test)."""
-+    return [s.availableGeometry() for s in QApplication.screens()]
++    """The monitors' available areas (replaced in the offscreen test)."""
++    return [r for s in QApplication.screens() for r in monitors(s.geometry(), s.availableGeometry())]
 +
 +
-+MAX_SCREEN_FRACTION = 0.85  # of the bottom screen's height, title bar included (user)
++MAX_SCREEN_FRACTION = 0.85  # of the bottom monitor's height, title bar included (user)
 +
 +
 +def bottom_screen(rects):
-+    """The lowest screen's available area (ties: leftmost)."""
++    """The lowest monitor's available area (ties: leftmost)."""
 +    return max(rects, key=lambda r: (r.bottom(), -r.left()))
 +
 +
@@ -45,11 +73,42 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +    return window.frameGeometry().height() - window.geometry().height()
 +
 +
++class _KeepDown(QObject):
++    """App-wide: a window or dialog shown for the first time off the bottom monitor moves
++    over the main window, kept on the bottom monitor. Menus, popups, and tooltips are not
++    windows of this kind and are left alone; so is a window the user has since moved."""
++
++    def __init__(self, main):
++        super().__init__(main)
++        self.main = main
++
++    def eventFilter(self, obj, event):
++        if (event.type() == QEvent.Show and isinstance(obj, QWidget) and obj.isWindow()
++                and obj.windowType() in (Qt.Window, Qt.Dialog) and not obj.property(PLACED)):
++            obj.setProperty(PLACED, True)
++            bottom = bottom_screen(screen_rects())
++            f = obj.frameGeometry()
++            if not bottom.contains(f):
++                f.moveCenter(self.main.frameGeometry().center())
++                f.moveLeft(max(bottom.left(), min(f.left(), bottom.right() + 1 - f.width())))
++                f.moveTop(max(bottom.top(), min(f.top(), bottom.bottom() + 1 - f.height())))
++                obj.move(f.topLeft())
++        return False
++
++
 +def place(window):
-+    """The main window at the lower left of the bottom screen, its width kept."""
-+    bottom = bottom_screen(screen_rects())
++    """The main window at the lower left of the bottom monitor, its width kept; and every
++    later window kept on that monitor."""
++    rects = screen_rects()
++    bottom = bottom_screen(rects)
 +    h = min(window.height(), bottom.bottom() + 1 - _top_limit(window, bottom))
 +    window.setGeometry(bottom.left(), bottom.bottom() + 1 - h, window.width(), h)
++    window.setProperty(PLACED, True)
++    QApplication.instance().installEventFilter(_KeepDown(window))
++    logger.info("Tall window: screens %s -> monitors %s; bottom %s; height cap %d px",
++                [(s.geometry().getRect(), s.availableGeometry().getRect()) for s in QApplication.screens()],
++                [r.getRect() for r in rects], bottom.getRect(),
++                int(MAX_SCREEN_FRACTION * bottom.height()))
 +
 +
 +def follow(area):
@@ -75,9 +134,9 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +
 +
 +def beside(docs, main):
-+    """A docs window right of the main window on the bottom screen, narrowed to the room
-+    there; else left of it; else at the screen's right edge, over the main window. Top and
-+    height as the main window's."""
++    """A docs window right of the main window on the bottom monitor, narrowed to the room
++    there; else left of it; else at the monitor's right edge, over the main window. Top
++    and height as the main window's."""
 +    bottom = bottom_screen(screen_rects())
 +    m, w = main.frameGeometry(), docs.width()
 +    right, left = bottom.right() - m.right(), m.left() - bottom.left()  # room on each side
@@ -90,6 +149,7 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +        x = bottom.right() + 1 - w
 +    g = main.geometry()
 +    docs.setGeometry(x, g.top(), w, g.height())
++    docs.setProperty(PLACED, True)
 diff -ruN a/badger/gui/mini/pages/routine_page.py b/badger/gui/mini/pages/routine_page.py
 --- a/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:20
 +++ b/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:33

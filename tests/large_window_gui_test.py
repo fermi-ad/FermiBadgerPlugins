@@ -11,7 +11,12 @@ tall mini window for stacked screens (the MCR's are three high).
   85 % of the bottom screen's height (918 px) and no more: the tab scrolls;
 - on a 2160-px screen, the cap is not reached: it grows until the tab needs no scrolling;
 - a docs window opens beside the main window, as tall, narrowed to the room there; a
-  later show keeps where the user moved it.
+  later show keeps where the user moved it;
+- any other window opening off the bottom monitor (at the top of the stack, or centered
+  on it, as the BO viewer did on the MCR) moves over the main window, on the bottom
+  monitor; a dialog already there and a menu stay put;
+- one tall screen for three monitors (how Qt saw the MCR's) splits into its rows by shape;
+  FERMIBADGER_SCREEN_ROWS overrides.
 
 The operations RIL template, every device read mid-range from a pacsys FakeBackend
 (nothing reaches ACNET); screens injected (the offscreen platform has one 800 x 600).
@@ -67,8 +72,8 @@ def main():
 
     import pacsys
     from pacsys.testing import FakeBackend
-    from PyQt5.QtCore import QRect
-    from PyQt5.QtWidgets import QApplication, QMessageBox
+    from PyQt5.QtCore import QPoint, QRect, Qt
+    from PyQt5.QtWidgets import QApplication, QDialog, QMenu, QMessageBox, QWidget
 
     import badger.gui.mini  # noqa: F401  Badger's Qt options before the QApplication
     app = QApplication.instance() or QApplication([])
@@ -103,6 +108,17 @@ def main():
     assert large_window.bottom_screen(three + [QRect(1920, 1080, 1920, 1080)]) == three[2]
     assert large_window.bottom_screen([QRect(1920, 0, 1920, 1080), QRect(0, 0, 1920, 1080)]).left() == 0
     cap = int(large_window.MAX_SCREEN_FRACTION * 1080)  # 918 px, frame included
+
+    # one tall screen for three monitors (the MCR, as Qt sees it): split by its shape; a
+    # top panel cut from the top monitor only; FERMIBADGER_SCREEN_ROWS overrides
+    split = large_window.monitors(QRect(0, 0, 2560, 4320), QRect(0, 30, 2560, 4290))
+    assert [r.getRect() for r in split] == [(0, 30, 2560, 1410), (0, 1440, 2560, 1440), (0, 2880, 2560, 1440)], split
+    assert len(large_window.monitors(QRect(0, 0, 1920, 1080), QRect(0, 0, 1920, 1080))) == 1
+    assert len(large_window.monitors(QRect(0, 0, 1920, 1200), QRect(0, 0, 1920, 1200))) == 1  # 16:10
+    assert len(large_window.monitors(QRect(0, 0, 1920, 3600), QRect(0, 0, 1920, 3600))) == 3  # 3 x 16:10
+    os.environ["FERMIBADGER_SCREEN_ROWS"] = "2"
+    assert len(large_window.monitors(QRect(0, 0, 2560, 4320), QRect(0, 0, 2560, 4320))) == 2
+    del os.environ["FERMIBADGER_SCREEN_ROWS"]
 
     # off: as before
     os.environ.pop("FERMIBADGER_LARGE", None)
@@ -151,6 +167,37 @@ def main():
     settle()
     assert (docs.x(), docs.y()) == (100, 100), docs.geometry()
     docs.close()
+
+    # other windows: one opened at the top of the stack, one centered on it (the BO
+    # viewer), both moved onto the bottom monitor over the main window; a dialog already
+    # over the main window, and a menu, left where they are
+    bottom = three[2]
+    for at in ((0, 0), (900, 1300)):
+        other = QWidget(None, Qt.Window)
+        other.resize(600, 400)
+        other.move(*at)
+        other.show()
+        settle()
+        assert bottom.contains(other.frameGeometry()), (at, other.frameGeometry())
+        assert abs(other.frameGeometry().center().x() - w.frameGeometry().center().x()) <= 1, other.frameGeometry()
+        other.move(50, 60)  # moved by the user: kept on a later show
+        other.hide()
+        other.show()
+        settle()
+        assert (other.x(), other.y()) == (50, 60), other.geometry()
+        other.close()
+    dialog = QDialog(w)
+    dialog.show()
+    settle()
+    kept = dialog.frameGeometry()
+    assert bottom.contains(kept), kept
+    dialog.close()
+    menu = QMenu()
+    menu.addAction("x")
+    menu.popup(QPoint(10, 10))
+    settle()
+    assert menu.frameGeometry().top() < 1080, menu.frameGeometry()  # a popup: not moved
+    menu.close()
     w.close()
 
     tall_screen = [QRect(0, 0, 3840, 2160)]  # room under the cap: grows only as needed

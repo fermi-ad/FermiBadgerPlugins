@@ -2159,3 +2159,17 @@ Fixes (main):
 - Tried on the MCR host (user): too tall, past one screen. Capped at 85 % of the bottom
   screen's height (user's number; the frame included): 918 px on a 1080-px screen, where
   the RIL templates' Tuning tab then scrolls (778 of 1439 px shown).
+
+## 2026-12-01/04 — the tall window on the MCR's single X screen
+
+- Tried again (user): still about 10 % taller than one monitor on the RIL loss-objective
+  template; new windows open at the top of the top monitor, the BO viewer in the center
+  of the middle one. Read: Qt sees the stack as one tall X screen, so the 85 % cap (and the
+  bottom-screen placement) took the whole stack as the bottom screen; the test had only
+  injected separate screens. Now a screen taller than a 16:9 monitor is split into stacked
+  rows by its shape (2560 x 4320 -> three of 1440; 16:10 rounds the same way;
+  `FERMIBADGER_SCREEN_ROWS` overrides; portrait monitors or side-by-side columns in one
+  screen would fool it), and an app-wide event filter moves any window or dialog first
+  shown off the bottom monitor over the main window (menus and popups untouched; a window
+  the user moved stays put). The screens, monitors, and cap go to the log. Offscreen test
+  extended; not yet tried on the MCR.

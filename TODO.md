@@ -483,8 +483,11 @@ and doesn't need Badger-developer concepts surfaced as main-window rows.
   1349 and 1468 px (the default is 790), so on 1080-px screens the window stops at 918 px
   and the tab scrolls; the Variables table keeps its 400 px cap (a smaller one in this
   mode would show more of the other lists: not done).
-  - [ ] On the MCR host (first try, user: too tall; capped since): the 85 % cap, where
-    Docs windows land, and whether a shorter Variables table is wanted.
+  - [ ] On the MCR host (user: too tall, twice; Qt sees the three monitors as one tall
+    screen, so the cap did not bind; new windows opened on the top monitor, the BO viewer
+    on the middle one): check the split by shape (the log line "Tall window: screens ...")
+    and that new windows open on the bottom monitor; whether a shorter Variables table is
+    wanted.
 - [ ] More `simpler_mini` streamlining changes to come; this file should
   track each one as it lands, same as this entry.
 
