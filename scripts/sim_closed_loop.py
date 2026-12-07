@@ -45,6 +45,7 @@ for path in sys.argv[1:]:
     feas = d[[c for c in vocs.constraints]].apply(lambda r: all(
         (r[c] < vocs.constraints[c].value) if type(vocs.constraints[c]).__name__ == 'LessThanConstraint' else (r[c] > vocs.constraints[c].value)
         for c in vocs.constraints), axis=1)
-    best = d.loc[feas, obj].min()
-    print(f'{os.path.basename(path).removesuffix(".yaml"):55s} start {start:.4g}  best feasible {best:.4g}  ({100*(1-best/start):.0f}% lower)  '
+    maximize = type(vocs.objectives[obj]).__name__ == 'MaximizeObjective'
+    best = d.loc[feas, obj].max() if maximize else d.loc[feas, obj].min()
+    print(f'{os.path.basename(path).removesuffix(".yaml"):55s} start {start:.4g}  best feasible {best:.4g}  ({100*(best/start-1):+.0f}%)  '
           f'step median {np.median(steps):.2f} s  feasible {int(feas.sum())}/{len(d)}')

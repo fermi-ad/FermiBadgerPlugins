@@ -31,6 +31,7 @@ Deduced from the lattice: its knobs and element strengths, such as quad
 - `sequence_name`: the MAD-X sequence to use.
 - `beam_p0c_eV`: reference momentum × c in eV, used if the lattice defines no beam (default: Mu2e Delivery Ring protons, 8.89 GeV).
 - `rel_range`, `zero_half_range`: how the variable bounds are derived (above).
+- `variable_limits`: hard limits for named knobs, `{name: [lo, hi]}`, in place of those derived bounds, e.g. a supply's hardware range (`i_dqs307: [0, 80]`). Lets one template's window reach past `rel_range` without widening every knob.
 - `bpm_name_pattern`: a case-insensitive regex to narrow which monitors count as BPMs.
 - `twiss_init`: starting optics for a transfer line (`betx`, `alfx`, `bety`, `alfy`, optionally dispersion and centroid), as a mapping. Leave empty for a ring.
 - `setpoints`: targets for `-SETPOINT` observables, e.g. `{qx: 9.65, qy: 9.74}`. Any observable not listed aims at its design value.

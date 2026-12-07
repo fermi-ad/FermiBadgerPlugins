@@ -72,6 +72,7 @@ confirmed that a solution exists; then a closed-loop Badger optimization (20 ste
 | `DR_Chromaticity` | `I_DSEXF`, `I_DSEXD`, design ±10% | 6 sextupole fudge factors off 6–8% | squared chromaticity errors (design 2.05, −1.53) | −99.5% | restored to 0.004 |
 | `DR_LatticeFunctions` | `I_DQF`, `I_DQD` ±0.2%, `I_DQSS` ±0.5%, `I_DQ404` ±3%, `I_DQS105`, `I_DQS605`, `I_DQS301`, `I_DQS505` ±10% | 6 quad fudge factors off 2–2.5% | beta beat (x, y) + dispersion in the straights (phase 602→502 within 3° of 1050°, beta at the kickers, tunes within 0.01) | −23% | −27% |
 | `DR_ModelFit` | 8 candidate quad fudge factors `F_DQ*` | hidden machine: `F_DQ105` 1.02, `F_DQ309` 0.975, `F_DQ512` 1.015 | RMS mismatch of the orbit response to all 19 trims | −32% | all 3 recovered to 0.001 |
+| `DR_LatticeImprovement` (2026-12-07) | all 69 quad supplies (`I_DQX` out), design ± 1.5 × the fits' moves, within hardware limits | none (the design is improved) | maximize βx at `D_DESSA` (tunes within 0.01 of 9.650 / 9.735, phase 1050 ± 3°, straight dispersion no worse than design, ring β and \|Dx\| within 10 % of design, β at the kickers) | 9.51 → 10.7 m (100 steps), 11.3 m (300) | 12.3 m, straight dispersion zero |
 
 Notes on the templates:
 
@@ -86,6 +87,15 @@ Notes on the templates:
   untested.
 - In the model fit, the hidden machine stands in for real measurements. A
   real-machine version would read a measured orbit response instead.
+- The lattice improvement answers the lattice author's goals (2026-12-04). Hardware
+  limits come from the device database (`variable_limits`): shunts 0..rating
+  (20/30/50/80 A), `D:QF`/`D:QD`/`D:QSS` 0..300 A, `D:Q404` ±1200 A, `D:QT303/405/606`
+  ±600 A, `D:QT205` none set (rated 2000 A). With 69 knobs, plain Bayesian optimization
+  found almost no point within the tune limits (2 of 34); a trust region (TuRBO,
+  starting at 5 % of each window) made it work. TuRBO needs a feasible start, so the
+  straight dispersion is held at the design's 0.017 m rather than driven to zero, which
+  least squares does easily. A second objective or a second run would pursue it:
+  untested.
 
 ## Findings about the lattice file
 

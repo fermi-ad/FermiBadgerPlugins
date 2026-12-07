@@ -413,11 +413,15 @@ it to paste in.
     `shift_y` by name (checked: today the second `USE` and the missing flag drop them).
   - [ ] Realistic errors in the DR templates (quads a few % and a few mm; sextupoles off by
     about 2 units of chromaticity); an orbit template with quad moves as knobs.
-  - [ ] Lattice-improvement template: all 69 quad supplies (`I_DQX` out) as knobs; tunes
-    9.650 / 9.735, 602->502 at 1050 deg, zero straight dispersion, larger betx at `D_DESSA`.
-    Least squares on v2026.03.23 (shunts 0..rating, buses +-5 %, others +-10 %): all met
-    but betx at `D_DESSA` 14.1 m of the 17 m asked, ring betx max 18.1 -> 21.7 m, kicker
-    bety at its 13.5 m limit; `I_DQS101` at its 20 A rating. Rerun on v2026.09.29.
+  - [x] Lattice-improvement template (2026-12-07): `DR_LatticeImprovement_sim`, all 69 quad
+    supplies (`I_DQX` out), hardware limits through the new `variable_limits` parameter;
+    maximize betx at `D_DESSA` holding tunes, phase, straight dispersion (no worse than
+    design), and betas. Expected improvement with TuRBO: 9.51 -> 10.7 m in 100 steps, 11.3
+    m in 300; least squares 12.3 m with every beta limit kept (v2026.09.29: same supply
+    values as v2026.03.23, same results).
+    - [ ] Zero straight dispersion: not pursued by the template (TuRBO needs a feasible
+      start; the design has 0.017 m). A second objective (MOBO) or a second run with a
+      tighter limit: untested.
   - Supply names and limits (device database, 2026-12-04): `I_DQ<X>` -> `D:Q<X>`, all 70
     confirmed (now in ad-lattices, 93909e0); setting extrema 0..300 A (`D:QF`, `D:QD`,
     `D:QSS`), +-1200 (`D:Q404`), +-600 (`D:QT303/405/606`), none set for `D:QT205` (a 2000 A

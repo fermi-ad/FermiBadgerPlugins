@@ -88,4 +88,14 @@ half = f._orbit_response(f._line)
 rel = np.max(np.abs(full - half)) / np.max(np.abs(full))
 assert rel < 1e-3, f'orbit response not linear at 0.1 A: {rel:.1e}'  # 7e-5 measured 2026-11-16
 print(f'truth_errors and orm_rms: ok (start mismatch {mismatch:.4f} mm/A; nonlinearity {rel:.1e})')
+
+# --- variable_limits replace the derived bounds for the named knobs only, per template
+derived = dict(type(e).variables)
+for limits in ({'i_dqs307': [0, 80]}, '{i_dqs307: [80, 0]}'):  # dict, or the GUI's inline YAML
+    env(variable_limits=limits)
+    v = type(e).variables
+    assert v['i_dqs307'] == [0.0, 80.0] and v['i_dqf'] == derived['i_dqf'], v['i_dqs307']
+env()
+assert type(e).variables['i_dqs307'] == derived['i_dqs307'], 'limits leaked into the next template'
+print('variable_limits: ok')
 print('VA DR TASKS TEST PASSED')

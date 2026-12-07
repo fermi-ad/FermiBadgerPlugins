@@ -1,6 +1,7 @@
 """Writes the Delivery Ring task templates in tuning_templates/simulation/ (2026-11-16):
 
-    DR_OrbitH, DR_OrbitV, DR_Chromaticity, DR_LatticeFunctions, DR_ModelFit
+    DR_OrbitH, DR_OrbitV, DR_Chromaticity, DR_LatticeFunctions, DR_ModelFit,
+    DR_LatticeImprovement (2026-12-07)
 
 Each template's machine errors, knobs, windows, and limits were chosen by checking that a
 solution exists (scipy least squares over the same knobs) and that a closed-loop run
@@ -37,9 +38,10 @@ def window(v, frac=None):
 
 
 def template(name, description, variables, objective, constraints=None, params=None, observables=None,
-             fractions=None):
+             fractions=None, maximize=False, windows=None, generator=None):
     t = {k: copy.deepcopy(base[k]) for k in ('badger_version', 'generator', 'initial_point_actions', 'xopt_version')}
     t['generator'].pop('vocs', None)
+    t['generator'].update(generator or {})
     t.update({
         'name': f'DR_{name}_sim', 'description': description + '\n', 'relative_to_current': False,
         'critical_constraint_names': [], 'formulas': {}, 'constraint_formulas': {}, 'observable_formulas': {},
@@ -48,8 +50,8 @@ def template(name, description, variables, objective, constraints=None, params=N
             'beam_p0c_eV': 8889999999.0, 'debug': False, 'lattice_filename': LAT, 'rel_range': 0.1,
             'sequence_name': 'full', 'zero_half_range': 3.0, **(params or {})}},
         'vocs': {
-            'variables': {v: window(v, (fractions or {}).get(v)) for v in variables},
-            'objectives': {objective: {'type': 'MinimizeObjective'}},
+            'variables': windows or {v: window(v, (fractions or {}).get(v)) for v in variables},
+            'objectives': {objective: {'type': 'MaximizeObjective' if maximize else 'MinimizeObjective'}},
             'constraints': {**STABLE, **(constraints or {})},
             'observables': {o: {'type': 'Observable'} for o in (observables or [])},
             'constants': {}}})
@@ -135,3 +137,93 @@ template('ModelFit', (
     '  about 0.5 s (19 orbit solutions). A real-machine version would read a measured response\n'
     '  instead of truth_errors.'),
     FIT_KNOBS, 'orm_rms', params={'truth_errors': TRUTH})
+
+# Lattice improvement (2026-12-07), from the lattice author's goals (2026-12-04): the design
+# tunes 9.650 / 9.735, the harmonic-sextupole phase a multiple of 30 deg, no dispersion in
+# the straights, and a larger betx at the septum D_DESSA. Hardware limits: device database
+# setting extrema (ACL `show D:Q<X>/db_extrema`, 2026-12-04); shunts only add current, so
+# 0..rating; D:QT205 has none set (its supply is rated 2000 A).
+SHUNT_RATINGS = {  # A
+    20: [101, 107, 108, 113, 115, 117, 119, 213, 215, 217, 219, 313, 315, 317, 319, 409, 413, 415,
+         417, 419, 501, 509, 513, 607, 608, 609, 613, 615, 617, 619],
+    30: [103, 104, 403, 503, 504, 604, 614],
+    50: [102, 105, 106, 402, 406, 502, 505, 506, 602, 603, 605],
+    80: [202, 203, 204, 206, 207, 208, 301, 302, 304, 305, 306, 307, 308]}
+HARDWARE = {**{f'i_dqs{n}': [0.0, float(r)] for r, ns in SHUNT_RATINGS.items() for n in ns},
+            'i_dqf': [0.0, 300.0], 'i_dqd': [0.0, 300.0], 'i_dqss': [0.0, 300.0],
+            'i_dq404': [-1200.0, 1200.0], 'i_dqt205': [-2000.0, 2000.0],
+            **{f'i_dqt{n}': [-600.0, 600.0] for n in (303, 405, 606)}}
+# Two least-squares fits (scipy, all 69 supplies; shunts 0..rating, buses +-5 %, the others
+# +-10 %) toward the goals, one pushing betx at D_DESSA toward 17 m with the beta limits
+# below soft, one with them nearly hard. LSQ_MOVE: the larger |solution - design| of the two.
+LSQ_MOVE = {
+    'i_dq404': 4.73, 'i_dqd': 2.11, 'i_dqf': 2.87, 'i_dqs101': 1.00, 'i_dqs102': 1.32, 'i_dqs103': 0.44,
+    'i_dqs104': 0.96, 'i_dqs105': 4.10, 'i_dqs106': 1.33, 'i_dqs107': 0.60, 'i_dqs108': 0.37,
+    'i_dqs113': 0.06, 'i_dqs115': 0.05, 'i_dqs117': 0.45, 'i_dqs119': 0.41, 'i_dqs202': 26.55,
+    'i_dqs203': 7.71, 'i_dqs204': 3.38, 'i_dqs206': 4.26, 'i_dqs207': 0.65, 'i_dqs208': 2.49,
+    'i_dqs213': 0.04, 'i_dqs215': 0.08, 'i_dqs217': 0.36, 'i_dqs219': 1.01, 'i_dqs301': 17.48,
+    'i_dqs302': 1.14, 'i_dqs304': 2.87, 'i_dqs305': 4.65, 'i_dqs306': 2.68, 'i_dqs307': 14.69,
+    'i_dqs308': 2.88, 'i_dqs313': 0.59, 'i_dqs315': 0.47, 'i_dqs317': 0.15, 'i_dqs319': 0.08,
+    'i_dqs402': 2.66, 'i_dqs403': 1.96, 'i_dqs406': 2.37, 'i_dqs409': 0.59, 'i_dqs413': 0.08,
+    'i_dqs415': 1.58, 'i_dqs417': 0.47, 'i_dqs419': 0.68, 'i_dqs501': 1.06, 'i_dqs502': 10.22,
+    'i_dqs503': 2.74, 'i_dqs504': 0.94, 'i_dqs505': 1.14, 'i_dqs506': 1.03, 'i_dqs509': 0.60,
+    'i_dqs513': 0.37, 'i_dqs602': 3.91, 'i_dqs603': 8.37, 'i_dqs604': 0.53, 'i_dqs605': 1.69,
+    'i_dqs607': 1.52, 'i_dqs608': 0.89, 'i_dqs609': 1.03, 'i_dqs613': 1.18, 'i_dqs614': 0.15,
+    'i_dqs615': 0.16, 'i_dqs617': 0.06, 'i_dqs619': 0.42, 'i_dqss': 3.89, 'i_dqt205': 1.42,
+    'i_dqt303': 0.28, 'i_dqt405': 12.31, 'i_dqt606': 1.84}
+MARGIN, FLOOR_FRAC, FLOOR_A = 1.5, 0.01, 0.5  # untested choices
+design = env.get_variables(sorted(HARDWARE))
+
+
+def improvement_window(v):
+    """Design +- 1.5 x the fits' move (at least 1 % or 0.5 A), within the hardware limits."""
+    w = max(MARGIN * LSQ_MOVE[v], FLOOR_FRAC * abs(design[v]), FLOOR_A)
+    lo, hi = HARDWARE[v]
+    return [round(max(lo, design[v] - w), 3), round(min(hi, design[v] + w), 3)]
+
+
+template('LatticeImprovement', (
+    'Goal: improve the design lattice toward the lattice author\'s goals (2026-12-04) with all 69\n'
+    '  quad supplies: a larger betx at the septum D_DESSA, holding the tunes, the harmonic-sextupole\n'
+    '  phase advance, no dispersion in the straights, and the beta functions elsewhere.\n'
+    'Objective: max(betx@^d_dessa) MAXIMIZE (m; design 9.51).\n'
+    'Constraints: tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);\n'
+    f'  {PHASE} within 3 deg of 1050 (35 x 30 deg; design 1051.8);\n'
+    f'  RMS dispersion at the 41 straight-section BPMs ({STRAIGHTS}) < 0.0175 m: no worse than the\n'
+    '  design (0.0167), not zero, since the optimizer must start from a feasible point;\n'
+    '  ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);\n'
+    '  kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested\n'
+    '  choice.\n'
+    'Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;\n'
+    '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: design +- 1.5 x\n'
+    '  the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware\n'
+    '  limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The\n'
+    '  margin and floors are untested choices.\n'
+    'Least squares (straight dispersion driven to zero): with the beta limits nearly hard, betx\n'
+    '  at D_DESSA 12.3 m with every other goal met but qx 9.637 (not converged in 80\n'
+    '  evaluations); with them soft and a 17 m target, 14.2 m (ring max betx 21.6 m, bety 17.4 m,\n'
+    '  kicker bety 13.5 m). The solution space is degenerate: the two fits move different shunts.\n'
+    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window;\n'
+    '  69 knobs are many for Bayesian optimization, and without it nearly every point broke the\n'
+    '  tune limits. Closed loop: betx at D_DESSA 10.7 m (+13 %) in 100 steps, 11.3 m (+19 %) in\n'
+    '  300 (about 0.8 s each in simulation).\n'
+    'Notes: no machine errors (the design lattice is improved). Zero dispersion in the straights\n'
+    '  is not pursued here (a second objective, or a second run with a tighter limit: untested).'),
+    sorted(HARDWARE), 'max(betx@^d_dessa)', maximize=True,
+    # TuRBO, length 0.05: closed loops with straight dispersion < 0.02 m gave +12 % in 100 steps
+    # (+5 % with the safety variant at 0.05); in 40 steps, +5 % at the default length 0.25, +3 %
+    # with the safety variant, +2 % with 5 % travel limits; in 30, +2 % without either. TuRBO
+    # needs a feasible start, and upper confidence bound with dispersion < 0.01 m (design
+    # infeasible) found no feasible point in 34.
+    generator={'turbo_controller': {'name': 'OptimizeTurboController', 'length': 0.05}},
+    windows={v: improvement_window(v) for v in sorted(HARDWARE)},
+    constraints={'qx-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
+                 'qy-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
+                 f'{PHASE}-SETPOINT': {'type': 'LessThanConstraint', 'value': 9.0},
+                 f'rms(dx@{STRAIGHTS})': {'type': 'LessThanConstraint', 'value': 0.0175},
+                 'max(betx@.)': {'type': 'LessThanConstraint', 'value': 19.9},
+                 'max(bety@.)': {'type': 'LessThanConstraint', 'value': 17.2},
+                 'maxabs(dx@.)': {'type': 'LessThanConstraint', 'value': 2.56},
+                 'max(betx@^d_dkk)': {'type': 'LessThanConstraint', 'value': 11.0},
+                 'max(bety@^d_dkk)': {'type': 'LessThanConstraint', 'value': 13.5}},
+    params={'setpoints': {'qx': 9.650, 'qy': 9.735, PHASE: 1050.0}, 'variable_limits': HARDWARE})

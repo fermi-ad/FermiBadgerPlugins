@@ -261,6 +261,10 @@ class Environment(environment.Environment):
     # its VOCS is offered.  Listed per template; never cached with the lattice.
     # None is accepted as none: the GUI's parameter editor hands an empty list back so.
     extra_observables: Optional[List[str]] = Field(default=None)
+    # Hard limits by knob name, {name: [lo, hi]}, in place of the +-rel_range bounds
+    # (added 2026-12-07): a supply's hardware range, so a template's window can reach
+    # past +-rel_range without widening every other knob. Per template; never cached.
+    variable_limits: Union[Dict[str, List[float]], str, None] = Field(default=None)
     orm_correctors: str = '^i_d[hv]t'
     orm_kick: float = 0.1
     # Loss stand-in (added 2026-11-30; an optics proxy, not tracking): half-apertures
@@ -1002,8 +1006,14 @@ class Environment(environment.Environment):
                 'emit_x': ex / beta_gamma, 'emit_y': ey / beta_gamma, 'dp': self.dp_rms}
 
     def _offer_extra_observables(self):
+        """This template's extra observables and variable limits (never cached)."""
         type(self).observables.extend(
             n for n in self.extra_observables or [] if n not in type(self).observables)
+        limits = self.variable_limits
+        if isinstance(limits, str):  # inline YAML, as the GUI's editor may hand it over
+            limits = yaml.safe_load(limits) if limits.strip() else None
+        for name, (lo, hi) in (limits or {}).items():
+            type(self).variables[name] = [float(min(lo, hi)), float(max(lo, hi))]
 
     def _check_deferred(self, field: str):
         if not self._use_deferred:

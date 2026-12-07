@@ -2189,7 +2189,9 @@ Fixes (main):
 
 - The DR lattice author asked whether to make every assignment deferred. Checked on the
   file: deferring only the 264 G_ and 95 H_ formulas and the element attributes moves the
-  model exactly as deferring everything (I_DQF +1 %, F_DQ303 +2 %: Qx 9.6489 -> 9.7666);
+  model exactly as deferring everything (I_DQF +1 %, F_DQ303 set to 1.02 from 1.0095: Qx
+  9.6489 -> 9.7666; "+2 %" here first, corrected 2026-12-07: F_DQ303 x 1.02 gives 9.7694,
+  as ad-lattices' madx-knobs model, 1219182, and xtrack both give);
   the file as is moves nothing; with `=`, a variable used before its definition is 0
   without a warning. An EALIGN example for a stand quad and a fixed one: MAD-X and xtrack
   agree (0.80 / 0.49 mm rms); xtrack imports the offsets as numbers, live once bound to the
@@ -2235,3 +2237,29 @@ Fixes (main):
 - `lcape` cannot push (read-only on GitHub). Since 2026-12-07 commits are made there anyway
   ("dev mode", until the user says otherwise) and carried to GitHub from the user's
   development account (`git format-patch` over ssh, `git am -3`, push).
+
+## 2026-12-07 — Delivery Ring lattice improvement template; the live-knob model compared
+
+- `DR_LatticeImprovement_sim` (`scripts/make_dr_task_templates.py`): all 69 quad supplies,
+  maximize betx at the septum `D_DESSA` (design 9.51 m) holding the tunes (9.650 / 9.735
+  within 0.01), the harmonic-sextupole phase (1050 within 3 deg), straight dispersion (no
+  worse than design), ring beta and |Dx| (within 10 % of design), and kicker betas.
+  Windows: design +- 1.5 x the larger move of two least-squares fits, at least 1 % or 0.5 A,
+  within the device database's hardware limits (untested margins).
+- New environment parameter `variable_limits` ({name: [lo, hi]}, per template, never
+  cached): the shunt windows reach far past `rel_range` (e.g. `I_DQS307` 0.9 -> 15.6 A).
+  Checked in `tests/VA_dr_tasks_test.py`.
+- Least squares on v2026.09.29 (supply values unchanged from v2026.03.23): with the beta
+  limits soft and a 17 m target, 14.2 m; with them nearly hard, 12.3 m (qx 9.637, not
+  converged in 80 evaluations). Straight dispersion went to zero in both.
+- Generator, by closed loop (`scripts/sim_closed_loop.py`, now handles maximizing):
+  plain expected improvement 2 of 34 points feasible (+2 %); upper confidence bound with
+  dispersion < 0.01 m (design infeasible) none; TuRBO at its default length +5 % in 40
+  steps; TuRBO starting at 5 % of each window +13 % in 100 steps, +19 % (11.3 m) in 300.
+  Xopt's expected improvement and both TuRBO controllers need a feasible point, so the
+  dispersion limit admits the design.
+- ad-lattices built `sections/delivery-ring/models/madx-knobs` (1219182), a live-knob copy
+  of the DR lattice. Compared with this repo's load-time rewrite: identical tunes and
+  per-supply tune response in MAD-X and xtrack; the DR has no gradient bends, so xtrack's
+  bend model does not matter. The earlier "+2 %" F_DQ303 check had set it to 1.02 outright
+  (log entry of 2026-12-04 corrected).
