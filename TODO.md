@@ -400,8 +400,9 @@ it to paste in.
   history still holds the old copy (no rewrite, the user's call). 2026-12-05: the user
   cleared the DR lattice for public view "for now" (ad-lattices `agents/DECISIONS.md`,
   now `public: true`); the by-path setup was kept, since the clearance is provisional.
-  - [ ] gmpsai2 and any other clone: `pixi run python scripts/copy_dr_lattice.py` (needs an
-    ad-lattices checkout), or the DR templates will not load.
+  - [ ] Any other clone: `pixi run python scripts/copy_dr_lattice.py` (needs an
+    ad-lattices checkout), or the DR templates will not load. gmpsai2 done 2026-12-04, by
+    hand (the GitHub user `lcape` cannot read ad-lattices); DR tests pass there.
 - [ ] **Reply to the DR lattice author** (drafted 2026-12-04, in the session): deferral
   (formulas and element attributes `:=`, literal inputs either way; checked in xtrack),
   an EALIGN example for stands and offsets (tested: MAD-X and xtrack agree), aperture

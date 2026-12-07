@@ -2226,3 +2226,12 @@ Fixes (main):
 - 2026-12-07: the tall window (`safe-badger mini -L`) checked on the MCR host: "went
   perfectly" (user). The monitor split by shape and the bottom-monitor placement of new
   windows work there; no shorter Variables table asked for.
+- gmpsai2 (2026-12-04/07): the GitHub user `lcape` cannot read `fermi-ad/ad-lattices`
+  ("Repository not found"), so `copy_dr_lattice.py` could not run; the user copied
+  `mu2e-dr-lattice-v2026.09.29.madx` into `sim_configs/local/DeliveryRing/` by hand
+  (SHA-256 matches the pin). `VA_dr_tasks_test`, `VA_plugin_smoke_test`,
+  `VA_deferred_expressions_test`, `VA_load_caches_test`, `VA_loss_proxy_test`: all pass.
+  `pixi run setup -- --yes` current at cd7f544 (the exit-crash fix in).
+- `lcape` cannot push (read-only on GitHub). Since 2026-12-07 commits are made there anyway
+  ("dev mode", until the user says otherwise) and carried to GitHub from the user's
+  development account (`git format-patch` over ssh, `git am -3`, push).
