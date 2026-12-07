@@ -397,7 +397,9 @@ it to paste in.
   choice: use by path. Now `scripts/copy_dr_lattice.py` copies v2026.09.29 (pinned, SHA-256
   checked) into the gitignored `sim_configs/local/DeliveryRing/`; templates, the simulation
   environment's default, and five tests point there (the tests skip without it). Git
-  history still holds the old copy (no rewrite, the user's call).
+  history still holds the old copy (no rewrite, the user's call). 2026-12-05: the user
+  cleared the DR lattice for public view "for now" (ad-lattices `agents/DECISIONS.md`,
+  now `public: true`); the by-path setup was kept, since the clearance is provisional.
   - [ ] gmpsai2 and any other clone: `pixi run python scripts/copy_dr_lattice.py` (needs an
     ad-lattices checkout), or the DR templates will not load.
 - [ ] **Reply to the DR lattice author** (drafted 2026-12-04, in the session): deferral
@@ -511,11 +513,10 @@ and doesn't need Badger-developer concepts surfaced as main-window rows.
   1349 and 1468 px (the default is 790), so on 1080-px screens the window stops at 918 px
   and the tab scrolls; the Variables table keeps its 400 px cap (a smaller one in this
   mode would show more of the other lists: not done).
-  - [ ] On the MCR host (user: too tall, twice; Qt sees the three monitors as one tall
+  - [x] On the MCR host (user: too tall, twice; Qt sees the three monitors as one tall
     screen, so the cap did not bind; new windows opened on the top monitor, the BO viewer
-    on the middle one): check the split by shape (the log line "Tall window: screens ...")
-    and that new windows open on the bottom monitor; whether a shorter Variables table is
-    wanted.
+    on the middle one): split by shape, new windows kept on the bottom monitor. User,
+    2026-12-07: "went perfectly".
 - [ ] More `simpler_mini` streamlining changes to come; this file should
   track each one as it lands, same as this entry.
 

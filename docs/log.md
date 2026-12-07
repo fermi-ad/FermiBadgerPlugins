@@ -2204,3 +2204,14 @@ Fixes (main):
     the keep-down event filter (a Python object) was still on the QApplication when the
     interpreter exited. Removed at exit now (8 of 8 clean). Production `-L` runs since
     f3f4ba7 could crash the same way on exit (after the window has closed).
+
+## 2026-12-05/07 — the Delivery Ring lattice cleared for public view; `-L` passes on the MCR
+
+- 2026-12-05: the user cleared the Delivery Ring lattice for public view "for now"
+  (ad-lattices `agents/DECISIONS.md`, section now `public: true`; revisit if the lattice's
+  author or the Mu2e project asks otherwise). MI, RR, MI-8, and the RR8 branch stay
+  private. The by-path setup (`scripts/copy_dr_lattice.py`) was kept, since the clearance
+  is provisional.
+- 2026-12-07: the tall window (`safe-badger mini -L`) checked on the MCR host: "went
+  perfectly" (user). The monitor split by shape and the bottom-monitor placement of new
+  windows work there; no shorter Variables table asked for.
