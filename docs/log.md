@@ -2263,3 +2263,29 @@ Fixes (main):
   per-supply tune response in MAD-X and xtrack; the DR has no gradient bends, so xtrack's
   bend model does not matter. The earlier "+2 %" F_DQ303 check had set it to 1.02 outright
   (log entry of 2026-12-04 corrected).
+
+## 2026-12-07 — Straight dispersion toward zero: two DR runs
+
+- Why `variable_limits` and not Badger's own template field `vrange_hard_limit` (which does
+  the same in the GUI, the run monitor, and the run subprocess): this environment builds
+  its lattice lazily, and that first build resets the class-level bounds, wiping
+  `vrange_hard_limit` after the first point (seen: `BadgerEnvVarError` on `I_DQS307` in a
+  closed loop). `variable_limits` is re-applied after every build. TODO: make the hard
+  limits survive, then drop `variable_limits`.
+- `DR_StraightDispersion_sim` (new): minimize the RMS dispersion at the 41 straight-section
+  BPMs, holding the tunes, phase, and beta limits of `DR_LatticeImprovement_sim`. Closed
+  loop: 0.0057, 0.0064, 0.0118 m in three runs of 100 steps; 0.0037, 0.0060, 0.0022 m in
+  three of 300. Its best points also raise betx at `D_DESSA` (10.3-10.5 m).
+- `DR_LatticeImprovement_sim`: straight dispersion now < 0.005 m. TuRBO needs a feasible
+  start, so it follows `DR_StraightDispersion` (apply its best point); in simulation it
+  starts from one such point through `machine_errors` (0.0022 m, 10.50 m), since the
+  simulation forgets settings between Badger runs. 300 steps: 11.64 and 11.13 m. In one
+  process (`CHAIN=1`): 0.010 m gave 11.49 m in 100 + 100 steps, 0.005 m 11.24 m in
+  300 + 300; with the design's dispersion (< 0.0175 m), 11.3 m in 300. "Continue from run"
+  cannot join the two (different objectives).
+- `scripts/sim_closed_loop.py`: `CHAIN=1` starts each template from the previous one's best
+  feasible point; `BEST=<file>` writes the last best point.
+- `scripts/dr_lattice_lsq.py` (for the lattice author): the two scratch fits as one script
+  (CAP weights the beta limits), and the home of `HARDWARE`. Rerun: CAP 30 12.38 m (was
+  12.33); CAP 1 14.04 m (was 14.2) with different shunt moves (I_DQS503 24 A, not 3.7 A)
+  after a < 0.003 A change of bounds: the fits are degenerate.

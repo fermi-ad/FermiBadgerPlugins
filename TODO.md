@@ -419,9 +419,11 @@ it to paste in.
     design), and betas. Expected improvement with TuRBO: 9.51 -> 10.7 m in 100 steps, 11.3
     m in 300; least squares 12.3 m with every beta limit kept (v2026.09.29: same supply
     values as v2026.03.23, same results).
-    - [ ] Zero straight dispersion: not pursued by the template (TuRBO needs a feasible
-      start; the design has 0.017 m). A second objective (MOBO) or a second run with a
-      tighter limit: untested.
+    - [x] Zero straight dispersion (2026-12-07): two runs, `DR_StraightDispersion_sim`
+      (0.0022-0.0060 m in 300 steps) then `DR_LatticeImprovement_sim` at < 0.005 m (11.1-11.6
+      m in 300). A second objective (MOBO) instead: untested.
+    - [ ] Make Badger's template `vrange_hard_limit` survive the environment's first lattice
+      build (it resets the class-level bounds), then drop `variable_limits`.
   - Supply names and limits (device database, 2026-12-04): `I_DQ<X>` -> `D:Q<X>`, all 70
     confirmed (now in ad-lattices, 93909e0); setting extrema 0..300 A (`D:QF`, `D:QD`,
     `D:QSS`), +-1200 (`D:Q404`), +-600 (`D:QT303/405/606`), none set for `D:QT205` (a 2000 A

@@ -72,7 +72,8 @@ confirmed that a solution exists; then a closed-loop Badger optimization (20 ste
 | `DR_Chromaticity` | `I_DSEXF`, `I_DSEXD`, design ±10% | 6 sextupole fudge factors off 6–8% | squared chromaticity errors (design 2.05, −1.53) | −99.5% | restored to 0.004 |
 | `DR_LatticeFunctions` | `I_DQF`, `I_DQD` ±0.2%, `I_DQSS` ±0.5%, `I_DQ404` ±3%, `I_DQS105`, `I_DQS605`, `I_DQS301`, `I_DQS505` ±10% | 6 quad fudge factors off 2–2.5% | beta beat (x, y) + dispersion in the straights (phase 602→502 within 3° of 1050°, beta at the kickers, tunes within 0.01) | −23% | −27% |
 | `DR_ModelFit` | 8 candidate quad fudge factors `F_DQ*` | hidden machine: `F_DQ105` 1.02, `F_DQ309` 0.975, `F_DQ512` 1.015 | RMS mismatch of the orbit response to all 19 trims | −32% | all 3 recovered to 0.001 |
-| `DR_LatticeImprovement` (2026-12-07) | all 69 quad supplies (`I_DQX` out), design ± 1.5 × the fits' moves, within hardware limits | none (the design is improved) | maximize βx at `D_DESSA` (tunes within 0.01 of 9.650 / 9.735, phase 1050 ± 3°, straight dispersion no worse than design, ring β and \|Dx\| within 10 % of design, β at the kickers) | 9.51 → 10.7 m (100 steps), 11.3 m (300) | 12.3 m, straight dispersion zero |
+| `DR_StraightDispersion` (2026-12-07) | as `DR_LatticeImprovement` | none | minimize the RMS dispersion at the 41 straight-section BPMs (the same tunes, phase, and β limits) | 0.0167 → 0.0057, 0.0064, 0.0118 m (100 steps); 0.0037, 0.0060, 0.0022 m (300) | 0 |
+| `DR_LatticeImprovement` (2026-12-07) | all 69 quad supplies (`I_DQX` out), design ± 1.5 × the fits' moves, within hardware limits | starts at a `DR_StraightDispersion` best point (`machine_errors`) | maximize βx at `D_DESSA` (tunes within 0.01 of 9.650 / 9.735, phase 1050 ± 3°, straight dispersion < 0.005 m, ring β and \|Dx\| within 10 % of design, β at the kickers) | 9.51 (design) → 10.50 (start) → 11.64, 11.13 m (300 steps) | 12.3 m, straight dispersion zero |
 
 Notes on the templates:
 
@@ -92,10 +93,16 @@ Notes on the templates:
   (20/30/50/80 A), `D:QF`/`D:QD`/`D:QSS` 0..300 A, `D:Q404` ±1200 A, `D:QT303/405/606`
   ±600 A, `D:QT205` none set (rated 2000 A). With 69 knobs, plain Bayesian optimization
   found almost no point within the tune limits (2 of 34); a trust region (TuRBO,
-  starting at 5 % of each window) made it work. TuRBO needs a feasible start, so the
-  straight dispersion is held at the design's 0.017 m rather than driven to zero, which
-  least squares does easily. A second objective or a second run would pursue it:
-  untested.
+  starting at 5 % of each window) made it work. TuRBO needs a feasible start, and the
+  design's straight dispersion (0.0167 m) breaks any tighter limit, so it takes two runs:
+  `DR_StraightDispersion` first (apply its best point), then `DR_LatticeImprovement`
+  with dispersion < 0.005 m (an untested choice). The simulation forgets settings between
+  Badger runs, so the second template starts from one first-run best point through
+  `machine_errors`. The first run is erratic: of three 300-step runs, one stopped at
+  0.0060 m (Continue from run can carry it on). The tighter limit costs no βx: 11.1-11.6 m,
+  against 11.3 m with the design's dispersion (< 0.0175 m) in 300 steps; 0.010 m gave 11.5 m
+  in 100 steps after 100. A second objective (MOBO) instead of two runs: untested.
+  `scripts/dr_lattice_lsq.py` holds the least-squares fits (for the lattice author).
 
 ## Findings about the lattice file
 

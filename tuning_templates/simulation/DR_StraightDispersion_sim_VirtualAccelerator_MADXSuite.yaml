@@ -1,0 +1,530 @@
+badger_version: 1.6.0
+generator:
+  max_travel_distances: null
+  name: expected_improvement
+  numerical_optimizer:
+    discrete_max_batch_size: 2048
+    discrete_max_choices: 4096
+    max_iter: 1000
+    max_time: 0.5
+    mixed_max_discrete_configurations: 512
+    n_restarts: 5
+    name: LBFGS
+  turbo_controller:
+    name: OptimizeTurboController
+    length: 0.05
+initial_point_actions:
+- type: add_curr
+- config:
+    fraction: 0.1
+    method: 0
+    n_points: 3
+  type: add_rand
+xopt_version: 3.2.1
+name: DR_StraightDispersion_sim
+description: |
+  Goal: drive the dispersion in the straight sections toward zero with all 69 quad supplies,
+    holding the tunes, the harmonic-sextupole phase advance, and the beta functions: the first
+    of two runs. DR_LatticeImprovement, the second, needs a start below 0.005 m.
+  Objective: rms(dx@^p_d[hv]p[1-6]0[1-7]$) MINIMIZE, the RMS dispersion at the 41
+    straight-section BPMs (m; design 0.0167).
+  Constraints: tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);
+    phase_x(m0_dsx602,m0_dsx502) within 3 deg of 1050 (35 x 30 deg; design 1051.8);
+    ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);
+    kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested
+    choice.
+  Observable: max(betx@^d_dessa), DR_LatticeImprovement's objective (m; design 9.51).
+  Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;
+    i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: design +- 1.5 x
+    the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware
+    limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The
+    margin and floors are untested choices.
+  Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window, as
+    DR_LatticeImprovement. Closed loop: 0.0057, 0.0064, and 0.0118 m in three runs of 100
+    steps; 0.0037, 0.0060, and 0.0022 m in three of 300 (about 0.85 s each in simulation),
+    betx at D_DESSA at the best point 10.3-10.5 m. A run that stops above 0.005 m can
+    go on with Continue from run (same template: its points seed the new run).
+  Notes: on the machine, apply the best point (Apply Solution), then run DR_LatticeImprovement.
+    Least squares drives it to zero with the other goals met (scripts/dr_lattice_lsq.py).
+relative_to_current: false
+critical_constraint_names: []
+formulas: {}
+constraint_formulas: {}
+observable_formulas: {}
+vrange_hard_limit: {}
+vrange_limit_options: {}
+additional_variables: []
+environment:
+  name: 99_Sim_VirtualAccelerator_MADXSuite
+  params:
+    beam_p0c_eV: 8889999999.0
+    debug: false
+    lattice_filename: sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx
+    rel_range: 0.1
+    sequence_name: full
+    zero_half_range: 3.0
+    setpoints:
+      qx: 9.65
+      qy: 9.735
+      phase_x(m0_dsx602,m0_dsx502): 1050.0
+    variable_limits:
+      i_dqs101:
+      - 0.0
+      - 20.0
+      i_dqs107:
+      - 0.0
+      - 20.0
+      i_dqs108:
+      - 0.0
+      - 20.0
+      i_dqs113:
+      - 0.0
+      - 20.0
+      i_dqs115:
+      - 0.0
+      - 20.0
+      i_dqs117:
+      - 0.0
+      - 20.0
+      i_dqs119:
+      - 0.0
+      - 20.0
+      i_dqs213:
+      - 0.0
+      - 20.0
+      i_dqs215:
+      - 0.0
+      - 20.0
+      i_dqs217:
+      - 0.0
+      - 20.0
+      i_dqs219:
+      - 0.0
+      - 20.0
+      i_dqs313:
+      - 0.0
+      - 20.0
+      i_dqs315:
+      - 0.0
+      - 20.0
+      i_dqs317:
+      - 0.0
+      - 20.0
+      i_dqs319:
+      - 0.0
+      - 20.0
+      i_dqs409:
+      - 0.0
+      - 20.0
+      i_dqs413:
+      - 0.0
+      - 20.0
+      i_dqs415:
+      - 0.0
+      - 20.0
+      i_dqs417:
+      - 0.0
+      - 20.0
+      i_dqs419:
+      - 0.0
+      - 20.0
+      i_dqs501:
+      - 0.0
+      - 20.0
+      i_dqs509:
+      - 0.0
+      - 20.0
+      i_dqs513:
+      - 0.0
+      - 20.0
+      i_dqs607:
+      - 0.0
+      - 20.0
+      i_dqs608:
+      - 0.0
+      - 20.0
+      i_dqs609:
+      - 0.0
+      - 20.0
+      i_dqs613:
+      - 0.0
+      - 20.0
+      i_dqs615:
+      - 0.0
+      - 20.0
+      i_dqs617:
+      - 0.0
+      - 20.0
+      i_dqs619:
+      - 0.0
+      - 20.0
+      i_dqs103:
+      - 0.0
+      - 30.0
+      i_dqs104:
+      - 0.0
+      - 30.0
+      i_dqs403:
+      - 0.0
+      - 30.0
+      i_dqs503:
+      - 0.0
+      - 30.0
+      i_dqs504:
+      - 0.0
+      - 30.0
+      i_dqs604:
+      - 0.0
+      - 30.0
+      i_dqs614:
+      - 0.0
+      - 30.0
+      i_dqs102:
+      - 0.0
+      - 50.0
+      i_dqs105:
+      - 0.0
+      - 50.0
+      i_dqs106:
+      - 0.0
+      - 50.0
+      i_dqs402:
+      - 0.0
+      - 50.0
+      i_dqs406:
+      - 0.0
+      - 50.0
+      i_dqs502:
+      - 0.0
+      - 50.0
+      i_dqs505:
+      - 0.0
+      - 50.0
+      i_dqs506:
+      - 0.0
+      - 50.0
+      i_dqs602:
+      - 0.0
+      - 50.0
+      i_dqs603:
+      - 0.0
+      - 50.0
+      i_dqs605:
+      - 0.0
+      - 50.0
+      i_dqs202:
+      - 0.0
+      - 80.0
+      i_dqs203:
+      - 0.0
+      - 80.0
+      i_dqs204:
+      - 0.0
+      - 80.0
+      i_dqs206:
+      - 0.0
+      - 80.0
+      i_dqs207:
+      - 0.0
+      - 80.0
+      i_dqs208:
+      - 0.0
+      - 80.0
+      i_dqs301:
+      - 0.0
+      - 80.0
+      i_dqs302:
+      - 0.0
+      - 80.0
+      i_dqs304:
+      - 0.0
+      - 80.0
+      i_dqs305:
+      - 0.0
+      - 80.0
+      i_dqs306:
+      - 0.0
+      - 80.0
+      i_dqs307:
+      - 0.0
+      - 80.0
+      i_dqs308:
+      - 0.0
+      - 80.0
+      i_dqf:
+      - 0.0
+      - 300.0
+      i_dqd:
+      - 0.0
+      - 300.0
+      i_dqss:
+      - 0.0
+      - 300.0
+      i_dq404:
+      - -1200.0
+      - 1200.0
+      i_dqt205:
+      - -2000.0
+      - 2000.0
+      i_dqt303:
+      - -600.0
+      - 600.0
+      i_dqt405:
+      - -600.0
+      - 600.0
+      i_dqt606:
+      - -600.0
+      - 600.0
+    extra_observables:
+    - rms(dx@^p_d[hv]p[1-6]0[1-7]$)
+    - phase_x(m0_dsx602,m0_dsx502)-SETPOINT
+    - max(betx@.)
+    - max(bety@.)
+    - maxabs(dx@.)
+    - max(betx@^d_dkk)
+    - max(bety@^d_dkk)
+    - max(betx@^d_dessa)
+vocs:
+  variables:
+    i_dq404:
+    - 876.15
+    - 893.85
+    i_dqd:
+    - 237.435
+    - 243.765
+    i_dqf:
+    - 236.895
+    - 245.505
+    i_dqs101:
+    - 0.9
+    - 3.9
+    i_dqs102:
+    - 18.02
+    - 21.98
+    i_dqs103:
+    - 0.24
+    - 1.56
+    i_dqs104:
+    - 11.06
+    - 13.94
+    i_dqs105:
+    - 34.05
+    - 46.35
+    i_dqs106:
+    - 27.805
+    - 31.795
+    i_dqs107:
+    - 0.0
+    - 1.6
+    i_dqs108:
+    - 3.345
+    - 4.455
+    i_dqs113:
+    - 0.3
+    - 1.3
+    i_dqs115:
+    - 0.3
+    - 1.3
+    i_dqs117:
+    - 2.325
+    - 3.675
+    i_dqs119:
+    - 1.085
+    - 2.315
+    i_dqs202:
+    - 0.0
+    - 74.925
+    i_dqs203:
+    - 23.435
+    - 46.565
+    i_dqs204:
+    - 31.93
+    - 42.07
+    i_dqs206:
+    - 32.71
+    - 45.49
+    i_dqs207:
+    - 0.0
+    - 1.675
+    i_dqs208:
+    - 4.465
+    - 11.935
+    i_dqs213:
+    - 0.3
+    - 1.3
+    i_dqs215:
+    - 3.1
+    - 4.1
+    i_dqs217:
+    - 0.66
+    - 1.74
+    i_dqs219:
+    - 3.885
+    - 6.915
+    i_dqs301:
+    - 3.78
+    - 56.22
+    i_dqs302:
+    - 26.29
+    - 29.71
+    i_dqs304:
+    - 24.895
+    - 33.505
+    i_dqs305:
+    - 61.625
+    - 75.575
+    i_dqs306:
+    - 31.28
+    - 39.32
+    i_dqs307:
+    - 0.0
+    - 22.935
+    i_dqs308:
+    - 4.78
+    - 13.42
+    i_dqs313:
+    - 0.115
+    - 1.885
+    i_dqs315:
+    - 2.895
+    - 4.305
+    i_dqs317:
+    - 2.2
+    - 3.2
+    i_dqs319:
+    - 3.3
+    - 4.3
+    i_dqs402:
+    - 17.61
+    - 25.59
+    i_dqs403:
+    - 0.0
+    - 3.74
+    i_dqs406:
+    - 21.045
+    - 28.155
+    i_dqs409:
+    - 3.315
+    - 5.085
+    i_dqs413:
+    - 1.4
+    - 2.4
+    i_dqs415:
+    - 0.0
+    - 3.27
+    i_dqs417:
+    - 4.095
+    - 5.505
+    i_dqs419:
+    - 0.08
+    - 2.12
+    i_dqs501:
+    - 3.11
+    - 6.29
+    i_dqs502:
+    - 0.87
+    - 31.53
+    i_dqs503:
+    - 0.0
+    - 5.11
+    i_dqs504:
+    - 10.39
+    - 13.21
+    i_dqs505:
+    - 38.39
+    - 41.81
+    i_dqs506:
+    - 17.555
+    - 20.645
+    i_dqs509:
+    - 1.3
+    - 3.1
+    i_dqs513:
+    - 0.645
+    - 1.755
+    i_dqs602:
+    - 5.835
+    - 17.565
+    i_dqs603:
+    - 0.0
+    - 15.355
+    i_dqs604:
+    - 2.405
+    - 3.995
+    i_dqs605:
+    - 37.565
+    - 42.635
+    i_dqs607:
+    - 0.0
+    - 2.78
+    i_dqs608:
+    - 0.0
+    - 2.435
+    i_dqs609:
+    - 1.255
+    - 4.345
+    i_dqs613:
+    - 0.0
+    - 3.07
+    i_dqs614:
+    - 0.4
+    - 1.4
+    i_dqs615:
+    - 4.6
+    - 5.6
+    i_dqs617:
+    - 3.1
+    - 4.1
+    i_dqs619:
+    - 2.47
+    - 3.73
+    i_dqss:
+    - 273.165
+    - 284.835
+    i_dqt205:
+    - 765.27
+    - 780.73
+    i_dqt303:
+    - 129.69
+    - 132.31
+    i_dqt405:
+    - 455.535
+    - 492.465
+    i_dqt606:
+    - 300.96
+    - 307.04
+  objectives:
+    rms(dx@^p_d[hv]p[1-6]0[1-7]$):
+      type: MinimizeObjective
+  constraints:
+    optics_stable:
+      type: GreaterThanConstraint
+      value: 0.5
+    qx-SETPOINT:
+      type: LessThanConstraint
+      value: 0.0001
+    qy-SETPOINT:
+      type: LessThanConstraint
+      value: 0.0001
+    phase_x(m0_dsx602,m0_dsx502)-SETPOINT:
+      type: LessThanConstraint
+      value: 9.0
+    max(betx@.):
+      type: LessThanConstraint
+      value: 19.9
+    max(bety@.):
+      type: LessThanConstraint
+      value: 17.2
+    maxabs(dx@.):
+      type: LessThanConstraint
+      value: 2.56
+    max(betx@^d_dkk):
+      type: LessThanConstraint
+      value: 11.0
+    max(bety@^d_dkk):
+      type: LessThanConstraint
+      value: 13.5
+  observables:
+    max(betx@^d_dessa):
+      type: Observable
+  constants: {}

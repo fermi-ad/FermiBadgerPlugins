@@ -25,12 +25,14 @@ name: DR_LatticeImprovement_sim
 description: |
   Goal: improve the design lattice toward the lattice author's goals (2026-12-04) with all 69
     quad supplies: a larger betx at the septum D_DESSA, holding the tunes, the harmonic-sextupole
-    phase advance, no dispersion in the straights, and the beta functions elsewhere.
+    phase advance, no dispersion in the straights, and the beta functions elsewhere. The second
+    of two runs, after DR_StraightDispersion.
   Objective: max(betx@^d_dessa) MAXIMIZE (m; design 9.51).
-  Constraints: tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);
+  Constraints: RMS dispersion at the 41 straight-section BPMs (^p_d[hv]p[1-6]0[1-7]$)
+    < 0.005 m (design 0.0167): the optimizer needs a start that meets it, so run
+    DR_StraightDispersion first and apply its best point;
+    tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);
     phase_x(m0_dsx602,m0_dsx502) within 3 deg of 1050 (35 x 30 deg; design 1051.8);
-    RMS dispersion at the 41 straight-section BPMs (^p_d[hv]p[1-6]0[1-7]$) < 0.0175 m: no worse than the
-    design (0.0167), not zero, since the optimizer must start from a feasible point;
     ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);
     kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested
     choice.
@@ -45,10 +47,14 @@ description: |
     kicker bety 13.5 m). The solution space is degenerate: the two fits move different shunts.
   Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window;
     69 knobs are many for Bayesian optimization, and without it nearly every point broke the
-    tune limits. Closed loop: betx at D_DESSA 10.7 m (+13 %) in 100 steps, 11.3 m (+19 %) in
-    300 (about 0.8 s each in simulation).
-  Notes: no machine errors (the design lattice is improved). Zero dispersion in the straights
-    is not pursued here (a second objective, or a second run with a tighter limit: untested).
+    tune limits.
+  Start (simulation): machine_errors holds a DR_StraightDispersion run's best point (straight
+    dispersion 0.0022 m, betx at D_DESSA 10.50 m), the machine as if that point were
+    applied. Closed loop from there: 11.64 and 11.13 m in two runs of 300 steps (about 0.8 s
+    each in simulation). Two runs in sequence from the design, 300 steps each: 11.24 m.
+    With dispersion < 0.0175 m from the design (no first run): 10.7 m in 100 steps, 11.3 m
+    in 300; from the design with < 0.005 m, the run fails at once (no feasible point).
+  Notes: no machine errors besides the start (the design lattice is improved).
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}
@@ -278,10 +284,80 @@ environment:
       i_dqt606:
       - -600.0
       - 600.0
+    machine_errors:
+      i_dq404: 884.232
+      i_dqd: 240.95
+      i_dqf: 242.069
+      i_dqs101: 2.369
+      i_dqs102: 19.722
+      i_dqs103: 0.94
+      i_dqs104: 12.642
+      i_dqs105: 39.601
+      i_dqs106: 29.682
+      i_dqs107: 0.722
+      i_dqs108: 3.856
+      i_dqs113: 0.879
+      i_dqs115: 0.698
+      i_dqs117: 3.194
+      i_dqs119: 1.632
+      i_dqs202: 40.347
+      i_dqs203: 33.991
+      i_dqs204: 37.043
+      i_dqs206: 38.917
+      i_dqs207: 0.491
+      i_dqs208: 7.783
+      i_dqs213: 0.793
+      i_dqs215: 3.539
+      i_dqs217: 0.987
+      i_dqs219: 5.165
+      i_dqs301: 38.584
+      i_dqs302: 28.285
+      i_dqs304: 30.389
+      i_dqs305: 70.648
+      i_dqs306: 35.709
+      i_dqs307: 6.573
+      i_dqs308: 9.453
+      i_dqs313: 1.16
+      i_dqs315: 3.445
+      i_dqs317: 2.699
+      i_dqs319: 3.783
+      i_dqs402: 22.015
+      i_dqs403: 0.966
+      i_dqs406: 24.408
+      i_dqs409: 4.011
+      i_dqs413: 1.73
+      i_dqs415: 1.877
+      i_dqs417: 4.927
+      i_dqs419: 1.33
+      i_dqs501: 4.952
+      i_dqs502: 16.065
+      i_dqs503: 1.481
+      i_dqs504: 12.039
+      i_dqs505: 40.263
+      i_dqs506: 19.098
+      i_dqs509: 2.185
+      i_dqs513: 1.162
+      i_dqs602: 10.673
+      i_dqs603: 3.393
+      i_dqs604: 3.172
+      i_dqs605: 40.168
+      i_dqs607: 0.47
+      i_dqs608: 1.071
+      i_dqs609: 3.127
+      i_dqs613: 1.348
+      i_dqs614: 0.764
+      i_dqs615: 5.152
+      i_dqs617: 3.549
+      i_dqs619: 2.998
+      i_dqss: 277.93
+      i_dqt205: 770.647
+      i_dqt303: 131.224
+      i_dqt405: 469.443
+      i_dqt606: 303.993
     extra_observables:
     - max(betx@^d_dessa)
-    - phase_x(m0_dsx602,m0_dsx502)-SETPOINT
     - rms(dx@^p_d[hv]p[1-6]0[1-7]$)
+    - phase_x(m0_dsx602,m0_dsx502)-SETPOINT
     - max(betx@.)
     - max(bety@.)
     - maxabs(dx@.)
@@ -503,6 +579,9 @@ vocs:
     optics_stable:
       type: GreaterThanConstraint
       value: 0.5
+    rms(dx@^p_d[hv]p[1-6]0[1-7]$):
+      type: LessThanConstraint
+      value: 0.005
     qx-SETPOINT:
       type: LessThanConstraint
       value: 0.0001
@@ -512,9 +591,6 @@ vocs:
     phase_x(m0_dsx602,m0_dsx502)-SETPOINT:
       type: LessThanConstraint
       value: 9.0
-    rms(dx@^p_d[hv]p[1-6]0[1-7]$):
-      type: LessThanConstraint
-      value: 0.0175
     max(betx@.):
       type: LessThanConstraint
       value: 19.9

@@ -1,7 +1,7 @@
 """Writes the Delivery Ring task templates in tuning_templates/simulation/ (2026-11-16):
 
     DR_OrbitH, DR_OrbitV, DR_Chromaticity, DR_LatticeFunctions, DR_ModelFit,
-    DR_LatticeImprovement (2026-12-07)
+    DR_StraightDispersion, DR_LatticeImprovement (2026-12-07)
 
 Each template's machine errors, knobs, windows, and limits were chosen by checking that a
 solution exists (scipy least squares over the same knobs) and that a closed-loop run
@@ -140,22 +140,11 @@ template('ModelFit', (
 
 # Lattice improvement (2026-12-07), from the lattice author's goals (2026-12-04): the design
 # tunes 9.650 / 9.735, the harmonic-sextupole phase a multiple of 30 deg, no dispersion in
-# the straights, and a larger betx at the septum D_DESSA. Hardware limits: device database
-# setting extrema (ACL `show D:Q<X>/db_extrema`, 2026-12-04); shunts only add current, so
-# 0..rating; D:QT205 has none set (its supply is rated 2000 A).
-SHUNT_RATINGS = {  # A
-    20: [101, 107, 108, 113, 115, 117, 119, 213, 215, 217, 219, 313, 315, 317, 319, 409, 413, 415,
-         417, 419, 501, 509, 513, 607, 608, 609, 613, 615, 617, 619],
-    30: [103, 104, 403, 503, 504, 604, 614],
-    50: [102, 105, 106, 402, 406, 502, 505, 506, 602, 603, 605],
-    80: [202, 203, 204, 206, 207, 208, 301, 302, 304, 305, 306, 307, 308]}
-HARDWARE = {**{f'i_dqs{n}': [0.0, float(r)] for r, ns in SHUNT_RATINGS.items() for n in ns},
-            'i_dqf': [0.0, 300.0], 'i_dqd': [0.0, 300.0], 'i_dqss': [0.0, 300.0],
-            'i_dq404': [-1200.0, 1200.0], 'i_dqt205': [-2000.0, 2000.0],
-            **{f'i_dqt{n}': [-600.0, 600.0] for n in (303, 405, 606)}}
-# Two least-squares fits (scipy, all 69 supplies; shunts 0..rating, buses +-5 %, the others
-# +-10 %) toward the goals, one pushing betx at D_DESSA toward 17 m with the beta limits
-# below soft, one with them nearly hard. LSQ_MOVE: the larger |solution - design| of the two.
+# the straights, and a larger betx at the septum D_DESSA. Hardware limits: HARDWARE, from
+# the device database (scripts/dr_lattice_lsq.py).
+from dr_lattice_lsq import HARDWARE
+# Two least-squares fits (scripts/dr_lattice_lsq.py, CAP 1 and 30) toward the goals.
+# LSQ_MOVE: the larger |solution - design| of the two.
 LSQ_MOVE = {
     'i_dq404': 4.73, 'i_dqd': 2.11, 'i_dqf': 2.87, 'i_dqs101': 1.00, 'i_dqs102': 1.32, 'i_dqs103': 0.44,
     'i_dqs104': 0.96, 'i_dqs105': 4.10, 'i_dqs106': 1.33, 'i_dqs107': 0.60, 'i_dqs108': 0.37,
@@ -182,48 +171,99 @@ def improvement_window(v):
     return [round(max(lo, design[v] - w), 3), round(min(hi, design[v] + w), 3)]
 
 
-template('LatticeImprovement', (
-    'Goal: improve the design lattice toward the lattice author\'s goals (2026-12-04) with all 69\n'
-    '  quad supplies: a larger betx at the septum D_DESSA, holding the tunes, the harmonic-sextupole\n'
-    '  phase advance, no dispersion in the straights, and the beta functions elsewhere.\n'
-    'Objective: max(betx@^d_dessa) MAXIMIZE (m; design 9.51).\n'
-    'Constraints: tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);\n'
+# Shared by DR_StraightDispersion and DR_LatticeImprovement: the other goals held.
+HOLD = {'qx-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
+        'qy-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
+        f'{PHASE}-SETPOINT': {'type': 'LessThanConstraint', 'value': 9.0},
+        'max(betx@.)': {'type': 'LessThanConstraint', 'value': 19.9},
+        'max(bety@.)': {'type': 'LessThanConstraint', 'value': 17.2},
+        'maxabs(dx@.)': {'type': 'LessThanConstraint', 'value': 2.56},
+        'max(betx@^d_dkk)': {'type': 'LessThanConstraint', 'value': 11.0},
+        'max(bety@^d_dkk)': {'type': 'LessThanConstraint', 'value': 13.5}}
+HOLD_TEXT = (
+    'tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);\n'
     f'  {PHASE} within 3 deg of 1050 (35 x 30 deg; design 1051.8);\n'
-    f'  RMS dispersion at the 41 straight-section BPMs ({STRAIGHTS}) < 0.0175 m: no worse than the\n'
-    '  design (0.0167), not zero, since the optimizer must start from a feasible point;\n'
     '  ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);\n'
     '  kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested\n'
-    '  choice.\n'
+    '  choice.\n')
+KNOBS_TEXT = (
     'Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;\n'
     '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: design +- 1.5 x\n'
     '  the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware\n'
     '  limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The\n'
-    '  margin and floors are untested choices.\n'
+    '  margin and floors are untested choices.\n')
+# TuRBO, length 0.05: closed loops of DR_LatticeImprovement with straight dispersion < 0.02 m
+# gave +12 % in 100 steps (+5 % with the safety variant at 0.05); in 40 steps, +5 % at the
+# default length 0.25, +3 % with the safety variant, +2 % with 5 % travel limits; in 30, +2 %
+# without either. TuRBO needs a feasible start, and upper confidence bound with dispersion
+# < 0.01 m (design infeasible) found no feasible point in 34.
+TURBO = {'turbo_controller': {'name': 'OptimizeTurboController', 'length': 0.05}}
+DISP = f'rms(dx@{STRAIGHTS})'
+DISP_LIMIT = 0.005  # m; an untested choice (0.010 also tried: 11.5 m in 100 steps after 100)
+LI_PARAMS = {'setpoints': {'qx': 9.650, 'qy': 9.735, PHASE: 1050.0}, 'variable_limits': HARDWARE}
+
+template('StraightDispersion', (
+    'Goal: drive the dispersion in the straight sections toward zero with all 69 quad supplies,\n'
+    '  holding the tunes, the harmonic-sextupole phase advance, and the beta functions: the first\n'
+    f'  of two runs. DR_LatticeImprovement, the second, needs a start below {DISP_LIMIT} m.\n'
+    f'Objective: {DISP} MINIMIZE, the RMS dispersion at the 41\n'
+    '  straight-section BPMs (m; design 0.0167).\n'
+    'Constraints: ' + HOLD_TEXT +
+    'Observable: max(betx@^d_dessa), DR_LatticeImprovement\'s objective (m; design 9.51).\n'
+    + KNOBS_TEXT +
+    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window, as\n'
+    '  DR_LatticeImprovement. Closed loop: 0.0057, 0.0064, and 0.0118 m in three runs of 100\n'
+    '  steps; 0.0037, 0.0060, and 0.0022 m in three of 300 (about 0.85 s each in simulation),\n'
+    f'  betx at D_DESSA at the best point 10.3-10.5 m. A run that stops above {DISP_LIMIT} m can\n'
+    '  go on with Continue from run (same template: its points seed the new run).\n'
+    'Notes: on the machine, apply the best point (Apply Solution), then run DR_LatticeImprovement.\n'
+    '  Least squares drives it to zero with the other goals met (scripts/dr_lattice_lsq.py).'),
+    sorted(HARDWARE), DISP, generator=TURBO,
+    windows={v: improvement_window(v) for v in sorted(HARDWARE)},
+    constraints=HOLD, observables=['max(betx@^d_dessa)'], params=LI_PARAMS)
+
+# DR_StraightDispersion's best point (STEPS=300 BEST=... scripts/sim_closed_loop.py, 2026-12-07),
+# the simulated machine's state at the start of DR_LatticeImprovement, as if applied.
+DISP_START = {
+    'i_dq404': 884.232, 'i_dqd': 240.95, 'i_dqf': 242.069, 'i_dqs101': 2.369, 'i_dqs102': 19.722,
+    'i_dqs103': 0.94, 'i_dqs104': 12.642, 'i_dqs105': 39.601, 'i_dqs106': 29.682, 'i_dqs107': 0.722,
+    'i_dqs108': 3.856, 'i_dqs113': 0.879, 'i_dqs115': 0.698, 'i_dqs117': 3.194, 'i_dqs119': 1.632,
+    'i_dqs202': 40.347, 'i_dqs203': 33.991, 'i_dqs204': 37.043, 'i_dqs206': 38.917, 'i_dqs207': 0.491,
+    'i_dqs208': 7.783, 'i_dqs213': 0.793, 'i_dqs215': 3.539, 'i_dqs217': 0.987, 'i_dqs219': 5.165,
+    'i_dqs301': 38.584, 'i_dqs302': 28.285, 'i_dqs304': 30.389, 'i_dqs305': 70.648, 'i_dqs306': 35.709,
+    'i_dqs307': 6.573, 'i_dqs308': 9.453, 'i_dqs313': 1.16, 'i_dqs315': 3.445, 'i_dqs317': 2.699,
+    'i_dqs319': 3.783, 'i_dqs402': 22.015, 'i_dqs403': 0.966, 'i_dqs406': 24.408, 'i_dqs409': 4.011,
+    'i_dqs413': 1.73, 'i_dqs415': 1.877, 'i_dqs417': 4.927, 'i_dqs419': 1.33, 'i_dqs501': 4.952,
+    'i_dqs502': 16.065, 'i_dqs503': 1.481, 'i_dqs504': 12.039, 'i_dqs505': 40.263, 'i_dqs506': 19.098,
+    'i_dqs509': 2.185, 'i_dqs513': 1.162, 'i_dqs602': 10.673, 'i_dqs603': 3.393, 'i_dqs604': 3.172,
+    'i_dqs605': 40.168, 'i_dqs607': 0.47, 'i_dqs608': 1.071, 'i_dqs609': 3.127, 'i_dqs613': 1.348,
+    'i_dqs614': 0.764, 'i_dqs615': 5.152, 'i_dqs617': 3.549, 'i_dqs619': 2.998, 'i_dqss': 277.93,
+    'i_dqt205': 770.647, 'i_dqt303': 131.224, 'i_dqt405': 469.443, 'i_dqt606': 303.993}
+
+template('LatticeImprovement', (
+    'Goal: improve the design lattice toward the lattice author\'s goals (2026-12-04) with all 69\n'
+    '  quad supplies: a larger betx at the septum D_DESSA, holding the tunes, the harmonic-sextupole\n'
+    '  phase advance, no dispersion in the straights, and the beta functions elsewhere. The second\n'
+    '  of two runs, after DR_StraightDispersion.\n'
+    'Objective: max(betx@^d_dessa) MAXIMIZE (m; design 9.51).\n'
+    f'Constraints: RMS dispersion at the 41 straight-section BPMs ({STRAIGHTS})\n'
+    f'  < {DISP_LIMIT} m (design 0.0167): the optimizer needs a start that meets it, so run\n'
+    '  DR_StraightDispersion first and apply its best point;\n  ' + HOLD_TEXT + KNOBS_TEXT +
     'Least squares (straight dispersion driven to zero): with the beta limits nearly hard, betx\n'
     '  at D_DESSA 12.3 m with every other goal met but qx 9.637 (not converged in 80\n'
     '  evaluations); with them soft and a 17 m target, 14.2 m (ring max betx 21.6 m, bety 17.4 m,\n'
     '  kicker bety 13.5 m). The solution space is degenerate: the two fits move different shunts.\n'
     'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window;\n'
     '  69 knobs are many for Bayesian optimization, and without it nearly every point broke the\n'
-    '  tune limits. Closed loop: betx at D_DESSA 10.7 m (+13 %) in 100 steps, 11.3 m (+19 %) in\n'
-    '  300 (about 0.8 s each in simulation).\n'
-    'Notes: no machine errors (the design lattice is improved). Zero dispersion in the straights\n'
-    '  is not pursued here (a second objective, or a second run with a tighter limit: untested).'),
-    sorted(HARDWARE), 'max(betx@^d_dessa)', maximize=True,
-    # TuRBO, length 0.05: closed loops with straight dispersion < 0.02 m gave +12 % in 100 steps
-    # (+5 % with the safety variant at 0.05); in 40 steps, +5 % at the default length 0.25, +3 %
-    # with the safety variant, +2 % with 5 % travel limits; in 30, +2 % without either. TuRBO
-    # needs a feasible start, and upper confidence bound with dispersion < 0.01 m (design
-    # infeasible) found no feasible point in 34.
-    generator={'turbo_controller': {'name': 'OptimizeTurboController', 'length': 0.05}},
+    '  tune limits.\n'
+    'Start (simulation): machine_errors holds a DR_StraightDispersion run\'s best point (straight\n'
+    '  dispersion 0.0022 m, betx at D_DESSA 10.50 m), the machine as if that point were\n'
+    '  applied. Closed loop from there: 11.64 and 11.13 m in two runs of 300 steps (about 0.8 s\n'
+    '  each in simulation). Two runs in sequence from the design, 300 steps each: 11.24 m.\n'
+    '  With dispersion < 0.0175 m from the design (no first run): 10.7 m in 100 steps, 11.3 m\n'
+    '  in 300; from the design with < 0.005 m, the run fails at once (no feasible point).\n'
+    'Notes: no machine errors besides the start (the design lattice is improved).'),
+    sorted(HARDWARE), 'max(betx@^d_dessa)', maximize=True, generator=TURBO,
     windows={v: improvement_window(v) for v in sorted(HARDWARE)},
-    constraints={'qx-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
-                 'qy-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
-                 f'{PHASE}-SETPOINT': {'type': 'LessThanConstraint', 'value': 9.0},
-                 f'rms(dx@{STRAIGHTS})': {'type': 'LessThanConstraint', 'value': 0.0175},
-                 'max(betx@.)': {'type': 'LessThanConstraint', 'value': 19.9},
-                 'max(bety@.)': {'type': 'LessThanConstraint', 'value': 17.2},
-                 'maxabs(dx@.)': {'type': 'LessThanConstraint', 'value': 2.56},
-                 'max(betx@^d_dkk)': {'type': 'LessThanConstraint', 'value': 11.0},
-                 'max(bety@^d_dkk)': {'type': 'LessThanConstraint', 'value': 13.5}},
-    params={'setpoints': {'qx': 9.650, 'qy': 9.735, PHASE: 1050.0}, 'variable_limits': HARDWARE})
+    constraints={DISP: {'type': 'LessThanConstraint', 'value': DISP_LIMIT}, **HOLD},
+    params={**LI_PARAMS, **({'machine_errors': DISP_START} if DISP_START else {})})
