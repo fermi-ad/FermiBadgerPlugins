@@ -2264,7 +2264,7 @@ Fixes (main):
   bend model does not matter. The earlier "+2 %" F_DQ303 check had set it to 1.02 outright
   (log entry of 2026-12-04 corrected).
 
-## 2026-12-07 — Straight dispersion toward zero: two DR runs
+## 2026-12-07 — Straight dispersion toward zero: two DR runs; test suite trimmed
 
 - Why `variable_limits` and not Badger's own template field `vrange_hard_limit` (which does
   the same in the GUI, the run monitor, and the run subprocess): this environment builds
@@ -2289,3 +2289,9 @@ Fixes (main):
   (CAP weights the beta limits), and the home of `HARDWARE`. Rerun: CAP 30 12.38 m (was
   12.33); CAP 1 14.04 m (was 14.2) with different shunt moves (I_DQS503 24 A, not 3.7 A)
   after a < 0.003 A change of bounds: the fits are degenerate.
+- Test suite: 260 s for all 47 (one at a time), not the 15 min quoted before. Deleted
+  `pacsys_cutover_test.py` (`template_lint_test.py` fails a template naming a deleted
+  environment) and `VA_gui_param_editor_test.py` (the GUI tests load both simulation
+  environments' templates through the same call); dropped the Badger 1.5.4 "params must be
+  scalars" check from `VA_template_integration_test.py`; run lines in four VA tests and
+  HANDOFF.md moved from conda to pixi.

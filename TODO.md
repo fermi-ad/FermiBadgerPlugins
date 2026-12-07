@@ -254,7 +254,8 @@ it to paste in.
   operators' `01_Linac_RIL_tuning.yaml` (same filename) and the three
   development templates (renamed `..._Pacsys.yaml`); each twin checked to
   accept every template parameter and name, with identical variables, hard
-  limits and observables. `tests/pacsys_cutover_test.py` guards it.
+  limits and observables. `tests/template_lint_test.py` guards it (a template naming a deleted
+  environment fails).
 - Follow-ups after the cutover, on the machine:
   - [ ] `average_events: {default: 3}` on RIL: each evaluation ~3 cycles
     slower, smoother objectives.

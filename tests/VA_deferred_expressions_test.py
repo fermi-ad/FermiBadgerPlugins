@@ -10,7 +10,7 @@ measured: the Delivery Ring tune sweep reproduces the slow-path values, and the
 400 MeV transfer line's downstream centroid moves when a quad current moves.
 
 Run from the repo root:
-    ~/miniconda3/envs/FermiBadger_env/bin/python tests/VA_deferred_expressions_test.py
+    pixi run python tests/VA_deferred_expressions_test.py
 """
 import importlib
 import sys

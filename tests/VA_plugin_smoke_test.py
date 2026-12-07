@@ -4,7 +4,7 @@ Constructs the Interface and Environment directly (no Badger GUI) against the
 Mu2e Delivery Ring lattice and exercises the full read/write API.
 
 Run from the repo root:
-    ~/miniconda3/envs/Badger_154_VirtAcc/bin/python tests/VA_plugin_smoke_test.py
+    pixi run python tests/VA_plugin_smoke_test.py
 """
 import importlib
 import math

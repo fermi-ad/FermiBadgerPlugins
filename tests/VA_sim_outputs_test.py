@@ -5,7 +5,7 @@ The Xfer400MeV lattice is the one with TWISS/TRACK/PLOT statements that write
 relative-named files, which is what makes this worth checking.
 
 Run from the repo root:
-    ~/miniconda3/envs/FermiBadger_env/bin/python tests/VA_sim_outputs_test.py
+    pixi run python tests/VA_sim_outputs_test.py
 """
 import importlib
 import sys

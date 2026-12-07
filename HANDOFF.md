@@ -152,12 +152,8 @@ See: `plugins/environments/99_Sim_VirtualAccelerator_MADXSuite/__init__.py:149-1
 ### Testing Changes
 
 ```bash
-# Run all tests
-cd /Users/stjohn/Development/BayesOptimization_Xopt/FermiBadgerPlugins
-conda activate FermiBadger_env
-python tests/VA_plugin_smoke_test.py
-python tests/VA_template_integration_test.py
-python tests/VA_gui_param_editor_test.py
+# Run all tests (about 4 min), from the repo root
+for t in tests/*_test.py; do pixi run python "$t" || echo "FAIL $t"; done
 ```
 
 ### Applying Pydantic Editor Patches

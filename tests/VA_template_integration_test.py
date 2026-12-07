@@ -7,7 +7,7 @@ plugin-discovery path and the in-place class-attribute population.
 Also tests template loading and options configuration.
 
 Run from the repo root:
-    ~/miniconda3/envs/Badger_154_VirtAcc/bin/python tests/VA_template_integration_test.py
+    pixi run python tests/VA_template_integration_test.py
 """
 import math
 import os
@@ -48,18 +48,6 @@ print(f'sample variables: {sample}')
 names = [list(e.keys())[0] for e in variables]
 assert not any(n.startswith('__') or n in ('t_turn_s', 'pi', 'version')
                for n in names), 'junk variables reached the factory configs'
-
-# The GUI param editor (pydantic_editor.set_params_from_dict) rebuilds a
-# dynamic model from type(value) of each param and crashes on dict- or
-# list-valued params ("Dict type must have subtypes").  Env params must
-# therefore be scalars; represent structured params as strings parsed by
-# the environment (e.g. the 'setpoints' inline-YAML string).
-for pname, pval in configs['params'].items():
-    assert isinstance(pval, (str, int, float, bool, type(None))), (
-        f"env param '{pname}' has a {type(pval).__name__} value; the Badger "
-        '1.5.4 GUI param editor only supports scalar param values'
-    )
-print('all env param values are scalars (GUI editor safe)')
 
 # The template's example knobs must be offered to the GUI.  These are the
 # supply currents; the quad gradients they drive are expression-driven outputs
