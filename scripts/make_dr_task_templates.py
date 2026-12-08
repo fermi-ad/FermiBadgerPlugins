@@ -181,14 +181,14 @@ HOLD = {'qx-SETPOINT': {'type': 'LessThanConstraint', 'value': 1.0e-4},
         'max(betx@^d_dkk)': {'type': 'LessThanConstraint', 'value': 11.0},
         'max(bety@^d_dkk)': {'type': 'LessThanConstraint', 'value': 13.5}}
 HOLD_TEXT = (
-    'tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);\n'
-    f'  {PHASE} within 3 deg of 1050 (35 x 30 deg; design 1051.8);\n'
-    '  ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);\n'
-    '  kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested\n'
+    'tunes within 0.01 of 9.650 / 9.735 (now 9.6489 / 9.7352);\n'
+    f'  {PHASE} within 3 deg of 1050 (35 x 30 deg; now 1051.8);\n'
+    '  ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over now: 18.1, 15.6, 2.33);\n'
+    '  kickers d_dkk* max betx < 11 m, bety < 13.5 m (now 10.2, 12.7). The 10 % is an untested\n'
     '  choice.\n')
 KNOBS_TEXT = (
     'Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;\n'
-    '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: design +- 1.5 x\n'
+    '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: now +- 1.5 x\n'
     '  the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware\n'
     '  limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The\n'
     '  margin and floors are untested choices.\n')
@@ -196,7 +196,7 @@ KNOBS_TEXT = (
 # gave +12 % in 100 steps (+5 % with the safety variant at 0.05); in 40 steps, +5 % at the
 # default length 0.25, +3 % with the safety variant, +2 % with 5 % travel limits; in 30, +2 %
 # without either. TuRBO needs a feasible start, and upper confidence bound with dispersion
-# < 0.01 m (design infeasible) found no feasible point in 34.
+# < 0.01 m (start infeasible) found no feasible point in 34.
 TURBO = {'turbo_controller': {'name': 'OptimizeTurboController', 'length': 0.05}}
 DISP = f'rms(dx@{STRAIGHTS})'
 DISP_LIMIT = 0.005  # m; an untested choice (0.010 also tried: 11.5 m in 100 steps after 100)
@@ -204,12 +204,14 @@ LI_PARAMS = {'setpoints': {'qx': 9.650, 'qy': 9.735, PHASE: 1050.0}, 'variable_l
 
 template('StraightDispersion', (
     'Goal: drive the dispersion in the straight sections toward zero with all 69 quad supplies,\n'
+    '  from the lattice as it stands ("now" below: an as-built model, fudge factors fitted to\n'
+    '  the machine, supply currents within 0.35 % of the live settings of 2026-12-04),\n'
     '  holding the tunes, the harmonic-sextupole phase advance, and the beta functions: the first\n'
     f'  of two runs. DR_LatticeImprovement, the second, needs a start below {DISP_LIMIT} m.\n'
     f'Objective: {DISP} MINIMIZE, the RMS dispersion at the 41\n'
-    '  straight-section BPMs (m; design 0.0167).\n'
+    '  straight-section BPMs (m; now 0.0167).\n'
     'Constraints: ' + HOLD_TEXT +
-    'Observable: max(betx@^d_dessa), DR_LatticeImprovement\'s objective (m; design 9.51).\n'
+    'Observable: max(betx@^d_dessa), DR_LatticeImprovement\'s objective (m; now 9.51).\n'
     + KNOBS_TEXT +
     'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window, as\n'
     '  DR_LatticeImprovement. Closed loop: 0.0057, 0.0064, and 0.0118 m in three runs of 100\n'
@@ -241,13 +243,15 @@ DISP_START = {
     'i_dqt205': 770.647, 'i_dqt303': 131.224, 'i_dqt405': 469.443, 'i_dqt606': 303.993}
 
 template('LatticeImprovement', (
-    'Goal: improve the design lattice toward the lattice author\'s goals (2026-12-04) with all 69\n'
-    '  quad supplies: a larger betx at the septum D_DESSA, holding the tunes, the harmonic-sextupole\n'
-    '  phase advance, no dispersion in the straights, and the beta functions elsewhere. The second\n'
-    '  of two runs, after DR_StraightDispersion.\n'
-    'Objective: max(betx@^d_dessa) MAXIMIZE (m; design 9.51).\n'
+    'Goal: improve the lattice as it stands ("now" below: an as-built model, fudge factors\n'
+    '  fitted to the machine, supply currents within 0.35 % of the live settings of 2026-12-04)\n'
+    '  toward the lattice author\'s goals (2026-12-04) with all 69 quad supplies: a larger betx\n'
+    '  at the septum D_DESSA, holding the tunes, the harmonic-sextupole phase advance, no\n'
+    '  dispersion in the straights, and the beta functions elsewhere. The second of two runs,\n'
+    '  after DR_StraightDispersion.\n'
+    'Objective: max(betx@^d_dessa) MAXIMIZE (m; now 9.51).\n'
     f'Constraints: RMS dispersion at the 41 straight-section BPMs ({STRAIGHTS})\n'
-    f'  < {DISP_LIMIT} m (design 0.0167): the optimizer needs a start that meets it, so run\n'
+    f'  < {DISP_LIMIT} m (now 0.0167): the optimizer needs a start that meets it, so run\n'
     '  DR_StraightDispersion first and apply its best point;\n  ' + HOLD_TEXT + KNOBS_TEXT +
     'Least squares (straight dispersion driven to zero): with the beta limits nearly hard, betx\n'
     '  at D_DESSA 12.3 m with every other goal met but qx 9.637 (not converged in 80\n'
@@ -259,10 +263,12 @@ template('LatticeImprovement', (
     'Start (simulation): machine_errors holds a DR_StraightDispersion run\'s best point (straight\n'
     '  dispersion 0.0022 m, betx at D_DESSA 10.50 m), the machine as if that point were\n'
     '  applied. Closed loop from there: 11.64 and 11.13 m in two runs of 300 steps (about 0.8 s\n'
-    '  each in simulation). Two runs in sequence from the design, 300 steps each: 11.24 m.\n'
-    '  With dispersion < 0.0175 m from the design (no first run): 10.7 m in 100 steps, 11.3 m\n'
-    '  in 300; from the design with < 0.005 m, the run fails at once (no feasible point).\n'
-    'Notes: no machine errors besides the start (the design lattice is improved).'),
+    '  each in simulation). Two runs in sequence from now, 300 steps each: 11.24 m.\n'
+    '  With dispersion < 0.0175 m from now (no first run): 10.7 m in 100 steps, 11.3 m in 300;\n'
+    '  from now with < 0.005 m, the run fails at once (no feasible point).\n'
+    'Notes: no errors added besides the start: the model already stands for the machine, so the\n'
+    '  best point is a candidate for the machine\'s own supplies, as far as the model holds. Its\n'
+    '  240 misalignment variables (LH_/LV_/LX_/LY_) are all 0 in v2026.09.29.'),
     sorted(HARDWARE), 'max(betx@^d_dessa)', maximize=True, generator=TURBO,
     windows={v: improvement_window(v) for v in sorted(HARDWARE)},
     constraints={DISP: {'type': 'LessThanConstraint', 'value': DISP_LIMIT}, **HOLD},

@@ -412,8 +412,10 @@ it to paste in.
   - [ ] Loader, before the author adds EALIGN: skip the second `USE` when the file runs one,
     import with `enable_align_errors=True`, bind `LX_`/`LH_` -> `shift_x` and `LY_`/`LV_` ->
     `shift_y` by name (checked: today the second `USE` and the missing flag drop them).
-  - [ ] Realistic errors in the DR templates (quads a few % and a few mm; sextupoles off by
-    about 2 units of chromaticity); an orbit template with quad moves as knobs.
+  - [ ] Errors in the DR templates: the lattice is already an as-built model (fudge factors
+    fitted to the machine; user, 2026-12-07), so errors added on top stand for its residual
+    mismatch, whose size only the lattice author can say (ask in the reply), not raw
+    tolerances. An orbit template with quad moves as knobs.
   - [x] Lattice-improvement template (2026-12-07): `DR_LatticeImprovement_sim`, all 69 quad
     supplies (`I_DQX` out), hardware limits through the new `variable_limits` parameter;
     maximize betx at `D_DESSA` holding tunes, phase, straight dispersion (no worse than

@@ -88,7 +88,11 @@ Notes on the templates:
   untested.
 - In the model fit, the hidden machine stands in for real measurements. A
   real-machine version would read a measured orbit response instead.
-- The lattice improvement answers the lattice author's goals (2026-12-04). Hardware
+- The lattice improvement answers the lattice author's goals (2026-12-04). The lattice is
+  an as-built model, not an ideal design (user, 2026-12-07): its fudge factors are fitted to
+  the machine, and its supply currents match the live settings of 2026-12-04 within 0.35 %
+  (its 240 misalignment variables are all 0 in v2026.09.29). So the improved settings are
+  candidates for the machine's own supplies, as far as the model holds. Hardware
   limits come from the device database (`variable_limits`): shunts 0..rating
   (20/30/50/80 A), `D:QF`/`D:QD`/`D:QSS` 0..300 A, `D:Q404` ±1200 A, `D:QT303/405/606`
   ±600 A, `D:QT205` none set (rated 2000 A). With 69 knobs, plain Bayesian optimization

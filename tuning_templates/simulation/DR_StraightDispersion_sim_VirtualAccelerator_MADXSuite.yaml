@@ -24,18 +24,20 @@ xopt_version: 3.2.1
 name: DR_StraightDispersion_sim
 description: |
   Goal: drive the dispersion in the straight sections toward zero with all 69 quad supplies,
+    from the lattice as it stands ("now" below: an as-built model, fudge factors fitted to
+    the machine, supply currents within 0.35 % of the live settings of 2026-12-04),
     holding the tunes, the harmonic-sextupole phase advance, and the beta functions: the first
     of two runs. DR_LatticeImprovement, the second, needs a start below 0.005 m.
   Objective: rms(dx@^p_d[hv]p[1-6]0[1-7]$) MINIMIZE, the RMS dispersion at the 41
-    straight-section BPMs (m; design 0.0167).
-  Constraints: tunes within 0.01 of 9.650 / 9.735 (design 9.6489 / 9.7352);
-    phase_x(m0_dsx602,m0_dsx502) within 3 deg of 1050 (35 x 30 deg; design 1051.8);
-    ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over design: 18.1, 15.6, 2.33);
-    kickers d_dkk* max betx < 11 m, bety < 13.5 m (design 10.2, 12.7). The 10 % is an untested
+    straight-section BPMs (m; now 0.0167).
+  Constraints: tunes within 0.01 of 9.650 / 9.735 (now 9.6489 / 9.7352);
+    phase_x(m0_dsx602,m0_dsx502) within 3 deg of 1050 (35 x 30 deg; now 1051.8);
+    ring max betx < 19.9 m, bety < 17.2 m, |Dx| < 2.56 m (10 % over now: 18.1, 15.6, 2.33);
+    kickers d_dkk* max betx < 11 m, bety < 13.5 m (now 10.2, 12.7). The 10 % is an untested
     choice.
-  Observable: max(betx@^d_dessa), DR_LatticeImprovement's objective (m; design 9.51).
+  Observable: max(betx@^d_dessa), DR_LatticeImprovement's objective (m; now 9.51).
   Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;
-    i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: design +- 1.5 x
+    i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: now +- 1.5 x
     the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware
     limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The
     margin and floors are untested choices.
