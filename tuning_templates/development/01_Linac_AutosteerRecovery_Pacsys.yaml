@@ -1,0 +1,245 @@
+additional_variables: []
+badger_version: 1.6.0
+constraint_formulas: {}
+critical_constraint_names: []
+description: |-
+  Development template, 2026-12-17 (TODO.md, e-log template #1), for review by the Linac experts.
+
+  Goal: bring the beam back within the 400 MeV autosteer's limits, a standing request (user).
+  The autosteer (page L8; the e-log's "Linac autosteer") moves L:D72-74TMH/V about once a
+  minute to hold six supercycle-averaged positions on its control file's targets. It fails
+  two ways: its trims drift to their limits and alarm (310044, 302991, 285341, 277976), or a
+  position leaves its tolerance and it stops (272429, 290491: L:Q2HPA). Ops recover by
+  moving the upstream MEBT trims, a long lever arm (about 12 times in two years: 270767,
+  279939, 280345, 285341, 285513, 288327, 297623, 302427, 302991, 310030, 310044).
+  Objective: AutosteerTrimLoad MINIMIZE: the worst autosteer trim's |reading - nominal| /
+    tolerance, from the trims' alarm blocks (1 = at an alarm limit; 0.46 on 2026-12-17, L:D73TMH).
+  Constraints: AutosteerPositionError < 1 (every position within tolerance of its target, so
+    the autosteer keeps running; targets: control file 148, 2026-12-17; tolerances 0.5 mm are
+    PLACEHOLDERS: the program's own are not exposed as devices). L:D7TOR within 0.5 mA of 20.5
+    (L:D7TOR-SETPOINT). Losses not worse than the 30-day 99th percentile (2026-11-17 to 12-17):
+    B:BLMV10 (400 MeV, MV1; alarming in 310044) < 186, L:DELM5 (Lambertson) < 1.0, L:TUNRAD
+    < 97, L:D7LMSM < 17.5; L:TK4RAD < 80 (a placeholder: its logger history did not read;
+    58.6-70.2 on 2026-12-17). MEBT trim bulk supplies < 7 A.
+  Variables: MEBT trims L:MUQ1H/V, L:MUQ2H/V, L:MDQ1H/V, L:MDQ2H/V, +-0.1 A around the live
+    setting (Automatic; untested: 310044 moved L:MUQ1V by 0.02 A and L:MUQ2V by 0.06 A).
+  Settling: settle_seconds 90 (the autosteer moves once a minute; its positions are supercycle
+    averages): a run of 30 steps takes about 45 minutes. Untested.
+  Observables: V:MVAUTO (1 = autosteer on), G:MVFILE (its control file), the six positions,
+    L:D7TOR, G:LINEFF, B:BLLAM0, B:BLMMV1, B:BLMQ2, B:BLM011, L:TK1RAD.
+  Notes: the autosteer must stay ON (V:MVAUTO 1); this template moves only the MEBT trims, never
+    the autosteer's own (guarded). If the control file changes, update the position targets in
+    setpoints (L:D73HPA ... L:Q2VPA).
+  Questions for the experts: the position tolerances; whether to weight the vertical plane
+    (most e-log cases are L:D73TMV); the loss caps; the step size.
+environment:
+  name: 01_Linac_Pacsys
+  params:
+    autosteer_position_tol:
+      L:D73HPA: 0.5
+      L:D73VPA: 0.5
+      L:D74HPA: 0.5
+      L:D74VPA: 0.5
+      L:Q2HPA: 0.5
+      L:Q2VPA: 0.5
+    autosteer_trim_tol:
+      L:D72TMH: 2.0
+      L:D72TMV: 2.0
+      L:D73TMH: 2.9
+      L:D73TMV: 4.0
+      L:D74TMH: 2.0
+      L:D74TMV: 2.0
+    debug: false
+    sample_events:
+      B:BOOEFF: '@e,1f,e,0'
+      default: '@e,52,e,0'
+    setpoints:
+      L:D72TMH: -1.007
+      L:D72TMV: 0.7129
+      L:D73HPA: 1.209
+      L:D73TMH: 0.0006
+      L:D73TMV: 0.0
+      L:D73VPA: -0.52
+      L:D74HPA: 0.284
+      L:D74TMH: 1.62
+      L:D74TMV: -0.5261
+      L:D74VPA: 2.87
+      L:D7TOR: 20.5
+      L:Q2HPA: 0.383
+      L:Q2VPA: 16.32
+      defaults: null
+    settings_role: ril_tuning
+    settle_seconds: 90.0
+formulas: {}
+generator:
+  max_travel_distances: null
+  name: expected_improvement
+  numerical_optimizer:
+    discrete_max_batch_size: 2048
+    discrete_max_choices: 4096
+    max_iter: 2000
+    max_time: 5.0
+    mixed_max_discrete_configurations: 512
+    n_restarts: 20
+    name: LBFGS
+  turbo_controller:
+    failure_tolerance: 6
+    length: 0.021475
+    length_max: 2.0
+    length_min: 0.007813
+    name: SafetyTurboController
+    restrict_model_data: true
+    scale_factor: 1.25
+    success_tolerance: 6
+initial_point_actions:
+- type: add_curr
+- config:
+    fraction: 0.1
+    method: 0
+    n_points: 3
+  type: add_rand
+name: 01_Linac_AutosteerRecovery_Pacsys
+observable_formulas: {}
+relative_to_current: true
+vocs:
+  constants: {}
+  constraints:
+    AutosteerPositionError:
+      dtype: null
+      type: LessThanConstraint
+      value: 1.0
+    B:BLMV10:
+      dtype: null
+      type: LessThanConstraint
+      value: 186.0
+    BulkPS_MEBTQ1trims:
+      dtype: null
+      type: LessThanConstraint
+      value: 7.0
+    BulkPS_MEBTQ2trims:
+      dtype: null
+      type: LessThanConstraint
+      value: 7.0
+    L:D7LMSM:
+      dtype: null
+      type: LessThanConstraint
+      value: 17.5
+    L:D7TOR-SETPOINT:
+      dtype: null
+      type: LessThanConstraint
+      value: 0.25
+    L:DELM5:
+      dtype: null
+      type: LessThanConstraint
+      value: 1.0
+    L:TK4RAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 80.0
+    L:TUNRAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 97.0
+  objectives:
+    AutosteerTrimLoad:
+      dtype: null
+      type: MinimizeObjective
+  observables:
+  - V:MVAUTO
+  - G:MVFILE
+  - L:D73HPA
+  - L:D73VPA
+  - L:D74HPA
+  - L:D74VPA
+  - L:Q2HPA
+  - L:Q2VPA
+  - L:D7TOR
+  - G:LINEFF
+  - B:BLLAM0
+  - B:BLMMV1
+  - B:BLMQ2
+  - B:BLM011
+  - L:TK1RAD
+  variables:
+    L:MDQ1H:
+      default_value: null
+      domain:
+      - 0.1504
+      - 0.3504
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ1V:
+      default_value: null
+      domain:
+      - 0.0007
+      - 0.2007
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ2H:
+      default_value: null
+      domain:
+      - -0.2722
+      - -0.0722
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ2V:
+      default_value: null
+      domain:
+      - 0.1408
+      - 0.3408
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ1H:
+      default_value: null
+      domain:
+      - -1.35
+      - -1.15
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ1V:
+      default_value: null
+      domain:
+      - -3.108
+      - -2.908
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ2H:
+      default_value: null
+      domain:
+      - 1.404
+      - 1.604
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ2V:
+      default_value: null
+      domain:
+      - 0.936
+      - 1.136
+      dtype: null
+      type: ContinuousVariable
+vrange_limit_options:
+  L:MDQ1H:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MDQ1V:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MDQ2H:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MDQ2V:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MUQ1H:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MUQ1V:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MUQ2H:
+    delta: 0.1
+    limit_option_idx: 2
+  L:MUQ2V:
+    delta: 0.1
+    limit_option_idx: 2
+xopt_version: 3.2.2

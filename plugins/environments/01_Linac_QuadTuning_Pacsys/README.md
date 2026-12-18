@@ -5,8 +5,11 @@ writes ACNET through pacsys.
 
 ## What it can tune (variables)
 
-- Drift-tube Linac quads `L:Q01` ... `L:Q44` (45 to 185 A).
-- Side-coupled Linac quad supplies `L:QPS501` ... `L:QPS513` (60 to 200 A). `L:QPS508` runs on an isolation transformer after a failure: do not push it high.
+- High-energy (side-coupled) Linac module quads `L:Q01` ... `L:Q44`: modules M0 to M4, four
+  each (ACNET "M0 Q1 PEAK CURRENT" ... "M4 Q4 PEAK CURRENT"; 45 to 185 A).
+- Drift-tube Linac Tank 5 quad supplies `L:QPS501` ... `L:QPS513` (ACNET "TK5 QPS 01 - DTL 1"
+  ... "TK5 QPS 13 - DTL 23"; some drive one drift-tube quad, some two; 60 to 200 A).
+  `L:QPS508` (DTL 13, 14) runs on an isolation transformer after a failure: do not push it high.
 
 ## What it can read (objectives, constraints, observables)
 

@@ -7,10 +7,10 @@ values at the start of the run. It reads and writes ACNET through pacsys.
 ## What it can tune (variables)
 
 - `L:V5QSET`: tank 5 phase setting.
-- `L:CDPHAS,L:LDPADJ,tol2@0.1` and `L:C7PHAS,L:L7PADJ,tol3@0.45`: cavity phases as read/set pairs. The second device is written; the first is read back until it settles within the tolerance (`tolN@T`).
+- `L:CDPHAS,L:LDPADJ,tol3@1.5` and `L:C7PHAS,L:L7PADJ,tol3@1.0`: cavity phases as read/set pairs. The second device (the phase setpoint) is written, and its setting is the variable's value; the first (the measured phase, on another scale: `L:C7PHAS` sits about 78 deg above `L:L7PADJ`) is read until 3 readings lie within the tolerance (`tolN@T`, the readings' spread at rest).
 
-The phases wrap at 360 degrees; their limits are declared two periods wide
-(0 to 720) so a phase can move through the wrap.
+The phases wrap at 360 degrees; their limits are one period (0 to 360), inside the
+setpoints' database limits; a window near 0 or 360 is clipped there.
 
 ## What it can read (objectives, constraints, observables)
 

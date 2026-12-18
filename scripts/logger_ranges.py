@@ -12,6 +12,11 @@ each day's values are first moved by whole periods to within half a period of th
 circular mean, and the span's quantiles and extremes to within half a period of the
 span's, so a phase near the wrap is not split into two far-apart groups.
 
+Off states (--off L:Q23.SETTING): a setting that reads about 0 while its supply or station
+is off (shutdowns, trips) would put p1 near 0; for such a device, samples with |value| below
+OFF_REL x |span median| are dropped before the span's quantiles, and their share is reported
+(off_fraction). Not for trims, whose 0 is a working value. OFF_REL is an untested choice.
+
 ranges.csv, per device: days with data, min, p0.5, p1, p50, p99, p99.5, max over the
 span, the days on which the value changed (settings: how often it is tuned), the median
 share of a day's readings that differ from the one before (change_fraction: near 1, a
@@ -39,6 +44,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "plugins"))
 from periodic import unwrap as wrap  # noqa: E402  value moved to within period/2 of ref
 
 SAMPLE = 500  # readings kept per device-day for the span's quantiles
+OFF_REL = 0.2  # --off devices: |value| below this share of the median is an off state
 
 
 def circular_mean(v, period):
@@ -96,6 +102,8 @@ def main():
     ap.add_argument("--out", default="logs/logger_ranges")
     ap.add_argument("--period", action="append", default=[], metavar="DEVICE=P",
                     help="a periodic device and its period (repeatable)")
+    ap.add_argument("--off", action="append", default=[], metavar="DEVICE",
+                    help="a device that reads about 0 when off: drop those samples (repeatable)")
     a = ap.parse_args()
     periods = {k: float(v) for k, v in (x.split("=") for x in a.period)}
     os.makedirs(a.out, exist_ok=True)
@@ -134,6 +142,10 @@ def main():
             rows.append({"device": d, "days": 0})
             continue
         lo_x, hi_x = c["min"].to_numpy(float), c["max"].to_numpy(float)
+        off = 0.0
+        if d in a.off:
+            on = np.abs(sample) >= OFF_REL * abs(np.median(sample))
+            off, sample = 1 - on.mean(), sample[on]
         if d in periods:  # into one branch, around the span's circular mean
             ref, period = circular_mean(sample, periods[d]), periods[d]
             sample = wrap(sample, ref, period)
@@ -143,7 +155,7 @@ def main():
                      "p50": med, "p99": p99, "p99.5": hi, "max": hi_x.max(),
                      "change_days": int((c["changes"] > 0).sum()),
                      "change_fraction": float((c["changes"] / c["n"]).median()),
-                     "last": c.sort_values("day")["last"].iloc[-1]})
+                     "off_fraction": off, "last": c.sort_values("day")["last"].iloc[-1]})
     table = pd.DataFrame(rows)
     table.to_csv(os.path.join(a.out, "ranges.csv"), index=False)
     print(table.to_string(index=False))

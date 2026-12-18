@@ -43,7 +43,7 @@ description: |
   volts, the top three source parameters for L:D7TOR (docs/ril-source-context.md). On
   source B, tick the L:B ones instead.
 environment:
-  name: 01_Linac_RIL_tuning_Pacsys
+  name: 01_Linac_Pacsys
   params:
     debug: false
     mults:
@@ -347,7 +347,7 @@ vrange_hard_limit:
   - 100.0
   - 300.0
   L:RFQPAH:
-  - 170.0
+  - 145.0
   - 225.0
   L:V5QSET:
   - -40.0

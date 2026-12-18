@@ -84,10 +84,15 @@ def main():
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
 
     sys.path.insert(0, "plugins")
-    env = importlib.import_module("environments.01_Linac_RIL_tuning_Pacsys").Environment
+    env = importlib.import_module("environments.01_Linac_Pacsys").Environment
     fb = FakeBackend()
     for d, (lo, hi) in env.variables.items():
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
+        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
+            read, setting = d.split(",")[:2]
+            drfs = (read, f"{setting}.SETTING")
+        else:
+            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
+        for drf in drfs:
             fb.set_reading(drf, (lo + hi) / 2)
     for d in env.observables:
         if ":" in d:

@@ -13,13 +13,13 @@ constraint_risk_tolerance (xopt-3.2.2-constraint-risk-tolerance.patch).
   routine composed from it carries it on (so Save as and run archives keep it); a past
   run reopened (refresh_ui, as History does) shows its tolerances again.
 
-development/01_Linac_RIL_tuning_Pacsys.yaml with every device read mid-range from a
+development/01_Linac_RILTuning_Pacsys.yaml with every device read mid-range from a
 pacsys FakeBackend: nothing reaches ACNET.
 
 Run from the repo root:
     pixi run python tests/constraint_risk_tolerance_gui_test.py
 """
-TEMPLATE = "tuning_templates/development/01_Linac_RIL_tuning_Pacsys.yaml"
+TEMPLATE = "tuning_templates/development/01_Linac_RILTuning_Pacsys.yaml"
 
 
 def stop_workers():
@@ -57,10 +57,15 @@ def main():
     from badger.gui.windows.main_window import BadgerMainWindow
 
     sys.path.insert(0, "plugins")
-    env = importlib.import_module("environments.01_Linac_RIL_tuning_Pacsys").Environment
+    env = importlib.import_module("environments.01_Linac_Pacsys").Environment
     fb = FakeBackend()
     for d, (lo, hi) in env.variables.items():
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
+        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
+            read, setting = d.split(",")[:2]
+            drfs = (read, f"{setting}.SETTING")
+        else:
+            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
+        for drf in drfs:
             fb.set_reading(drf, (lo + hi) / 2)
     pacsys.get_many = fb.get_many
 

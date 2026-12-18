@@ -1,13 +1,34 @@
-# The operations environment for RIL tuning. Its conventions (mults, BulkPS, periodic devices,
+# The Linac's environment, from the ion sources to the 400 MeV line, and the operations
+# environment for RIL tuning (enlarged and renamed from 01_Linac_RIL_tuning_Pacsys 2026-12-17).
+# Its conventions (mults, BulkPS, periodic devices,
 # -SETPOINT observables, averaging, computed observables) are explained in
 # docs/developer-guide.md; new environments start from ZZ_Archetype_Pacsys instead.
+#
+# Devices: devices.csv beside this file, built by scripts/make_linac_devices.py from the
+# fermi-ad/ad-tools Linac and 400 MeV line catalogs, the device database, 90 days of logged
+# settings, and the Booster table for shared devices; the devices set by hand before the table
+# keep their ranges (range_source hand). docs/linac-environment.md has the sources and rules.
+#
+# SAFETY: settings another loop also writes (devices.csv column auto_written: the autosteer
+# trims L:D01, D02, D04, D72-D74 TMH/V) are refused unless allow_auto_written names them, the
+# hardware owner's sign-off (user, 2026-12-17: today's devices included). Mult members are
+# checked after the mult is expanded.
+#
+# Read/set pairs: the cavity and tank phases are variables named "READING,SETTING,tolN@T"
+# (written to the setpoint, settled on the measured phase; BasicPacsysInterface).
+# Tied settings (TIED): L:RFBPAN is written with L:RFBPAH, or the buncher regulator misbehaves.
+import csv
+import os
+import time
+
 from badger import environment
 from badger.errors import BadgerNoInterfaceError
-from typing import Dict
+from typing import Dict, List
 from periodic import unwrap
 from supply_limits import (BulkPSLimits, OBSERVABLE_PREFIX as BULK_PS_PREFIX, bulk_ps_observable,
                            bulk_ps_observables, clip_to_bulk_ps_limits)
 from mults import Mult, expand_mults, is_mult, mult_name, mult_members, OOB_PREFIX
+from device_table import load
 from pydantic import AliasChoices, Field, PrivateAttr
 
 # Bulk power supplies: each feeds a few trims and trips off if they draw too much
@@ -43,88 +64,33 @@ _CONTEXT = {
     "L:BEXTV.READING": [-33.28, -33.11],
 }
 
+_TABLE = os.path.join(os.path.dirname(__file__), "devices.csv")
+_VARIABLES, _OBSERVABLES, _GUARDED = load(_TABLE)
+with open(_TABLE, newline="") as _f:  # phases, settings and readings: {device: period}
+    _PERIODIC = {r["device"]: float(r["period"]) for r in csv.DictReader(_f) if r.get("period")}
+# {follower: (leader, offset)}: a write to either writes both, follower = leader + offset.
+# L:RFBPAN (nominally the decommissioned NTF beam's buncher phase) must match L:RFBPAH for the
+# buncher regulator to work (user, 2026-12-17: something broke; they used to be independent).
+# Operators kept it 0.3-0.5 deg above (27 settled states, 2026-11-17 to 12-16); 0.0 is the
+# user's "same value": change the offset here if the regulator wants the operators' 0.4.
+TIED = {"L:RFBPAN": ("L:RFBPAH", 0.0)}
+
 
 class Environment(environment.Environment):
-    name = "01_Linac_RIL_tuning_Pacsys"
+    name = "01_Linac_Pacsys"
     variables = { # Also may be taken as Observables
-        "L:ATRMHU": [-4.0, 4.0],
-        "L:ATRMVU": [-4.0, 4.0],
-        "L:ATRMHD": [-4.0, 4.0],
-        "L:ATRMVD": [-4.0, 4.0],
-        "L:LTRMH" : [-4.0, 4.0],
-        "L:LTRMV" : [-4.0, 4.0],
-
-        "L:ASOL" : [300.0, 500],
-        "L:LSOL" : [300.0, 500],
-
-        "L:BTRMHU": [-4.0, 4.0],
-        "L:BTRMVU": [-4.0, 4.0],
-        "L:BTRMHD": [-4.0, 4.0],
-        "L:BTRMVD": [-4.0, 4.0],
-
-        "L:BSOL" : [300.0, 500],
-
-        "L:MUQ1" : [ 250.0, 300.0],
-        "L:MUQ2" : [ 225.0, 275.0],
-        "L:MDQ1" : [ 200.0, 250.0],
-        "L:MDQ2" : [ 150.0, 180.0],
+        **_VARIABLES,
         # Mults (console-style knobs): integer step count in the knob's range; each member quad is
         # written as as_found + coefficient * step * steps (see mults).
         "mult:MUQ": [-10, 10],
         "mult:MDQ": [-10, 10],
-
-
-        "L:MUQ1H" : [-4.0, 4.0],
-        "L:MUQ1V" : [-4.0, 4.0],
-
-        "L:MUQ2H" : [-4.0, 4.0],
-        "L:MUQ2V" : [-4.0, 4.0],
-
-        "L:MDQ1H" : [-4.0, 4.0],
-        "L:MDQ1V" : [-4.0, 4.0],
-
-        "L:MDQ2H" : [-4.0, 4.0],
-        "L:MDQ2V" : [-4.0, 4.0],
-
-        # RF phases. Periodic (see periodic_devices below) but with deliberate operating limits,
-        # so the bounds stay tight rather than two periods wide. L:RFQPAH widened from 185 on
-        # 2026-11-24 (user): set to 183.5 during the 11-19..23 downtime; 90 days of logged
-        # settings span 173.2-219.4.
-        "L:RFQPAH" : [ 170.0, 225.0],
-        "L:RFBPAH" : [ 100.0, 300.0],
-        "L:V5QSET": [-40.0, -30.0],
-
-        "L:D72TMH": [-4.5, 4.0],
-        "L:D72TMV": [-4.5, 4.0],
-        "L:D73TMH": [-4.5, 4.0],
-        "L:D73TMV": [-4.5, 4.0],
-        "L:D74TMH": [-4.5, 4.0],
-        "L:D74TMV": [-4.5, 4.0],
-
         **_CONTEXT,
     }
     observables = [ # Also used as Constraints and Observables
-        "L:TUNRAD",
-        "L:TK1RAD", "L:TK4RAD", "L:D7LMSM",
-        "G:LINEFF",
-        "L:ATOR", "L:BTOR" ,"L:TO1IN", "L:TO3IN","L:TO5OUT" ,"L:D7TOR",
-        "B:BLMLAM", "B:BLMQ3",
-        "B:BLMS06", "B:BLMS13", "B:BLM125",
-        "B:BOOEFF", "B:BLM011",
-        
+        *_OBSERVABLES,
         "L:D73BPV-SETPOINT", "L:D74BPV-SETPOINT", "B:VPQ2-SETPOINT", # for the live data.
-        "L:D73VPA", "L:D74VPA", "L:Q2VPA", # for integrated data, updated each SC.
-
-        "L:DELM18", "L:D00LM", "L:D0VLM",
-        "L:D11LM", "L:D12LM", "L:D13LM", "L:D14LM",
-        "L:D21LM", "L:D22LM", "L:D23LM", "L:D24LM",
-        "L:D31LM", "L:D32LM", "L:D33LM", "L:D34LM",
-        "L:D41LM", "L:D42LM", "L:D43LM", "L:D44LM",
-        "L:D51LM", "L:D52LM", "L:D53LM", "L:D54LM",
-        "L:D61LM", "L:D62LM", "L:D63LM", "L:D64LM",
-        "L:D71LM", "L:D72LM", "L:D73LM", "L:D74LM",
-        "L:DELM15", "L:DELM13", "L:DELM1", "L:DELM12", "L:DELM11", "L:DELM5", "L:DELM6", "L:DELM7",
-        "L:DELM8", "L:DELM2", "L:DELM3", "L:DELM9", "L:DELM4",
+        "L:D7TOR-SETPOINT",  # throughput held near a target (Tank 4 quad template)
+        "AutosteerTrimLoad", "AutosteerPositionError",  # the 400 MeV autosteer (see below)
         "VTrajError_SumSqBPM_calc", 
         "W_SumLosses", 
         "DummySumSq",
@@ -140,10 +106,15 @@ class Environment(environment.Environment):
     # needs a streaming sample event, not @i). Costs N cycles per evaluation; smoother objectives.
     average_events: Dict[str, int] = {'default': 1}
     settings_role: str = 'ril_tuning_fake'
+    allow_auto_written: List[str] = []  # SAFETY: see the module comment
+    # seconds to wait after each write before the readings are taken: for a loop that answers
+    # slowly (the 400 MeV autosteer moves its trims about once a minute). 0: no wait.
+    settle_seconds: float = 0.0
     debug:         bool= False
     # {reading device: period} for phase-like devices, in the device's own units.
     # Renamed from 'periods' 2026-11-05; the old name still loads (saved templates, past runs).
-    periodic_devices: Dict[str, float] = Field({'L:RFQPAH': 360.0, 'L:RFBPAH': 360.0, 'L:V5QSET': 360.0},
+    periodic_devices: Dict[str, float] = Field({'L:RFQPAH': 360.0, 'L:RFBPAH': 360.0, 'L:RFBPAN': 360.0,
+                                                'L:V5QSET': 360.0, **_PERIODIC},
         validation_alias=AliasChoices('periodic_devices', 'periods'))
     # Bulk power supplies (see _BULK_PS above). set_variables clips the largest current in a
     # budget toward zero to stay under its limit; each budget is also an observable.
@@ -158,6 +129,18 @@ class Environment(environment.Environment):
     _as_found:   dict = PrivateAttr(default_factory=dict)   # member settings at first touch of a mult (run start)
     _mult_steps: dict = PrivateAttr(default_factory=dict)   # {name: int} last step count applied
     _mult_oob:   dict = PrivateAttr(default_factory=dict)   # {name: lost fraction} from the last step
+    # The 400 MeV autosteer (page L8; the e-log's "Linac autosteer"): about once a minute it moves
+    # its trims L:D72-74TM* to hold six supercycle-averaged positions on their targets, and
+    # stops when a position is out of its tolerance (e-log 272429, 290491).
+    # AutosteerTrimLoad: the worst trim's |reading - nominal| / tolerance (1 = at its alarm
+    # limit; nominal in setpoints, tolerance here; both from the trims' alarm blocks, 2026-12-17).
+    # AutosteerPositionError: the worst position's |reading - target| / tolerance (targets in
+    # setpoints: the control file's, 148 on 2026-12-17; tolerances: PLACEHOLDERS, 0.5 mm: the
+    # program's own are not exposed as devices; ask its keeper).
+    autosteer_trim_tol: Dict[str, float] = {'L:D72TMH': 2.0, 'L:D72TMV': 2.0, 'L:D73TMH': 2.9,
+                                            'L:D73TMV': 4.0, 'L:D74TMH': 2.0, 'L:D74TMV': 2.0}
+    autosteer_position_tol: Dict[str, float] = {'L:D73HPA': 0.5, 'L:D73VPA': 0.5, 'L:D74HPA': 0.5,
+                                                'L:D74VPA': 0.5, 'L:Q2HPA': 0.5, 'L:Q2VPA': 0.5}
     #setpoints:     Dict[str, float] = {'defaults': None}
     setpoints:     Dict[str, float | None] = {'defaults': None,
                            'L:D73BPH':  1.2,
@@ -165,7 +148,13 @@ class Environment(environment.Environment):
                            'L:D74BPH':  0.341,
                            'L:D74BPV': -1.7,
                            'B:HPQ2':    1.348,
-                           'B:VPQ2':  16.2}
+                           'B:VPQ2':  16.2,
+                           # the autosteer's trims' nominal (alarm blocks) and positions' targets
+                           # (control file 148), 2026-12-17: see autosteer_trim_tol
+                           'L:D72TMH': -1.007, 'L:D72TMV': 0.7129, 'L:D73TMH': 0.0006,
+                           'L:D73TMV': 0.0, 'L:D74TMH': 1.62, 'L:D74TMV': -0.5261,
+                           'L:D73HPA': 1.209, 'L:D73VPA': -0.520, 'L:D74HPA': 0.284,
+                           'L:D74VPA': 2.87, 'L:Q2HPA': 0.383, 'L:Q2VPA': 16.32}
     w_sumsq:       Dict[str, float] = {"L:DELM18": 1., "L:D00LM": 1., "L:D0VLM": 1.,
                            "L:D11LM": 1., "L:D12LM": 1., "L:D13LM": 1., "L:D14LM": 1.,
                            "L:D21LM": 1., "L:D22LM": 1., "L:D23LM": 1., "L:D24LM": 1.,
@@ -221,11 +210,29 @@ class Environment(environment.Environment):
                                                         self._as_found, self.variables)
             self._mult_steps.update(steps)
             self._mult_oob.update(oob)
+        settable_devices = dict(settable_devices)
+        for follower, (leader, offset) in TIED.items():
+            if follower in settable_devices and leader in settable_devices:
+                raise RuntimeError(f"{follower} is written with {leader} (same value); select "
+                                   "only one of them in the variable table.")
+            if leader in settable_devices:
+                settable_devices[follower] = settable_devices[leader] + offset
+            elif follower in settable_devices:
+                settable_devices[leader] = settable_devices[follower] - offset
+        refused = sorted((set(settable_devices) & set(_GUARDED)) - set(self.allow_auto_written))
+        if refused and self.settings_role != "nosettings":
+            # RuntimeError, not BadgerError: that one opens a Qt dialog, which a run worker lacks
+            raise RuntimeError(f"{', '.join(refused)}: also written by another loop (autosteer, "
+                               "autotune, or regulation); Badger may not write them until the "
+                               "template's allow_auto_written names them (the hardware owner's "
+                               "sign-off).")
         settable_devices = clip_to_bulk_ps_limits(settable_devices, self.BulkPS_Limit,
                                                  lambda devs: self.interface.get_settings(devs, debug=self.debug))
         # Interface BasicPacsysInterface handles (read,set) pairs and optional tolerances.
         self.interface.set_values(settable_devices, settings_role=self.settings_role,
                                   periods=self.periodic_devices, debug=self.debug)
+        if self.settle_seconds > 0 and self.settings_role != "nosettings":
+            time.sleep(self.settle_seconds)
 
     def get_observables(self, observable_names: list[str]) -> dict:        
         if not self.interface:
@@ -236,6 +243,13 @@ class Environment(environment.Environment):
         if 'VTrajError_SumSqBPM_calc' in observable_names: # Ensure the inputs to the calc will be read
             for input_dev in ["L:D73BPV-SETPOINT", "L:D74BPV-SETPOINT", "B:VPQ2-SETPOINT"]:
                 if not input_dev in observable_names: observable_names.append(input_dev)
+
+        autosteer = {'AutosteerTrimLoad': self.autosteer_trim_tol,
+                     'AutosteerPositionError': self.autosteer_position_tol}
+        for calc, tols in autosteer.items():  # computed below from -SETPOINT errors
+            if calc in observable_names:
+                observable_names.remove(calc)
+                observable_names += [f'{d}-SETPOINT' for d in tols if f'{d}-SETPOINT' not in observable_names]
 
         if 'W_SumLosses' in observable_names: # Ensure the inputs to the calc will be read
             for input_dev in list(self.w_sumsq.keys()):
@@ -272,6 +286,9 @@ class Environment(environment.Environment):
                 if dev_read not in result.keys(): print (f'Unable to find {dev_read} among the read-back results: {list(result.keys())}')
                 sumsq += pow(weight * (1.0+result[dev_read]), 2.0) # Add unity, then scale by the weight, then square and add to the sum.
             result['W_SumLosses'] = sumsq
+        for calc, tols in autosteer.items():  # the worst |reading - setpoint| / tolerance
+            if calc in requested:
+                result[calc] = max(result[f'{d}-SETPOINT'] ** 0.5 / tol for d, tol in tols.items())
         for name in bulk_ps_names:
             result[name] = bulk_ps_observable(self.BulkPS_Limit, name,
                                               lambda devs: self.interface.get_settings(devs, debug=self.debug))

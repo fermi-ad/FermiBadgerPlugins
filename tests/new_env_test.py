@@ -29,7 +29,7 @@ try:
         assert r.returncode and 'does not follow' in r.stderr, (bad, r.stderr)
     assert not ENV.exists()
 
-    for src in ('01_Linac_RIL_tuning_Pacsys', '01_Linac_EnergyStabilization_Pacsys'):
+    for src in ('01_Linac_Pacsys', '01_Linac_EnergyStabilization_Pacsys'):
         r = run(NEW, '--from', src, '--no-check')
         assert r.returncode == 0, r.stderr
         init, cfg, tpl = (ENV / '__init__.py').read_text(), (ENV / 'configs.yaml').read_text(), TEMPLATE.read_text()

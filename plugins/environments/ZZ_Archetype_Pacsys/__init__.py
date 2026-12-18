@@ -7,7 +7,6 @@
 # END ARCHETYPE-ONLY
 # Each feature here is explained in docs/developer-guide.md, "Conventions in the code
 # you copied". Swap the devices for yours, and delete what you don't need.
-import re
 from typing import Dict
 
 import numpy as np
@@ -23,8 +22,6 @@ from supply_limits import (BulkPSLimits, OBSERVABLE_PREFIX as BULK_PS_PREFIX, bu
                            bulk_ps_observables, clip_to_bulk_ps_limits)
 from mults import Mult, expand_mults, is_mult, mult_name, mult_members, OOB_PREFIX
 
-# 'READ,SET' or 'READ,SET,tolN@T': a read/set pair (see the interface)
-_PAIR = re.compile(r'^.:.+,.:.+')
 
 # Bulk power supplies: trims fed by one supply, which trips if they draw too much together.
 # Either 'limit' (sum of |I|) or 'positive' and 'negative' (each sign's sum), in amps.
@@ -63,10 +60,11 @@ class Environment(environment.Environment):
         "mult:MUQ": [-10, 10],
         # A periodic plain device with tight operating limits (see periodic_devices).
         "L:RFQPAH": [185.0, 225.0],
-        # A settle triplet: read L:CDPHAS, set L:LDPADJ, then wait until 2 readings agree
-        # within 0.1. Periodic and free-running, so declared two periods wide.
-        # (A bare pair 'READ,SET' also works, but its reading is never verified.)
-        "L:CDPHAS,L:LDPADJ,tol2@0.1": [0.0, 720.0],
+        # A settle triplet: set L:LDPADJ, then wait until 3 readings of L:CDPHAS agree
+        # within 1.5 (deg: the 99th percentile of their spread at rest, 2026-12-17). Its value
+        # is L:LDPADJ's setting. Periodic: one period, inside L:LDPADJ's database limits
+        # (0-450). (A bare pair 'READ,SET' also works, but its reading is never verified.)
+        "L:CDPHAS,L:LDPADJ,tol3@1.5": [0.0, 360.0],
     }
     # Observables: any of these can be an objective, a constraint, or recorded.
     observables = [
@@ -138,17 +136,15 @@ class Environment(environment.Environment):
         if not self.interface:
             raise BadgerNoInterfaceError
         mult_vars = [n for n in variable_names if is_mult(n)]
-        pairs = [n for n in variable_names if _PAIR.fullmatch(n)]
-        plain = [n for n in variable_names if n not in mult_vars and n not in pairs]
+        devices = [n for n in variable_names if n not in mult_vars]
         self._capture_as_found(mult_vars)
         values = {n: float(self._mult_steps.get(mult_name(n), 0)) for n in mult_vars}
-        if plain:   # a plain device's value is its SETTING
-            values.update(self._settings(plain))
-        if pairs:   # a pair's value is its live READING (the first name)
-            values.update(self.interface.get_values(pairs, periods=self.periodic_devices, debug=self.debug))
+        if devices:  # a device's value is its SETTING; a pair's, its setting device's (the
+            # second name): its reading may be on another scale (L:C7PHAS ~78 deg above L:L7PADJ)
+            values.update(self._settings(devices))
         # A periodic value may arrive on another branch (-179 for 181): move it to the
         # branch nearest the middle of the hard limits.
-        for name in plain + pairs:
+        for name in devices:
             reading = name.split(',')[0]
             if reading in self.periodic_devices:
                 lo, hi = self.variables[name]

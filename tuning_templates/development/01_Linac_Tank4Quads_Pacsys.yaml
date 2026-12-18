@@ -1,0 +1,183 @@
+additional_variables: []
+badger_version: 1.6.0
+constraint_formulas: {}
+critical_constraint_names: []
+description: |
+  Development template, 2026-12-17 (TODO.md, e-log template #3).
+
+  Goal: lower the Tank 4 losses after the DTL22 short. DTL22 was bypassed on 2026-11-19
+  (e-log 308101) and its supply L:QPS412 now drives DTL21 alone; the nearby quads were
+  retuned by hand that night (QPS408 132 -> 99, 409 140 -> 113, 410 137 -> 115, 411 131 -> 155,
+  412 145 -> 68, 413 138 -> 166 A, and L:V5QSET) and again after each 750 keV collimator cut
+  (308849, 2026-11-30: 410, 412; 309687, 2026-12-09). L:TK4RAD integrates, so the tune shifts
+  with rep rate and pulse length (308101): rerun when either changes.
+  Objective: L:TK4RAD MINIMIZE.
+  Constraints: L:D7TOR-SETPOINT < 0.25, i.e. L:D7TOR within 0.5 mA of its target in the
+    environment params (setpoints, L:D7TOR: set it to the intensity Booster agreed, 20.5 here):
+    on 2026-11-30 a retune that raised L:D7TOR was not wanted. L:D7LMSM < 18 (as in
+    01_Linac_LossObjective_RIL_tuning).
+  Variables: Tank 4 quad supplies L:QPS408-L:QPS414 (TK4 QPS 08-14, DTL 13-26; the ones moved
+    in 308101 and 308849, whose page plotted L:D7TOR, L:D7LMSM, G:LINEFF and L:TK4RAD vs.
+    L:QPS414), and the tank 5 phase L:V5QSET. L:QPS401-417 are all in the environment.
+  Windows: +-5 A on the quads, +-0.5 deg on L:V5QSET, around the live setting at load
+    (Automatic); untested, from the size of the 2026-11-30 moves (3-5 A).
+  Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
+    losses on 2026-11-19 (L:DELM2, L:DELM3, L:DELM4). L:TO4OUT and L:TO5OUT read about 0
+    (2026-11-19 and 30): no Tank 4 transmission.
+  Notes: readbacks of some supplies differ from their settings (2026-12-17: QPS411 165.9 A
+    set, 176.0 read; QPS413 168.3 set, 182.4 read); Badger moves and checks the setting. The settings role must cover
+    L:QPS4xx: ril_tuning covers L:V5QSET; whether it covers the quad supplies is unconfirmed
+    (01_Linac_QuadTuning_Pacsys writes L:QPS5xx as linac_quads). A refused write stops the run.
+environment:
+  name: 01_Linac_Pacsys
+  params:
+    debug: false
+    periodic_devices:
+      L:RFBPAH: 360.0
+      L:RFQPAH: 360.0
+      L:V5QSET: 360.0
+    sample_events:
+      default: '@e,52,e,0'
+    setpoints:
+      L:D7TOR: 20.5
+      defaults: null
+    settings_role: ril_tuning
+formulas: {}
+generator:
+  max_travel_distances: null
+  name: expected_improvement
+  numerical_optimizer:
+    discrete_max_batch_size: 2048
+    discrete_max_choices: 4096
+    max_iter: 2000
+    max_time: 5.0
+    mixed_max_discrete_configurations: 512
+    n_restarts: 20
+    name: LBFGS
+  turbo_controller:
+    failure_tolerance: 6
+    length: 0.021475
+    length_max: 2.0
+    length_min: 0.007813
+    name: SafetyTurboController
+    restrict_model_data: true
+    scale_factor: 1.25
+    success_tolerance: 6
+initial_point_actions:
+- type: add_curr
+- config:
+    fraction: 0.1
+    method: 0
+    n_points: 3
+  type: add_rand
+name: 01_Linac_Tank4Quads_Pacsys
+observable_formulas: {}
+relative_to_current: true
+vocs:
+  constants: {}
+  constraints:
+    L:D7LMSM:
+      dtype: null
+      type: LessThanConstraint
+      value: 18.0
+    L:D7TOR-SETPOINT:
+      dtype: null
+      type: LessThanConstraint
+      value: 0.25
+  objectives:
+    L:TK4RAD:
+      dtype: null
+      type: MinimizeObjective
+  observables:
+  - L:D7TOR
+  - L:D7LMSM
+  - G:LINEFF
+  - L:TO4IN
+  - L:TK1RAD
+  - L:TUNRAD
+  - L:DELM2
+  - L:DELM3
+  - L:DELM4
+  variables:
+    L:QPS408:
+      default_value: null
+      domain:
+      - 67.27
+      - 77.27
+      dtype: null
+      type: ContinuousVariable
+    L:QPS409:
+      default_value: null
+      domain:
+      - 123.7
+      - 133.7
+      dtype: null
+      type: ContinuousVariable
+    L:QPS410:
+      default_value: null
+      domain:
+      - 105.5
+      - 115.5
+      dtype: null
+      type: ContinuousVariable
+    L:QPS411:
+      default_value: null
+      domain:
+      - 160.9
+      - 170.9
+      dtype: null
+      type: ContinuousVariable
+    L:QPS412:
+      default_value: null
+      domain:
+      - 96.8
+      - 106.8
+      dtype: null
+      type: ContinuousVariable
+    L:QPS413:
+      default_value: null
+      domain:
+      - 163.3
+      - 173.3
+      dtype: null
+      type: ContinuousVariable
+    L:QPS414:
+      default_value: null
+      domain:
+      - 137.2
+      - 147.2
+      dtype: null
+      type: ContinuousVariable
+    L:V5QSET:
+      default_value: null
+      domain:
+      - -36.25
+      - -35.25
+      dtype: null
+      type: ContinuousVariable
+vrange_limit_options:
+  L:QPS408:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS409:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS410:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS411:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS412:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS413:
+    delta: 5.0
+    limit_option_idx: 2
+  L:QPS414:
+    delta: 5.0
+    limit_option_idx: 2
+  L:V5QSET:
+    delta: 0.5
+    limit_option_idx: 2
+xopt_version: 3.2.2

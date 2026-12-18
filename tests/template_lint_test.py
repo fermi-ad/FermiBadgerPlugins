@@ -56,8 +56,8 @@ for path in sorted(glob.glob(os.path.join(REPO, 'tuning_templates', '**', '*.yam
             assert not bad, f'variables on unsafe limit_option_idx 0 (or missing): {bad}'
         if fname != f'{env}.yaml':
             r1, r2, core = env.split('_', 2)
-            suffix = '_Pacsys' if core.endswith('_Pacsys') else ''
-            core = core.removesuffix(suffix)
+            suffix = '_Pacsys' if f'_{core}'.endswith('_Pacsys') else ''
+            core = f'_{core}'.removesuffix(suffix)[1:]  # '' for a region-wide env (01_Linac_Pacsys)
             # Templates under simulation/ drop the region prefix: the directory says it.
             # Top-level (operations) templates drop the interface suffix: operators need not know it.
             tier = os.path.basename(os.path.dirname(path))

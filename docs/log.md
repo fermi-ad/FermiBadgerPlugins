@@ -2295,3 +2295,64 @@ Fixes (main):
   environments' templates through the same call); dropped the Badger 1.5.4 "params must be
   scalars" check from `VA_template_integration_test.py`; run lines in four VA tests and
   HANDOFF.md moved from conda to pixi.
+
+## 2026-12-16/17 — The Linac environment enlarged; Linac template ideas from the e-log
+
+- `01_Linac_QuadTuning_Pacsys` README and its template: quad labels were swapped (by ACNET
+  descriptions `L:Q..` are module quads, `L:QPS5..` Tank 5 supplies). Fixed.
+- E-log, Linac (5,336 entries, two years): seven template ideas into TODO.md (Tank 4 quads
+  after the DTL22 short first). Comments, images, and older entries not yet read.
+- `01_Linac_RIL_tuning_Pacsys` now reads `devices.csv` (`scripts/make_linac_devices.py`):
+  320 settings, 481 readings, ion sources to the 400 MeV line; `docs/linac-environment.md`.
+  `L:RFQPAH` widened to 145-225 deg (user), in the environment and four RIL templates.
+- Write guard (user: all, today's included): auto-written settings are refused unless
+  `allow_auto_written` names them. Twelve: the autosteer trims the e-log names (D72-74; the
+  116 MeV autosteer's D01, D02, D04). The Booster's `change_fraction` rule flagged 267 of
+  320: Linac settings read back with one-LSB jitter. The setting log (ACL, 30 days) shows
+  only bursts from console pages, Java applications, and Badger. `L:RFBPAH`, flagged by the
+  Booster table (same artifact), is no longer guarded.
+- Ranges: off states (about 0, 1.6 % median of samples) dropped for all but trims
+  (`logger_ranges.py --off`); phases keep the readings within a quarter period of the last
+  value (parked phases on outage days) and move onto the database's branch.
+- `development/01_Linac_OutputTrajectory_RIL_tuning_Pacsys.yaml`: names `L:D72-74TMV` in
+  `allow_auto_written`; says to switch the autosteer off.
+- Read/set pairs (user): cavity phases `L:CnPHAS,L:LnPADJ` and tank 1-4 phases
+  `L:VnSQ,L:VnQSET`, settled within T from each reading's noise at rest; `L:CnPHAS`'s own
+  setting dropped (moved nothing). `L:RFQPAH`, `L:RFBPAH`, `L:V5QSET` stay bare (user).
+  `L:RFBPAN` tied to `L:RFBPAH` (same value; operators kept +0.4 deg). Readbacks
+  `L:RFQPHS`, `L:RFQPN`, `L:RFBMON` added. Automatic writers in the Linac (setting log): the
+  RFQ tuning script (tuner motor), RFQ driver power (ACL351), source gas valves and boilers
+  (PID loops); none is a variable. Found: `01_Linac_EnergyStabilization_Pacsys` would jump
+  `L:L7PADJ` 78 deg at its first write (TODO).
+- Fixed (user): `01_Linac_EnergyStabilization_Pacsys` and `ZZ_Archetype_Pacsys` took a pair's
+  value from its reading (`L:C7PHAS` ~163 deg) and wrote it to the setpoint (`L:L7PADJ`
+  ~85): now the setting's value. Bounds 0-360 (two periods around 360 would put `L:LDPADJ`
+  at 509, past its 450 limit); tolerances tol3@1.0 (C7), tol3@1.5 (CD) from the noise at
+  rest (was 0.45 and 0.1); the template's saved windows were 175-185 (the readings).
+  Developer guide and README advice updated.
+- Found (user's live check prompted it): the logger's 1 Hz `.SETTING` history for Linac devices is
+  the READING (node DevDL); 59 of 311 live settings lay outside the table's ranges (`L:QPS113`
+  set 200, range 211.6-222.2). Now: the reading's range shifted by today's setting - reading
+  offset, the live setting inside; none outside. The setting's own history (node Sets) proved
+  incomplete for ranges (values never written in the window) but solid for the guard: only
+  `L:D72-74TM*` change around the clock (about once a minute, 1600 of 2160 hours), so the
+  setting log, which showed 201 writes in 30 days for `L:D73TMV`, misses the autosteer.
+- `development/01_Linac_Tank4Quads_Pacsys.yaml` (e-log #3): `L:QPS408-414` and
+  `L:V5QSET`, minimize `L:TK4RAD`, `L:D7TOR` within 0.5 mA of a target (new observable
+  `L:D7TOR-SETPOINT`), `L:D7LMSM` < 18; from e-log 308101 and 308849's screenshots
+  (`L:TO4OUT`, `L:TO5OUT` read about 0). Loads offline (GUI test). Role coverage of
+  `L:QPS4xx` by `ril_tuning` unconfirmed.
+- Renamed (user: "That environment is now just Linac"): `01_Linac_RIL_tuning_Pacsys` ->
+  `01_Linac_Pacsys`; its test `tests/01_Linac_Pacsys_test.py`; development templates
+  `01_Linac_OutputTrajectory_Pacsys`, `01_Linac_RILTuning_Pacsys`,
+  `01_Linac_RILThroughputVsLosses_Pacsys`, `01_Linac_Tank4Quads_Pacsys` (was
+  `..._RIL_tuning_Pacsys`: the user caught it implying RIL tuning). Operations templates keep
+  their file names (they tune the RIL) with the new environment name inside. Template lint:
+  a region-wide environment's templates are `<region>_<task>_Pacsys`.
+- Drafted the other e-log Linac templates (user: "a discontinuous step": no alias for the old
+  environment name), each for the Linac experts' review: `01_Linac_AutosteerRecovery_Pacsys`
+  (#1: MEBT trims; minimize `AutosteerTrimLoad` with `AutosteerPositionError` < 1, new computed
+  observables, and `settle_seconds` 90), `01_Linac_LossRebalance_Pacsys` (#2),
+  `01_Linac_CollimatorRetune_Pacsys` (#5), `01_Linac_400MeVQ16Losses_Pacsys` (#7: "Q16" is
+  `B:BLQ160`). Evidence from the entries' screenshots (L8 autosteer page, L48, B8, loss plots).
+  Caps from 30-day logger percentiles (untested). #4 and #6: design questions for the user.

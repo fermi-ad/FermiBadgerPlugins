@@ -98,7 +98,7 @@ for twin in ("Pacsys",):  # ponytail: the Acsys twins were deleted 2026-11-04
     assert stub.calls[-1] == ("get_values", ["L:D7LMSM"], {"default": "@e,15,e,0"}), stub.calls[-1]
 
 # --- RIL_tuning (fixed 2026-11-04, the same two faults as AutoSteerRestore)
-E = env("01_Linac_RIL_tuning_Pacsys")
+E = env("01_Linac_Pacsys")
 stub = Stub()
 e = E(interface=stub)
 names = ["W_SumLosses", "VTrajError_SumSqBPM_calc", "G:LINEFF"]

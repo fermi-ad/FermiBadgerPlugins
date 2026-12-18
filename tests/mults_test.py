@@ -55,7 +55,7 @@ except BadgerEnvVarError:
     pass
 
 # --- RIL Pacsys environment on the fake backend ------------------------------------------
-env_mod = importlib.import_module('environments.01_Linac_RIL_tuning_Pacsys')
+env_mod = importlib.import_module('environments.01_Linac_Pacsys')
 fb = FakeBackend()
 for dev, val in FOUND.items():
     fb.set_reading(f'{dev}.SETTING', val)      # eventless: writes update it, @I reads see it

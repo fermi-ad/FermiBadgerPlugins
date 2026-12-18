@@ -1,5 +1,7 @@
 """Environments whose devices are listed in a devices.csv beside them (the Main Injector
-and Recycler environments, 06_MIRR_*_Pacsys; tables built by scripts/make_mirr_devices.py):
+and Recycler environments, 06_MIRR_*_Pacsys, tables built by scripts/make_mirr_devices.py;
+the Linac's 01_Linac_Pacsys, by scripts/make_linac_devices.py, which uses load()
+only):
 load the table, and a base class that reads settings, writes them, and reads
 observables, through the pacsys interface.
 
@@ -18,13 +20,20 @@ from badger import environment
 from badger.errors import BadgerNoInterfaceError
 
 
+# where a variable's hard limits came from; 'none' (no usable range) leaves it out.
+# hand: set by hand in the environment before its table existed (01_Linac_Pacsys);
+# booster: copied from the Booster table for a device both environments hold.
+# settings: from the setting's own write history (the Linac, 2026-12-17)
+RANGE_SOURCES = ("logged", "db", "hand", "booster", "settings")
+
+
 def load(path):
     """(variables {device: [lo, hi]}, observables [device], guarded {device: reason}) from
     a devices.csv; variables without a usable range (range_source 'none') are left out."""
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f))
     variables = {r["device"]: [float(r["lo"]), float(r["hi"])] for r in rows
-                 if r["role"] == "variable" and r["range_source"] in ("logged", "db")}
+                 if r["role"] == "variable" and r["range_source"] in RANGE_SOURCES}
     observables = [r["device"] for r in rows if r["role"] == "observable"]
     guarded = {r["device"]: "also written by another loop" for r in rows
                if r.get("auto_written") == "True"}

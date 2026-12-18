@@ -26,7 +26,7 @@ from interfaces.BasicPacsysInterface import Interface  # noqa: E402
 
 NAME = 'ZZ_Archetype_Pacsys'
 E = importlib.import_module(f'environments.{NAME}').Environment
-PAIR = 'L:CDPHAS,L:LDPADJ,tol2@0.1'
+PAIR = 'L:CDPHAS,L:LDPADJ,tol3@1.5'
 
 
 def quiet(fn, *a, **kw):
@@ -56,24 +56,25 @@ settings = {'L:ATRMHU': 1.0, 'L:ATRMVU': 1.0, 'L:ATRMHD': 1.0, 'L:ATRMVD': -1.0,
             'L:MUQ1': 272.0, 'L:MUQ2': 250.0, 'L:RFQPAH': -155.0}  # RFQPAH: 205 on another branch
 for dev, val in settings.items():
     fb.set_reading(f'{dev}.SETTING', val)
-fb.set_reading('L:CDPHAS', 2.0)  # a pair's value is its reading; 362 is the same phase
+fb.set_reading('L:LDPADJ.SETTING', -358.0)  # a pair's value is its setting's; 2 is the same phase
+fb.set_reading('L:CDPHAS', 80.0)  # the measured phase, on another scale: never the value
 
-# --- get_variables: plain settings, a mult (0 steps at the start), a pair's reading;
+# --- get_variables: plain settings, a mult (0 steps at the start), a pair's setting;
 # periodic values on the branch nearest the middle of their hard limits
 got = quiet(env.get_variables, ['L:ATRMHU', 'mult:MUQ', 'L:RFQPAH', PAIR])
 assert {k: got[k] for k in ('L:ATRMHU', 'mult:MUQ', 'L:RFQPAH')} == \
     {'L:ATRMHU': 1.0, 'mult:MUQ': 0.0, 'L:RFQPAH': 205.0}, got  # settings: exact
-assert abs(got[PAIR] - 362.0) < 0.05, got  # a reading: 2.0 +- 0.1%, on the 360 branch
+assert got[PAIR] == 2.0, got  # its setting, exact, moved onto the branch inside [0, 360]
 assert env._as_found == {'L:MUQ1': 272.0, 'L:MUQ2': 250.0}, env._as_found
 
 # --- set_variables: a mult step moves both quads; the bulk supply clips the largest
 # trim; the pair writes its setting device and waits for the reading to settle
-quiet(env.set_variables, {'mult:MUQ': 2, 'L:ATRMHU': 4.0, 'L:ATRMVU': 4.0, PAIR: 362.0})
+quiet(env.set_variables, {'mult:MUQ': 2, 'L:ATRMHU': 4.0, 'L:ATRMVU': 4.0, PAIR: 3.0})
 w = fb.get_written_value
 assert w('L:MUQ1.SETTING') == 274.0 and w('L:MUQ2.SETTING') == 252.0  # 20 * 0.05 * 2 = 2 A
 # positive budget 8 A: 4 + 4 + 1 (ATRMHD) = 9, so the largest being set loses 1 A
 assert sorted([w('L:ATRMHU.SETTING'), w('L:ATRMVU.SETTING')]) == [3.0, 4.0]
-assert w('L:LDPADJ.SETTING') is not None and w(f'{PAIR}.SETTING') is None
+assert w('L:LDPADJ.SETTING') == 3.0 and w(f'{PAIR}.SETTING') is None
 
 # --- get_observables: readings, a -SETPOINT ('hold' and a number), a reduced array,
 # the computed ones, and the ones from settings; only the requested names come back

@@ -81,7 +81,7 @@ Notes on the templates:
   other error sets would call for other knobs. A 1% change on a main bus moves
   `qx` by about 0.1, hence the narrow windows.
 - The dispersion leaking into the straights is not corrected (0.08 m RMS after the
-  errors, against 0.017 m in the design). Three of the six erring quads (`Q_DQ309`,
+  errors, vs. 0.017 m without them). Three of the six erring quads (`Q_DQ309`,
   `Q_DQ416`, `Q_DQ512`) are powered by the main buses alone; the other three have
   shunts (`I_DQS105`, `I_DQS213`, `I_DQS607`), of which only `I_DQS105` is among the
   eight knobs. Whether adding `I_DQS213` and `I_DQS607` fixes the straights is
@@ -98,13 +98,13 @@ Notes on the templates:
   ±600 A, `D:QT205` none set (rated 2000 A). With 69 knobs, plain Bayesian optimization
   found almost no point within the tune limits (2 of 34); a trust region (TuRBO,
   starting at 5 % of each window) made it work. TuRBO needs a feasible start, and the
-  design's straight dispersion (0.0167 m) breaks any tighter limit, so it takes two runs:
+  lattice's straight dispersion now (0.0167 m) breaks any tighter limit, so it takes two runs:
   `DR_StraightDispersion` first (apply its best point), then `DR_LatticeImprovement`
   with dispersion < 0.005 m (an untested choice). The simulation forgets settings between
   Badger runs, so the second template starts from one first-run best point through
   `machine_errors`. The first run is erratic: of three 300-step runs, one stopped at
   0.0060 m (Continue from run can carry it on). The tighter limit costs no βx: 11.1-11.6 m,
-  against 11.3 m with the design's dispersion (< 0.0175 m) in 300 steps; 0.010 m gave 11.5 m
+  vs. 11.3 m with the dispersion as it stands (< 0.0175 m) in 300 steps; 0.010 m gave 11.5 m
   in 100 steps after 100. A second objective (MOBO) instead of two runs: untested.
   `scripts/dr_lattice_lsq.py` holds the least-squares fits (for the lattice author).
 

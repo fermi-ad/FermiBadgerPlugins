@@ -3,6 +3,110 @@
 Open work, roughly in priority order. Session-by-session detail lives in
 `docs/progress.md`; this file is just the list.
 
+## December 2026
+
+- [x] **`01_Linac_Pacsys`: broaden its devices** (user, 2026-12-16). Done
+  2026-12-17, uncommitted: 320 settings and 481 readings from the ion sources to the 400 MeV
+  line; `docs/linac-environment.md`. Shared devices take the Linac's newer logged ranges,
+  not the Booster's (stale for 3), and not the Booster's `auto_written` flags (an artifact).
+- [ ] **Booster and MIRR tables: are their logged "settings" readings?** (found 2026-12-17)
+  For Linac devices the logger's 1 Hz `.SETTING` history is the reading (setting history:
+  ACL `logger_get L_NAME`, node Sets); 59 of 311 Linac settings lay outside their ranges
+  until the Linac ranges were shifted by today's setting - reading offset. Compare live
+  settings with `03_Booster_Pacsys` and `06_MIRR_*` ranges the same way.
+- [ ] **Booster table refresh** (found 2026-12-17): its ranges end 2026-11-19 and exclude
+  today's `B:Q14`, `B:HTQ5`, `B:HTMV2`; its `change_fraction` flags on Linac-side devices
+  (`L:RFBPAH`, `L:C7PHAS`, 400 MeV trims) are one-LSB readback jitter, not loops (setting
+  log: bursts from console pages). Apply the Linac's off-state and setting-log rules;
+  correct `development/03_Booster_Pacsys.yaml`'s `L:C7PHAS` note.
+- [x] **`01_Linac_EnergyStabilization_Pacsys`: pair value from the wrong device** (found
+  and fixed 2026-12-17, with `ZZ_Archetype_Pacsys` and the developer guide; bounds 0-360,
+  tolerances tol3@1.0 and tol3@1.5): `get_variables` reads a pair's live reading (`L:C7PHAS`, ~163 deg) and Badger
+  writes windows around it to the setting (`L:L7PADJ`, ~85): a 78 deg jump at the first
+  write. Harmless while its template is `nosettings`. Fix: read the stored setting, as
+  `01_Linac_Pacsys` does; its C7 tolerance 0.45 is below the noise (use 1.0).
+- [ ] **Booster templates' `L:C7PHAS`**: its setting moved nothing on 2026-12-16; the knob is
+  `L:L7PADJ` (pair `L:C7PHAS,L:L7PADJ,tol3@1.0`). With the Booster table refresh.
+- [ ] **`L:RFBPAN` offset**: 0.0 (user's "same value") vs. the operators' 0.4 deg; ask the
+  buncher regulator's owner.
+- [ ] **400 MeV autosteer's trims**: not named in the e-log; ask its keeper, then add them to
+  `AUTO_WRITTEN` in `scripts/make_linac_devices.py`.
+- [x] `01_Linac_QuadTuning_Pacsys` README and the `01_Linac_Quads_QuadTuning_Pacsys`
+  template description had the quad labels swapped (2026-12-16, by ACNET descriptions):
+  `L:Q01`-`L:Q44` are high-energy module quads ("M0 Q1 PEAK CURRENT" ... "M4 Q4"),
+  `L:QPS501`-`L:QPS513` drift-tube Tank 5 quad supplies ("TK5 QPS 01 - DTL 1" ...).
+
+### Linac tuning templates from the e-log (2026-12-16)
+
+Source: the Linac and PreAcc logs, two years to 2026-12-16 (5,336 entries; read-only
+queries, keyword filters applied client-side; numbers in brackets are entry IDs). Still to
+read before building each template: **the entries' comments, and their attached images**
+(screenshots of the actual settings changes, e.g. the Tank 4 quad changes in 308101), the
+Operations log, and entries older than two years (e.g. when the Tank 5 quad broke). In
+order of the user's priority: #3 first, after the enlarged Linac environment above.
+
+- [ ] **#3 Tank 4 quads after the DTL22 short** (first). Drafted 2026-12-17:
+  `development/01_Linac_Tank4Quads_Pacsys.yaml` (loads offline); next: confirm the
+  settings role covers `L:QPS4xx`, then a machine trial. `L:QPS412` ("TK4 QPS 12 - DTL
+  21,22") tripped 2026-11-18; DTL22 was found shorted and bypassed 2026-11-19, so the supply
+  now drives DTL21 alone. Losses in Tank 4 rose sharply; the experts retuned the nearby
+  quads and `L:V5QSET` to about 25 mA out with acceptable losses, and must iterate again as
+  rep rate and pulse length rise, since `L:TK4RAD` integrates (308101); Tank 4 quads
+  rechecked after collimator moves (308849, 309687). Knobs: `L:QPS401`-`L:QPS413`,
+  `L:V5QSET`. Objective: `L:TK4RAD` with `L:D7TOR` held (or the reverse). Gap: Tank 4
+  quads are in no environment yet. Also: the log says a Tank 5 quad is still broken
+  (307428; which one, and since when, not found in two years of Linac/PreAcc entries).
+- [ ] **#1 400 MeV autosteer trims out of range or in alarm** (a standing request, user
+  2026-12-17). Drafted 2026-12-17: `development/01_Linac_AutosteerRecovery_Pacsys.yaml`
+  (objective `AutosteerTrimLoad`, constraint `AutosteerPositionError`, `settle_seconds` 90;
+  position tolerances are placeholders: ask the autosteer's keeper). (`L:D73TMV`, `L:D74TMH`): ops
+  re-center them with the last MEBT trims as a lever arm, about 12 times in two years
+  (270767, 279939, 280345, 285341, 285513, 288327, 297623, 302427, 302991, 310044).
+  Knobs: MEBT trims `L:MDQ2V`, `L:MDQ1V`, `L:MDQ1H`, `L:MUQ1V`. Objective: the autosteer
+  trims toward mid-range (or the `L:D74VPA` position), with `L:D7TOR`, efficiency, and
+  `L:TK4RAD`/`L:TUNRAD` held. All devices are in `01_Linac_Pacsys`; the
+  autosteer trims must be read only there while the autosteer loop runs. Example the user
+  pointed to, 310044 (2026-12-14): the Linac autotune drove `L:D73TMV` low into alarm;
+  restoring an earlier control file did not hold, so ops moved the upstream MEBT V trims
+  (attached L48 screenshot "changes": `L:MUQ1V` -3.146 to -3.165 A, `L:MUQ2V` 0.977 to
+  1.036 A) to lower the `L:D74VPA` position; `L:D74TMV` then regulated at a reasonable
+  value and output rose, but so did `L:TK4RAD`, 400 MeV losses, and `B:BLMV10` (alarming);
+  a comment adds that MV1 losses fell only with lower intensity (BNB cut to 11 turns on
+  $1D). Its predecessor 310030 (2026-12-13) reverted MEBT trim changes for 400 MeV losses
+  and used the downstream MEBT doublet mult for MV1 losses. So the constraints should
+  include the 400 MeV line losses (`B:BLMV10`, MV1), not only the Linac's.
+- [ ] **#2 Loss rebalancing with the MEBT doublets and trims.** Drafted 2026-12-17:
+  `development/01_Linac_LossRebalance_Pacsys.yaml` (`W_SumLosses` over the eight high-energy
+  monitors of 294304). One knob trades `L:TUNRAD`
+  vs. `L:TK1RAD` vs. `L:TK4RAD` vs. `L:D72LM` (275756, 276811, 277383, 288334, ...); the
+  experts asked to move losses off the high-energy Linac (KRF section; `L:D13LM`,
+  `L:D21LM`, `L:D32LM`, `L:D41LM`) onto the low-energy side (287984, 294304). Knobs: MEBT
+  quad doublets and trims, RFQ and buncher phases. Objective: high-energy losses, with
+  low-energy losses capped and `L:D7TOR` held. The existing loss template minimizes
+  `L:TK4RAD` alone.
+- [ ] **#4 Drifting or regulation-faulty low-energy quad supplies**: they wander, alarm,
+  or drop to zero, and ops knob them back, about 20 times (`L:QPS118`, `119`, `318`, `406`,
+  `407`, `412`, `105`, `111`, `108`, `509`, `305`, `417`; 285568, 286179, 287309, 287924,
+  289196, 289205, 305505, 305860, 307240, 307716, 308281, 309235). Idea (untested): retune
+  the neighbors with the drifting supply as a Context variable (read each step, not
+  tuned). Same gap as #3.
+- [ ] **#5 Retune after intensity cuts with the 750 keV collimator** (`L:750COL`). Drafted
+  2026-12-17: `development/01_Linac_CollimatorRetune_Pacsys.yaml`. Each cut
+  is followed by a retune for more beam, and the trajectory "hopscotches" off center
+  (308537, 308849, 309687). Knobs: the RIL plus Tank 4 quads. Objective: losses with
+  `L:D7TOR` held at a target (a `-SETPOINT` constraint), not maximized: a variant of the
+  RIL template.
+- [ ] **#6 Trajectory centering in the drift-tube Linac**: the FORMA app (Python
+  Application Platform) oscillates `L:Q01` and records the rms of the downstream BPMs at
+  several `L:MDQ2H` settings (309687). Knob: `L:MDQ2H`, perhaps more trims. Objective: that
+  rms. Each point takes minutes. Overlaps the automated quad-centering study program
+  (3- and 5-bumps, ORM; 290554 to 309130): ask its authors first.
+- [ ] **#7 400 MeV line quads for "Q16" losses**: `B:Q3`, `B:Q5` scanned and left changed
+  (289331, 292032). The Q16 loss device is `B:BLQ160` ("BLM Sum Q16 Event 10"). Drafted
+  2026-12-17: `development/01_Linac_400MeVQ16Losses_Pacsys.yaml`; settings role for B: quads
+  unconfirmed. Overlaps
+  `03_Booster_Pacsys`.
+
 ## Editing parameters without braces and commas (plan agreed 2026-10-23)
 
 Environment parameters holding a mapping arrive in the editor as a plain dict,
@@ -94,7 +198,7 @@ without the class's type hints, so each is one line of YAML text.
   `set_values`); parameter `sample_event` became `sample_events`.
 - All three, both twins: the caller's list of names is left alone and only the
   requested names come back. `tests/env_fixes_test.py` (stub interface).
-- [x] Found 2026-11-04 by the new `tests/env_smoke_test.py`: `01_Linac_RIL_tuning_Pacsys`
+- [x] Found 2026-11-04 by the new `tests/env_smoke_test.py`: `01_Linac_Pacsys`
   never computed `W_SumLosses` (removed, then tested, as AutoSteerRestore had);
   `01_Linac_QuadTuning_Pacsys` always computed it, so any read without it raised
   KeyError. Both also changed the caller's list and returned the inputs. Fixed.
@@ -307,8 +411,8 @@ it to paste in.
 - [ ] **Source A and Source B versions of the RIL templates** (user, 2026-11-24), and of
   any Linac template that uses or consults ion-source devices. Today: the four RIL
   templates (`01_Linac_RIL_tuning.yaml`, `01_Linac_LossObjective_RIL_tuning.yaml`,
-  `development/01_Linac_RIL_tuning_Pacsys.yaml`,
-  `development/01_Linac_ThroughputVsLosses_RIL_tuning_Pacsys.yaml`) tune source A's
+  `development/01_Linac_RILTuning_Pacsys.yaml`,
+  `development/01_Linac_RILThroughputVsLosses_Pacsys.yaml`) tune source A's
   trims and solenoid; source B has its own (`L:BTRM*`, `L:BSOL`) and its own source
   parameters (context variables). `development/ZZ_Archetype_Pacsys.yaml` also names
   source devices (a teaching example; probably exempt).
@@ -376,11 +480,11 @@ it to paste in.
   and downstream: `MEBTQ1trims` = `L:MUQ1H/V` + `L:MDQ1H/V`, `MEBTQ2trims` = `L:MUQ2H/V`
   + `L:MDQ2H/V` (7.0 A placeholders). Proposed, once confirmed: upstream `L:MUQ1H/V` +
   `L:MUQ2H/V`, downstream `L:MDQ1H/V` + `L:MDQ2H/V`, with their real limits. Touches
-  `_BULK_PS` in `01_Linac_RIL_tuning_Pacsys` and the archetype, both RIL operations
+  `_BULK_PS` in `01_Linac_Pacsys` and the archetype, both RIL operations
   templates' `BulkPS_Limit`, their `BulkPS_*` constraints/observable names, and the
   tests that name the groups. No change until confirmed.
 - [ ] **MOBO RIL template: started 2026-11-18** as
-  `development/01_Linac_ThroughputVsLosses_RIL_tuning_Pacsys.yaml`: maximize `L:D7TOR`,
+  `development/01_Linac_RILThroughputVsLosses_Pacsys.yaml`: maximize `L:D7TOR`,
   minimize `L:TUNRAD` (the user: "the lowest losses for the most throughput"); reference
   point `L:D7TOR` 20 (about the 10th percentile of 192 beam-on sessions), `L:TUNRAD` 150
   (the operations limit; 99th percentile 146); operations constraints minus

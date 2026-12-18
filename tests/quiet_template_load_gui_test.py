@@ -10,16 +10,20 @@ can only be used with constraints") and was logged twice on every such load. The
 editor must still end up with the whole VOCS: the composed routine has the
 safety controller and all the template's constraints.
 
-development/01_Linac_RIL_tuning_Pacsys.yaml with every device read mid-range from
+development/01_Linac_RILTuning_Pacsys.yaml with every device read mid-range from
 a pacsys FakeBackend: nothing reaches ACNET.
 
 Run from the repo root:
     pixi run python tests/quiet_template_load_gui_test.py
 """
-TEMPLATE = "tuning_templates/development/01_Linac_RIL_tuning_Pacsys.yaml"
+TEMPLATE = "tuning_templates/development/01_Linac_RILTuning_Pacsys.yaml"
 # A MOBO template (badger-1.6.0-mobo-no-turbo-warning.patch): Badger's filter drops
 # turbo_controller for mobo, and loading it warned six times that the field was missing.
-MOBO = "tuning_templates/development/01_Linac_ThroughputVsLosses_RIL_tuning_Pacsys.yaml"
+MOBO = "tuning_templates/development/01_Linac_RILThroughputVsLosses_Pacsys.yaml"
+TANK4 = "tuning_templates/development/01_Linac_Tank4Quads_Pacsys.yaml"  # e-log #3
+# the other e-log drafts (TODO.md #1, #2, #5, #7)
+DRAFTS = [f"tuning_templates/development/01_Linac_{n}_Pacsys.yaml" for n in
+          ("AutosteerRecovery", "LossRebalance", "CollimatorRetune", "400MeVQ16Losses")]
 
 
 def stop_workers():
@@ -55,10 +59,15 @@ def main():
     from badger.gui.windows.main_window import BadgerMainWindow
 
     sys.path.insert(0, "plugins")
-    env = importlib.import_module("environments.01_Linac_RIL_tuning_Pacsys").Environment
+    env = importlib.import_module("environments.01_Linac_Pacsys").Environment
     fb = FakeBackend()
     for d, (lo, hi) in env.variables.items():
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
+        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
+            read, setting = d.split(",")[:2]
+            drfs = (read, f"{setting}.SETTING")
+        else:
+            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
+        for drf in drfs:
             fb.set_reading(drf, (lo + hi) / 2)
     pacsys.get_many = fb.get_many
 
@@ -93,6 +102,20 @@ def main():
         assert type(tc).__name__ == "SafetyTurboController", tc
         assert sorted(routine.vocs.constraint_names) == wanted, routine.vocs.constraint_names
         assert not fb.writes
+        errors.clear()  # the Tank 4 quad template loads the same way, with its -SETPOINT constraint
+        editor.load_template_yaml(False, template_path=TANK4)
+        assert not errors, errors
+        r4 = editor._compose_routine()
+        assert sorted(r4.vocs.constraint_names) == ["L:D7LMSM", "L:D7TOR-SETPOINT"], r4.vocs.constraint_names
+        assert len(r4.vocs.variable_names) == 8 and not fb.writes, r4.vocs.variable_names
+        for path in DRAFTS:  # each loads quietly, with the constraints it declares
+            errors.clear()
+            editor.load_template_yaml(False, template_path=path)
+            assert not errors, (path, errors)
+            rd = editor._compose_routine()
+            assert sorted(rd.vocs.constraint_names) == sorted(yaml.safe_load(open(path))["vocs"]["constraints"]), path
+            assert not fb.writes, path
+        editor.load_template_yaml(False, template_path=TEMPLATE)
         # A fresh window, as an operator opens it. (Switching to MOBO from an EI template in
         # the same window logs a transient ERROR, a separate issue: TODO.md.)
         mobo_window = window_cls()

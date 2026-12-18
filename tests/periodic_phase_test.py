@@ -40,22 +40,24 @@ out = Interface(); out._backend_override = fb
 err = out.get_values(['L:CDPHAS-SETPOINT'], setpoints={'L:CDPHAS': 350.0}, periods={'L:CDPHAS': 360.0})
 assert err == {'L:CDPHAS-SETPOINT': 225.0}, err          # (365-350)^2, not (5-350)^2
 
-# --- environment: current value sits near the middle of the declared bounds ---
+# --- environment: a pair's value is its setting's (L:LDPADJ), never the measured phase
+# (L:CDPHAS, on another scale: ~78 deg apart for cavity 7), on the branch inside [0, 360]
 env_mod = importlib.import_module('environments.01_Linac_EnergyStabilization_Pacsys')
 env = env_mod.Environment(interface=Interface())
 env.interface._backend_override = fb
-fb.set_reading('L:CDPHAS', 5.0)
-assert env.get_variables([PAIR]) == {PAIR: 365.0}
-fb.set_reading('L:CDPHAS', 350.0)
-assert env.get_variables([PAIR]) == {PAIR: 350.0}
-# a window around 365 fits inside the declared [0, 720], so Badger's bounds
-# validator accepts a setting past the wrap (settings_role is nosettings: no write)
-env.set_variables({PAIR: 375.0})
+ES_PAIR = 'L:CDPHAS,L:LDPADJ,tol3@1.5'
+assert env.variables[ES_PAIR] == [0., 360.]
+fb.set_reading('L:CDPHAS', -88.0)
+fb.set_reading('L:LDPADJ.SETTING@I', 148.3)
+assert env.get_variables([ES_PAIR]) == {ES_PAIR: 148.3}
+fb.set_reading('L:LDPADJ.SETTING@I', -211.7)  # the same phase, reported on another branch
+assert env.get_variables([ES_PAIR]) == {ES_PAIR: 148.3}
+env.set_variables({ES_PAIR: 150.0})  # settings_role is nosettings: no write
 assert fb.writes == []
 
 # --- RIL_tuning: RF phase settings are periodic but keep their tight operating bounds;
 # a setting reported on the other branch is unwrapped to the branch nearest the bounds' midpoint
-ril_mod = importlib.import_module('environments.01_Linac_RIL_tuning_Pacsys')
+ril_mod = importlib.import_module('environments.01_Linac_Pacsys')
 fb2 = FakeBackend()
 ril = ril_mod.Environment(interface=Interface())
 ril.interface._backend_override = fb2
@@ -66,7 +68,7 @@ assert ril.get_variables(['L:RFBPAH', 'L:ATRMHU']) == {'L:RFBPAH': 181.0, 'L:ATR
 # --- the parameter was renamed periods -> periodic_devices (2026-11-05): saved templates
 # and past runs with the old name must still load, and nothing reads the old name
 import importlib  # noqa: E402
-for name in ('01_Linac_EnergyStabilization_Pacsys', '01_Linac_RIL_tuning_Pacsys', 'ZZ_Archetype_Pacsys'):
+for name in ('01_Linac_EnergyStabilization_Pacsys', '01_Linac_Pacsys', 'ZZ_Archetype_Pacsys'):
     E = importlib.import_module(f'environments.{name}').Environment
     assert E(periods={'L:X': 2.0}).periodic_devices == {'L:X': 2.0}, name
     assert E(periodic_devices={'L:X': 3.0}).periodic_devices == {'L:X': 3.0}, name

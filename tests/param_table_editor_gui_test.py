@@ -43,7 +43,7 @@ def main():
     # Key completion: the environment's variables, observables, and the
     # readings behind -SETPOINT observables.
     spec = importlib.util.spec_from_file_location(
-        "ril", "plugins/environments/01_Linac_RIL_tuning_Pacsys/__init__.py")
+        "ril", "plugins/environments/01_Linac_Pacsys/__init__.py")
     ril = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ril)
     holder = QWidget()

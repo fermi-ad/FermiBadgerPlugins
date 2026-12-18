@@ -1,7 +1,8 @@
-# Linac RIL tuning (Pacsys)
+# Linac (Pacsys)
 
-Tunes the front end of the Linac: the RIL ion sources, LEBT, RFQ and MEBT, plus
-the last Linac trims, to raise transmission and lower losses. This is the
+The Linac from the ion sources to the 400 MeV line into the Booster (named
+`01_Linac_RIL_tuning_Pacsys` until 2026-12-17, when it grew from the RIL front end:
+ion sources, LEBT, RFQ, MEBT, and the last Linac trims). This is the
 machine interface behind the operations templates `01_Linac_RIL_tuning.yaml`
 (maximize `L:D7TOR`) and `01_Linac_LossObjective_RIL_tuning.yaml` (minimize `L:TK4RAD`).
 It reads and writes ACNET through pacsys.
@@ -13,9 +14,17 @@ It reads and writes ACNET through pacsys.
 - Mult knobs `mult:MUQ` and `mult:MDQ`: move a pair of MEBT quads together, in fixed proportion (see `mults` below)
 - RF phases `L:RFQPAH`, `L:RFBPAH`, `L:V5QSET`
 - Linac trims `L:D72TM*`, `L:D73TM*`, `L:D74TM*`
+- Since 2026-12-17, the rest of the Linac to the 400 MeV line: drift-tube tank quad supplies
+  (`L:QPS101` ... `L:QPS515`), module quads (`L:Q01` ... `L:Q74`), trims, cavity and tank
+  phases and gradients, and the 400 MeV line's quads, trims, and bends: 311 settings in all
+- Cavity and tank 1-4 phases as read/set pairs, e.g. `L:C7PHAS,L:L7PADJ,tol3@1.0`: Badger
+  writes the setpoint `L:L7PADJ`, then waits until three successive readings of the measured
+  phase `L:C7PHAS` lie within 1.0 deg
+- `L:RFBPAN` is written with `L:RFBPAH` (the same value), whichever is selected; select one
 
-Only the variables checked in the variable table are moved. Each has hard
-limits in the code; the template's range (Δ) narrows them further.
+Only the variables checked in the variable table are moved. Hard limits come from
+`devices.csv` beside the code (sources and rules: `docs/linac-environment.md`); the
+template's range (Δ) narrows them further.
 
 On the console, the RIL tuning knobs are on parameter page L48, sub-page <1>,
 tab PWR_SUP.
@@ -27,6 +36,7 @@ tab PWR_SUP.
 - `VTrajError_SumSqBPM_calc`: the sum of the three vertical `-SETPOINT` errors (D73, D74, Q2)
 - `W_SumLosses`: weighted sum of squares of the loss monitors listed in `w_sumsq`
 - `BulkPS_<group>`: the summed |current| of the trims on one bulk power supply; for source A's supply, `BulkPS_SourceATrims_Pos` (sum of the positive currents) and `BulkPS_SourceATrims_Neg` (magnitude of the sum of the negative ones) instead (see `BulkPS_Limit`)
+- `AutosteerTrimLoad`, `AutosteerPositionError`: the 400 MeV autosteer's state (see `autosteer_trim_tol`, `autosteer_position_tol`)
 - `MultOOB_<name>`: how much of the last mult step was lost to a member quad's limits (0 good, 1 = could not move)
 
 ## Context: the ion source and the knobs (suggestive, not established)
@@ -69,10 +79,15 @@ The loaded template sets these; change them here before a run if needed.
 - `periodic_devices` (formerly `periods`): devices whose value wraps around, `{device: period}` (360 for the phases). Readings are unwrapped so a phase passing through 0 is not seen as a jump.
 - `BulkPS_Limit`: each bulk power supply, the trims it feeds and its limit in amps: `{group: {limit: 7.0, devices: [...]}}` limits the sum of |I|; source A's `{positive: 8.0, negative: 8.0, devices: [...]}` limits the sum of the positive currents and the magnitude of the sum of the negative ones separately. A write that would exceed a limit is reduced, largest current first. The 7.0 A limits are placeholders pending expert confirmation. **Edit...** opens a dialog: the limit(s) and a device list per supply.
 - `mults`: console-style knobs, `{name: {step: 0.05, members: {DEV: coefficient, ...}}}`. Each member moves by coefficient × step × (knob steps) from its as-found setting. With 20.0 and 0.05, one step moves each MEBT quad of a pair by 1.0 A. **Edit...** opens a dialog: a step size and a member table (device pulldown, scale) per mult.
+- `settle_seconds`: seconds to wait after each write before the readings are taken, for a loop that answers slowly (the 400 MeV autosteer moves its trims about once a minute). 0: no wait.
+- `autosteer_trim_tol`: `{autosteer trim: tolerance in A}` for `AutosteerTrimLoad`, the worst trim's |reading - nominal| / tolerance (nominal in `setpoints`; both from the trims' alarm blocks). 1 = at an alarm limit.
+- `autosteer_position_tol`: `{autosteer position: tolerance in mm}` for `AutosteerPositionError`, the worst position's |reading - target| / tolerance (targets in `setpoints`, from the autosteer's control file). The 0.5 mm defaults are placeholders: the program's own tolerances are not exposed as devices.
 - `debug`: print every read and write to the terminal.
 
 ## Safety
 
 - Do not check a MEBT quad and its mult in the same run.
+- Autosteer trims (`L:D01`, `D02`, `D04`, `D72`-`D74` `TMH/V`) are refused unless the template's
+  `allow_auto_written` names them; switch the autosteer off for such a run.
 - The production template constrains `BulkPS_SourceATrims_Pos`, `BulkPS_SourceATrims_Neg` (< 8) and `MultOOB_*`, so the optimizer learns to stay clear of supply and quad limits.
 - Every device this environment can write is recorded when the template loads; Revert, or the Keep/Revert question on close, puts them back.

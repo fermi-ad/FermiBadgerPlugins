@@ -38,7 +38,7 @@ def env_class(folder):
 tmp = Path(tempfile.mkdtemp())
 
 # --- devices_for -----------------------------------------------------------------
-ril = env_class('01_Linac_RIL_tuning_Pacsys')
+ril = env_class('01_Linac_Pacsys')
 devices = ss.devices_for(ril.variables, 'ril_tuning')
 assert 'L:MUQ1' in devices and devices['L:MUQ1'] == 'ril_tuning'
 assert not any(d.startswith('mult:') for d in devices), devices

@@ -11,9 +11,16 @@ description: |
   Observables: the three squared errors L:D73BPV-SETPOINT, L:D74BPV-SETPOINT, B:VPQ2-SETPOINT.
   Windows: +-0.3 around the live readback at load (Automatic).
   Notes: the targets are the setpoints in the environment params; edit them there. Readings on $52.
+  SAFETY: the Linac autosteer also writes these trims; switch it off for the run (as on
+    2025-06-27, e-log 280573). allow_auto_written names them (added 2026-12-17, when the
+    environment began refusing autosteer trims not named there).
 environment:
-  name: 01_Linac_RIL_tuning_Pacsys
+  name: 01_Linac_Pacsys
   params:
+    allow_auto_written:
+    - L:D72TMV
+    - L:D73TMV
+    - L:D74TMV
     debug: false
     sample_events:
       B:BOOEFF: '@e,1f,e,0'

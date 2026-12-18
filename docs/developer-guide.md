@@ -60,7 +60,7 @@ move the file to `tuning_templates/development/` and rename it.
 | Start from | When |
 |---|---|
 | `ZZ_Archetype_Pacsys` (the default) | most tasks: every feature, to keep or delete |
-| an operations environment, e.g. `01_Linac_RIL_tuning_Pacsys` | a variant of one that exists, with its devices and limits |
+| an operations environment, e.g. `01_Linac_Pacsys` | a variant of one that exists, with its devices and limits |
 | `ZZ_PacsysTesting` | the smallest; scratch devices only, for learning |
 
 ## Terminology to know
@@ -98,10 +98,10 @@ move the file to `tuning_templates/development/` and rename it.
 Names follow a convention, so the pickers sort in beam order (README,
 "Environment and template naming convention"):
 
-- environment: `<region>_<Descriptive>_Pacsys`, e.g. `01_Linac_RIL_tuning_Pacsys`;
+- environment: `<region>_<Descriptive>_Pacsys`, e.g. `01_Linac_Pacsys`;
   the folder, `name` in `__init__.py`, and `name` in `configs.yaml` all match;
 - template: `<region>_<task>_<env>_Pacsys.yaml` in `tuning_templates/development/`,
-  e.g. `01_Linac_OutputTrajectory_RIL_tuning_Pacsys.yaml`, or just
+  e.g. `01_Linac_OutputTrajectory_Pacsys.yaml`, or just
   `<environment name>.yaml` for an environment's general-purpose template.
 
 Region codes: `01` Linac, `02` Xfer400MeV, `03` Booster, `04` BNB, `05`
@@ -118,7 +118,7 @@ A name in `variables` or `observables` can take these forms:
 |---|---|
 | `L:ATRMHU` | a plain device: Badger sets it, and reads back its SETTING |
 | `L:CDPHAS,L:LDPADJ` | a **read/set pair**: read the first, set the second |
-| `L:CDPHAS,L:LDPADJ,tol2@0.1` | a **settle triplet**: the pair, plus a tolerance: after each setting, wait until 2 readings agree within 0.1 |
+| `L:CDPHAS,L:LDPADJ,tol3@1.5` | a **settle triplet**: the pair, plus a tolerance: after each setting, wait until 3 readings agree within 1.5 |
 | `B:400DFT-SETPOINT` | the **squared error** of `B:400DFT` from its setpoint (see `setpoints`), for minimizing |
 | `Z:ITGSIG_1_SRS[:]` | an array reading |
 | `L:BPMS[:]\|rms` | an array reduced to one number: `mean`, `rms`, `std`, `min`, `max`, `sum`, `absmax` |
@@ -129,22 +129,24 @@ Use a pair when the knob you set is not the device that shows its effect: in
 the archetype (as in EnergyStabilization), Badger sets the phase adjust
 `L:LDPADJ` and reads the measured phase `L:CDPHAS`.
 
-- The variable's value is the **reading** (the first name). Badger writes the
-  value it chooses to the **setting** (the second). The two must share units
-  and meaning, as a measured and an adjusted phase do.
+- The variable's value is the **setting**'s (the second name's stored setting),
+  and Badger writes the value it chooses there. The **reading** (the first name)
+  only shows when the write has taken effect; it may be on another scale (the
+  Linac's `L:C7PHAS` sits about 78 deg above its setpoint `L:L7PADJ`). Until
+  2026-12-17 the value was the reading's, which would have moved such a setpoint
+  by the offset at the first write.
 - After a write, a pair alone is not checked: the interface warns once that
   its reading is not verified.
 - A **triplet** `READ,SET,tolN@T` adds a settle wait: after each write, the
   interface reads `READ` until its last **N** readings span no more than **T**
-  (in `READ`'s units). `tol2@0.1` means two readings within 0.1. If that does
+  (in `READ`'s units). `tol3@1.5` means three readings within 1.5. Choose T from the
+  reading's spread at rest, or noise alone stops the run. If that does
   not happen within 15 s, the setting fails and the run stops.
 - A plain device is checked: its stored SETTING must match the value sent
   (a warning if it doesn't).
 - safe-badger records and restores the setting device (the second name).
-- In `get_variables`, the archetype reads pairs with `interface.get_values`
-  (the reading) and plain devices with `interface.get_settings` (the
-  SETTING). Some operations environments read everything one way; if you copy
-  one of those and add a pair, read it the archetype's way.
+- In `get_variables`, read plain devices and pairs alike with
+  `interface.get_settings`, which reads a pair's setting device.
 
 ### `-SETPOINT` observables and `setpoints`
 
@@ -163,7 +165,9 @@ validation_alias=...)` line). The environment passes it to the interface as
 comes back wrapped into one period; the interface unwraps it so a pass through
 0 is not a 360° jump, and `get_variables` moves it to the branch nearest the
 middle of its hard limits. Declare a free-running phase variable two periods
-wide (`[0., 720.]`), as the archetype's `L:CDPHAS` pair is; its `L:RFQPAH` has
+wide (`[0., 720.]`) only if its setting device accepts values past 360. The archetype's
+`L:CDPHAS` pair is one period (`[0., 360.]`), inside `L:LDPADJ`'s database limits
+(0-450): two periods, centered on 360, would move 149 to 509. Its `L:RFQPAH` has
 tight operating limits instead. See the
 README, "Periodic (phase, angle) devices".
 

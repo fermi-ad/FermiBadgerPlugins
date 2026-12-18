@@ -1,0 +1,358 @@
+additional_variables: []
+badger_version: 1.6.0
+constraint_formulas: {}
+critical_constraint_names: []
+description: |-
+  Development template, 2026-12-17 (TODO.md, e-log template #2), for review by the Linac experts.
+
+  Goal: move losses off the high-energy (side-coupled, KRF) Linac onto the low-energy side, as
+  the experts asked (287984, 294304); one MEBT knob trades L:TUNRAD vs. L:TK1RAD vs. L:TK4RAD
+  vs. L:D72LM (275756, 276811, 277383, 288334). 294304 (2026-03-25) plotted the high-energy
+  "problem children" L:D12LM, D13LM, D21LM, D32LM, D41LM, D52LM, D54LM, D61LM ("note the
+  different limits"); 287984 (2025-12-05, source B) moved all eight MEBT trims by 0.04-0.08 A
+  and L:V5QSET by +0.5 deg ("Losses after MEBT change").
+  Objective: W_SumLosses MINIMIZE over those eight monitors only (w_sumsq, weight 1 each:
+    sum of (1 + reading)^2; equal weights untested: their alarm limits differ).
+  Constraints: the low-energy losses capped at their 30-day 99th percentile (2026-11-17 to 12-17):
+    L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 80 (a placeholder: 58.6-70.2 on 2026-12-17);
+    L:D7TOR within 0.5 mA of its target (L:D7TOR-SETPOINT < 0.25, target 20.5); L:D7LMSM < 18;
+    MEBT trim bulk supplies < 7 A; the mults' lost fraction < 0.5.
+  Variables: MEBT doublet mults mult:MUQ, mult:MDQ (+-2 steps), the eight MEBT trims (+-0.5 A),
+    L:RFQPAH and L:RFBPAH (+-10 deg; L:RFBPAN follows), L:V5QSET (+-0.5 deg), and the source
+    context; around the live settings at load (Automatic). Source trims and solenoids left out.
+  Questions for the experts: the weights (the monitors' alarm limits differ); whether to cap each
+    low-energy loss or to minimize a ratio; the windows.
+environment:
+  name: 01_Linac_Pacsys
+  params:
+    BulkPS_Limit:
+      MEBTQ1trims:
+        devices:
+        - L:MUQ1H
+        - L:MUQ1V
+        - L:MDQ1H
+        - L:MDQ1V
+        limit: 7.0
+      MEBTQ2trims:
+        devices:
+        - L:MUQ2H
+        - L:MUQ2V
+        - L:MDQ2H
+        - L:MDQ2V
+        limit: 7.0
+      SourceATrims:
+        devices:
+        - L:ATRMHU
+        - L:ATRMVU
+        - L:ATRMHD
+        - L:ATRMVD
+        negative: 8.0
+        positive: 8.0
+      SourceBTrims:
+        devices:
+        - L:BTRMHU
+        - L:BTRMVU
+        - L:BTRMHD
+        - L:BTRMVD
+        limit: 7.0
+    debug: false
+    mults:
+      MDQ:
+        members:
+          L:MDQ1: 20.0
+          L:MDQ2: 20.0
+        step: 0.05
+      MUQ:
+        members:
+          L:MUQ1: 20.0
+          L:MUQ2: 20.0
+        step: 0.05
+    periodic_devices:
+      L:RFBPAH: 360.0
+      L:RFQPAH: 360.0
+      L:V5QSET: 360.0
+    sample_events:
+      B:BOOEFF: '@e,1f,e,0'
+      default: '@e,52,e,0'
+    setpoints:
+      L:D7TOR: 20.5
+      defaults: null
+    settings_role: ril_tuning
+    w_sumsq:
+      L:D12LM: 1.0
+      L:D13LM: 1.0
+      L:D21LM: 1.0
+      L:D32LM: 1.0
+      L:D41LM: 1.0
+      L:D52LM: 1.0
+      L:D54LM: 1.0
+      L:D61LM: 1.0
+formulas: {}
+generator:
+  max_travel_distances: null
+  name: expected_improvement
+  numerical_optimizer:
+    discrete_max_batch_size: 2048
+    discrete_max_choices: 4096
+    max_iter: 2000
+    max_time: 5.0
+    mixed_max_discrete_configurations: 512
+    n_restarts: 20
+    name: LBFGS
+  turbo_controller:
+    failure_tolerance: 6
+    length: 0.021475
+    length_max: 2.0
+    length_min: 0.007813
+    name: SafetyTurboController
+    restrict_model_data: true
+    scale_factor: 1.25
+    success_tolerance: 6
+initial_point_actions:
+- type: add_curr
+- config:
+    fraction: 0.1
+    method: 0
+    n_points: 3
+  type: add_rand
+name: 01_Linac_LossRebalance_Pacsys
+observable_formulas: {}
+relative_to_current: true
+vocs:
+  constants: {}
+  constraints:
+    BulkPS_MEBTQ1trims:
+      dtype: null
+      type: LessThanConstraint
+      value: 7.0
+    BulkPS_MEBTQ2trims:
+      dtype: null
+      type: LessThanConstraint
+      value: 7.0
+    L:D7LMSM:
+      dtype: null
+      type: LessThanConstraint
+      value: 18.0
+    L:D7TOR-SETPOINT:
+      dtype: null
+      type: LessThanConstraint
+      value: 0.25
+    L:TK1RAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 27.7
+    L:TK4RAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 80.0
+    L:TUNRAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 97.4
+    MultOOB_MDQ:
+      dtype: null
+      type: LessThanConstraint
+      value: 0.5
+    MultOOB_MUQ:
+      dtype: null
+      type: LessThanConstraint
+      value: 0.5
+  objectives:
+    W_SumLosses:
+      dtype: null
+      type: MinimizeObjective
+  observables:
+  - L:D12LM
+  - L:D13LM
+  - L:D21LM
+  - L:D32LM
+  - L:D41LM
+  - L:D52LM
+  - L:D54LM
+  - L:D61LM
+  - L:D7TOR
+  - G:LINEFF
+  - L:D72LM
+  - B:BOOEFF
+  variables:
+    L:AARCI.READING:
+      default_value: null
+      domain:
+      - 11.41
+      - 11.8
+      dtype: null
+      type: ContextualVariable
+    L:AEXTV.READING:
+      default_value: null
+      domain:
+      - -33.32
+      - -32.52
+      dtype: null
+      type: ContextualVariable
+    L:ASRCI.READING:
+      default_value: null
+      domain:
+      - 1.895
+      - 1.907
+      dtype: null
+      type: ContextualVariable
+    L:MDQ1H:
+      default_value: null
+      domain:
+      - -0.2496
+      - 0.7504
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ1V:
+      default_value: null
+      domain:
+      - -0.3993
+      - 0.6007
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ2H:
+      default_value: null
+      domain:
+      - -0.6722
+      - 0.3278
+      dtype: null
+      type: ContinuousVariable
+    L:MDQ2V:
+      default_value: null
+      domain:
+      - -0.2592
+      - 0.7408
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ1H:
+      default_value: null
+      domain:
+      - -1.75
+      - -0.75
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ1V:
+      default_value: null
+      domain:
+      - -3.508
+      - -2.508
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ2H:
+      default_value: null
+      domain:
+      - 1.004
+      - 2.004
+      dtype: null
+      type: ContinuousVariable
+    L:MUQ2V:
+      default_value: null
+      domain:
+      - 0.536
+      - 1.536
+      dtype: null
+      type: ContinuousVariable
+    L:RFBPAH:
+      default_value: null
+      domain:
+      - 152.1
+      - 172.1
+      dtype: null
+      type: ContinuousVariable
+    L:RFQPAH:
+      default_value: null
+      domain:
+      - 158.8
+      - 178.8
+      dtype: null
+      type: ContinuousVariable
+    L:V5QSET:
+      default_value: null
+      domain:
+      - -36.25
+      - -35.25
+      dtype: null
+      type: ContinuousVariable
+    mult:MDQ:
+      default_value: null
+      domain:
+      - -2.0
+      - 2.0
+      dtype: null
+      type: ContinuousVariable
+    mult:MUQ:
+      default_value: null
+      domain:
+      - -2.0
+      - 2.0
+      dtype: null
+      type: ContinuousVariable
+vrange_hard_limit:
+  L:MDQ1H:
+  - -4.0
+  - 4.0
+  L:MDQ1V:
+  - -4.0
+  - 4.0
+  L:MDQ2H:
+  - -4.0
+  - 4.0
+  L:MDQ2V:
+  - -4.0
+  - 4.0
+  L:RFBPAH:
+  - 100.0
+  - 300.0
+  L:RFQPAH:
+  - 145.0
+  - 225.0
+  L:V5QSET:
+  - -40.0
+  - -30.0
+  mult:MDQ:
+  - -10.0
+  - 10.0
+  mult:MUQ:
+  - -10.0
+  - 10.0
+vrange_limit_options:
+  L:MDQ1H:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MDQ1V:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MDQ2H:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MDQ2V:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MUQ1H:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MUQ1V:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MUQ2H:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MUQ2V:
+    delta: 0.5
+    limit_option_idx: 2
+  L:RFBPAH:
+    delta: 10.0
+    limit_option_idx: 2
+  L:RFQPAH:
+    delta: 10.0
+    limit_option_idx: 2
+  L:V5QSET:
+    delta: 0.5
+    limit_option_idx: 2
+  mult:MDQ:
+    delta: 2.0
+    limit_option_idx: 2
+  mult:MUQ:
+    delta: 2.0
+    limit_option_idx: 2
+xopt_version: 3.2.2

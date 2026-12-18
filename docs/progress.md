@@ -1,5 +1,19 @@
 # Progress Log
 
+## 2026-12-17: Linac environment enlarged (uncommitted)
+
+Status: `01_Linac_Pacsys` (renamed from `01_Linac_RIL_tuning_Pacsys`) holds 311 settings and
+494 readings from `devices.csv` (`docs/linac-environment.md`): ranges from the readings shifted
+by today's setting - reading offset; cavity and tank phases as read/set pairs; `L:RFBPAN` tied
+to `L:RFBPAH`. Write guard: the twelve autosteer trims. Template #3 drafted
+(`development/01_Linac_Tank4Quads_Pacsys.yaml`). Not committed or pushed.
+
+### Next
+
+- Template #3 (TODO.md): Tank 4 quads after the DTL22 short. Read e-log 308101's comments
+  and images first.
+- Booster table refresh (stale ranges, artifact `auto_written` flags).
+
 ## 2026-08-24: turbo_controller null warning investigation
 
 ### Problem

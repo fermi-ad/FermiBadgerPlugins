@@ -6,15 +6,18 @@ from periodic import unwrap
 
 class Environment(environment.Environment):
     name = "01_Linac_EnergyStabilization_Pacsys"
-    # The phase settings are periodic: L:LDPADJ at x and at x + 360 are the same
-    # physics, and the device accepts settings past the wrap. Their bounds are
-    # declared two periods wide so Badger's set_variables bounds check and the
-    # GUI's window clipping never bite at the wrap; get_variables keeps the
-    # current value near the middle of that range.
+    # Read/set pairs: Badger writes the cavity phase setpoint (L:LDPADJ, L:L7PADJ) and waits
+    # until N successive readings of the measured phase (L:CDPHAS, L:C7PHAS) lie within T.
+    # A pair's value is its SETTING's: the measured phase is on another scale (L:C7PHAS
+    # about 78 deg above L:L7PADJ, 2026-12-17), so a window around it would jump the setpoint.
+    # T: the 99th percentile of the spread of 3 successive 1 s readings at rest (logger,
+    # 2026-12-15 and 17; untested as a settling criterion; was 0.1 and 0.45, below the noise).
+    # Bounds: one period, inside the setpoints' database limits (L:L7PADJ 0-500, L:LDPADJ
+    # 0-450); a window near 0 or 360 is clipped there rather than crossing the wrap.
     variables = {
         "L:V5QSET": [-38., -32.],
-        "L:CDPHAS,L:LDPADJ,tol2@0.1": [0., 720.],
-        "L:C7PHAS,L:L7PADJ,tol3@0.45": [0., 720.],
+        "L:CDPHAS,L:LDPADJ,tol3@1.5": [0., 360.],
+        "L:C7PHAS,L:L7PADJ,tol3@1.0": [0., 360.],
     }
     observables = [
         "B:400DFT",
@@ -36,11 +39,10 @@ class Environment(environment.Environment):
     def get_variables(self, variable_names: list[str]) -> dict:
         if not self.interface:
             raise BadgerNoInterfaceError
-        # The current value of a read/set pair is its live reading (L:CDPHAS for
-        # L:LDPADJ). A periodic reading arrives wrapped into one period; move it
-        # onto the branch nearest the middle of the declared bounds so a window
-        # around it never straddles a bound.
-        values = self.interface.get_values(variable_names, periods=self.periodic_devices, debug=self.debug)
+        # The current value of a read/set pair is its stored setting (L:LDPADJ, not the
+        # measured L:CDPHAS: fixed 2026-12-17). A periodic one may be reported on another
+        # branch; move it onto the branch nearest the middle of the declared bounds.
+        values = self.interface.get_settings(variable_names, debug=self.debug)
         for name in variable_names:
             reading = self.interface.extract_reading_devices([name])[0]
             if reading in self.periodic_devices:

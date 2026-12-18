@@ -5,14 +5,16 @@ critical_constraint_names: []
 description: |
   Goal: Hold the 400 MeV line energy where it was at the start of the run.
   Objective: B:400DFT-SETPOINT MINIMIZE, i.e. (B:400DFT - its first reading of the run) squared.
-  Variables: debuncher phase L:LDPADJ (read on L:CDPHAS), tank 7 phase L:L7PADJ (read on
-    L:C7PHAS), tank 5 phase L:V5QSET.
+  Variables: debuncher phase setpoint L:LDPADJ (settled on the measured L:CDPHAS), cavity 7
+    phase setpoint L:L7PADJ (settled on L:C7PHAS), tank 5 phase L:V5QSET.
   Constraints: none.
   Observables: B:400DF2-SETPOINT, the same squared error for B:400DF2.
-  Windows: +-5 deg on the phases, +-0.5 on L:V5QSET, around the live readback at load (Automatic).
-  Notes: readings on $15. The phases are periodic (360 deg): their bounds are two periods wide,
-    so a setting past the wrap is allowed and means the same as setting - 360. With
-    settings_role nosettings the phases are read but never set; give a real role to tune.
+  Windows: +-5 deg on the phases, +-0.5 on L:V5QSET, around the live setting at load (Automatic).
+  Notes: readings on $15. A phase pair's value is its setpoint's (L:L7PADJ, about 85 deg), not
+    the measured phase's (L:C7PHAS, about 163: another scale); fixed 2026-12-17. Settled once 3
+    readings lie within 1.0 deg (C7) or 1.5 (CD), the readings' spread at rest. Bounds 0-360,
+    inside the setpoints' database limits. With settings_role nosettings the phases are read
+    but never set; give a real role to tune.
 environment:
   name: 01_Linac_EnergyStabilization_Pacsys
   params:
@@ -67,18 +69,18 @@ vocs:
       dtype: null
       type: Observable
   variables:
-    L:C7PHAS,L:L7PADJ,tol3@0.45:
+    L:C7PHAS,L:L7PADJ,tol3@1.0:
       default_value: null
       domain:
-      - 175.0
-      - 185.0
+      - 79.65
+      - 89.65
       dtype: null
       type: ContinuousVariable
-    L:CDPHAS,L:LDPADJ,tol2@0.1:
+    L:CDPHAS,L:LDPADJ,tol3@1.5:
       default_value: null
       domain:
-      - 175.0
-      - 185.0
+      - 143.3
+      - 153.3
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
@@ -89,10 +91,10 @@ vocs:
       dtype: null
       type: ContinuousVariable
 vrange_limit_options:
-  L:C7PHAS,L:L7PADJ,tol3@0.45:
+  L:C7PHAS,L:L7PADJ,tol3@1.0:
     delta: 5.0
     limit_option_idx: 2
-  L:CDPHAS,L:LDPADJ,tol2@0.1:
+  L:CDPHAS,L:LDPADJ,tol3@1.5:
     delta: 5.0
     limit_option_idx: 2
   L:V5QSET:
