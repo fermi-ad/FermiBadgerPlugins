@@ -17,16 +17,23 @@ Open work, roughly in priority order. Session-by-session detail lives in
 - [ ] **Booster table refresh** (found 2026-12-17): its ranges end 2026-11-19 and exclude
   today's `B:Q14`, `B:HTQ5`, `B:HTMV2`; its `change_fraction` flags on Linac-side devices
   (`L:RFBPAH`, `L:C7PHAS`, 400 MeV trims) are one-LSB readback jitter, not loops (setting
-  log: bursts from console pages). Apply the Linac's off-state and setting-log rules;
-  correct `development/03_Booster_Pacsys.yaml`'s `L:C7PHAS` note.
+  log: bursts from console pages). Apply the Linac's off-state and setting-log rules.
+  (Since 2026-12-18 the cavity phases are pairs; the `L:L7PADJ` pair keeps the table's
+  artifact flag until then.)
 - [x] **`01_Linac_EnergyStabilization_Pacsys`: pair value from the wrong device** (found
   and fixed 2026-12-17, with `ZZ_Archetype_Pacsys` and the developer guide; bounds 0-360,
   tolerances tol3@1.0 and tol3@1.5): `get_variables` reads a pair's live reading (`L:C7PHAS`, ~163 deg) and Badger
   writes windows around it to the setting (`L:L7PADJ`, ~85): a 78 deg jump at the first
   write. Harmless while its template is `nosettings`. Fix: read the stored setting, as
   `01_Linac_Pacsys` does; its C7 tolerance 0.45 is below the noise (use 1.0).
-- [ ] **Booster templates' `L:C7PHAS`**: its setting moved nothing on 2026-12-16; the knob is
-  `L:L7PADJ` (pair `L:C7PHAS,L:L7PADJ,tol3@1.0`). With the Booster table refresh.
+- [x] **Booster templates' `L:C7PHAS`**: its setting moved nothing on 2026-12-16; the knob is
+  `L:L7PADJ`. Done 2026-12-18: `03_Booster_Pacsys` offers cavity 7 and the debuncher only as
+  pairs (`L:C7PHAS,L:L7PADJ,tol3@1.0`, `L:CDPHAS,L:LDPADJ,tol3@1.5`), and both Booster
+  templates tune the cavity 7 pair.
+- [ ] **Pair settling** (user, 2026-12-18: expects very few reading events): measure how
+  long `L:C7PHAS` takes to follow an `L:L7PADJ` step (setting history and 15 Hz logger,
+  on VPN), then choose N. The settle test is a spread test (last N readings within T), so
+  it cannot tell a reading that has not yet moved from one that has settled.
 - [ ] **`L:RFBPAN` offset**: 0.0 (user's "same value") vs. the operators' 0.4 deg; ask the
   buncher regulator's owner.
 - [ ] **400 MeV autosteer's trims**: not named in the e-log; ask its keeper, then add them to
@@ -377,7 +384,8 @@ it to paste in.
   that also write the 50 `auto_written` settings (`B:VIMIN` autotune, `L:C7PHAS` on
   nearly every pulse, 400 MeV trims, extraction kickers, gamma-t, ...): each stays
   refused until named in `allow_auto_written`. Also: what the ring magnets' base-device
-  settings do; `L:C7PHAS` vs `L:L7PADJ`; `L:C7PHAS`'s second state near 316 degrees.
+  settings do; `L:C7PHAS`'s second state near 316 degrees. (`L:C7PHAS` vs `L:L7PADJ`:
+  the setpoint, as a pair, 2026-12-18.)
 - [ ] **Booster noise profiles per cycle type:** tag logged readings by cycle
   (`scripts/event_tag.py`; validated on `B:BLMS13`, not on `B:CHG0`), then profile the
   constraint candidates (BLMs, `B:BEFFnn`).

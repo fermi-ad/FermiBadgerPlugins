@@ -6,16 +6,20 @@
 # Environment". The GUI's Save as rewrites this file without comments.
 name: ZZ_Archetype_Pacsys
 description: |
-  Goal: (what this task improves, and why).
+  Goal: (what this task improves).
   Objective: G:LINEFF MAXIMIZE.
   Variables: source A trims L:ATRMHU, L:ATRMVU; the mult knob mult:MUQ (MEBT Q1 and Q2
-    together); RFQ phase L:RFQPAH; cavity phase L:LDPADJ, read back as L:CDPHAS.
+    together); RFQ phase L:RFQPAH; debuncher phase setting L:LDPADJ, settled on the measured
+    phase L:CDPHAS.
   Constraints: L:TK1RAD < 18; the source A bulk supply (BulkPS_SourceATrims_Pos and _Neg
     < 8); MultOOB_MUQ < 0.5 (no more than half a mult step lost to the quads' limits).
   Observables: W_SumLosses, B:400DFT-SETPOINT, Z:ITGSIG_1_SRS[:]|std.
-  Windows: +-0.5 trims, +-3 mult steps, +-5 deg phases, around the live readback at
-    load and again at Go.
+  Ranges: +-0.5 A trims, +-3 mult steps, +-5 deg phases, around the live settings at load
+    and again at Go.
+  Basis: (optional) the evidence behind the choices above: logbook entries cited as
+    "e-log NNNNNN", data by device and date range.
   Notes: anything unusual an operator should know before pressing Go.
+  Open questions: (optional) choices not yet settled.
 badger_version: 1.6.0
 relative_to_current: true
 environment:

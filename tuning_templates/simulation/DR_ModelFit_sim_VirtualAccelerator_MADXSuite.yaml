@@ -22,14 +22,19 @@ xopt_version: 3.2.1
 name: DR_ModelFit_sim
 description: |
   Goal: find lattice-model errors by matching the measured orbit response.
-  Objective: orm_rms MINIMIZE, the RMS difference (mm/A) between the model's orbit response to
+  Objective: orm_rms MINIMIZE: the RMS difference (mm/A) between the model's orbit response to
     each trim (i_dht*, i_dvt*; 0.1 A each) and the "measured" one.
-  Measured: a hidden copy of the lattice with truth_errors plays the real machine: f_dq105 1.02,
-    f_dq309 0.975, f_dq512 1.015 (design 1.0136, 0.9866, 0.9993).
-  Variables: 8 candidate quad fudge factors f_dq*, design +-10%, the 3 true ones among them.
-  Notes: least squares recovers all three to 0.001 (orm_rms 0.0052 -> 0.0003). Each point costs
-    about 0.5 s (19 orbit solutions). A real-machine version would read a measured response
-    instead of truth_errors.
+  Variables: 8 candidate quad fudge factors f_dq*, the model's value +-10 %, the 3 erring
+    ones among them.
+  Constraints: optics_stable > 0.5.
+  Observables: none besides the objective.
+  Measured (hidden): a copy of the lattice with truth_errors plays the real machine: f_dq105
+    1.02, f_dq309 0.975, f_dq512 1.015 (model 1.0136, 0.9866, 0.9993).
+  Notes: least squares recovers all three to 0.001 (orm_rms 0.0052 -> 0.0003). Each point
+    costs about 0.5 s (19 orbit solutions). A machine version would read a measured response
+    instead of truth_errors. Expected improvement, no TuRBO controller.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}

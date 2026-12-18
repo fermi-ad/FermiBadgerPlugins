@@ -5,10 +5,16 @@ additional_variables:
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: 400 MeV transfer line - steer the vertical beam centroid at BPVQ17 to
-  zero using three quad currents. Demonstrates the same Environment and Interface
-  on an open line rather than a ring - 'twiss_init' supplies the incoming optics and
-  centroid, so no tune or chromaticity observables exist.
+description: |
+  Goal: steer the vertical beam centroid at BPVQ17 in the 400 MeV transfer line to zero
+    with three quad currents.
+  Objective: bpvq17.y-SETPOINT MINIMIZE: (y at BPVQ17 - 0)^2.
+  Variables: iq2, iq3, iq74, the model's value +-10 %.
+  Constraints: optics_stable > 0.5.
+  Observables: bphq2.x, bpvq17.y.
+  Notes: the same environment and interface on an open line instead of a ring: twiss_init
+    supplies the incoming optics and centroid, so there are no tune or chromaticity
+    observables. Expected improvement, no TuRBO controller.
 environment:
   name: 99_Sim_VirtualAccelerator_MADXSuite
   params:
@@ -36,7 +42,7 @@ generator:
   vocs:
     constants: '{}'
     constraints: '{''optics_stable'': {''dtype'': None, ''value'': 0.5, ''type'':
-      ''LessThanConstraint''}}'
+      ''GreaterThanConstraint''}}'
     objectives: '{''bpvq17.y-SETPOINT'': {''dtype'': None, ''type'': ''MinimizeObjective''}}'
     observables: '{''bphq2.x'': {''dtype'': None, ''type'': ''Observable''}, ''bpvq17.y'':
       {''dtype'': None, ''type'': ''Observable''}, ''bpvq17.y-SETPOINT'': {''dtype'':
@@ -61,7 +67,7 @@ vocs:
   constraints:
     optics_stable:
       dtype: null
-      type: LessThanConstraint
+      type: GreaterThanConstraint
       value: 0.5
   objectives:
     bpvq17.y-SETPOINT:

@@ -51,6 +51,16 @@ adjusts 20-62 %; `B:VIMIN` has its autotune. Column `auto_written`. The environm
 refuses Badger writes to them unless its `allow_auto_written` names them, after the
 hardware owner confirms the two will not fight (`tests/03_Booster_Pacsys_test.py`).
 
+## Cavity phases: read/set pairs (2026-12-18)
+
+The knob for a Linac cavity's phase is its setpoint `L:LnPADJ`; `L:CnPHAS` is the
+measured phase, about 78 deg away for cavity 7, and its own setting moved nothing
+(2026-12-16; `docs/linac-environment.md`). The environment offers cavity 7 and the
+debuncher only as read/set pairs, `L:C7PHAS,L:L7PADJ,tol3@1.0` and
+`L:CDPHAS,L:LDPADJ,tol3@1.5`, as `01_Linac_Pacsys` does: written to the setpoint, settled
+on the measured phase, with the setpoint's row (limits, `auto_written`). `L:C7PHAS` and
+`L:CDPHAS` are observables. Both Booster templates tune the cavity 7 pair, +-4 deg.
+
 ## Found along the way
 
 - `L:C7PHAS` has two states 158 degrees apart: about 160 and about 316 (-44), the
@@ -70,7 +80,7 @@ hardware owner confirms the two will not fight (`tests/03_Booster_Pacsys_test.py
   readings tagged by cycle type first; existing profiles cover `B:BOOEFF`, `B:BLMLAM`,
   `L:D7TOR`, and `G:LINEFF` (`docs/noise-shapes.md`).
 - For the experts: the ring magnets' base-device settings (what they do versus their
-  ramp tables), `L:C7PHAS` vs `L:L7PADJ` as the phase knob, `L:C7PHAS`'s second state,
+  ramp tables), `L:C7PHAS`'s second state,
   which loops write the `auto_written` settings, and whether a BLM reading belongs to its
   own cycle (the tagging says so for `B:BLMS13`).
 - Templates for the other tasks (orbit, RF capture and transition, extraction, notching,

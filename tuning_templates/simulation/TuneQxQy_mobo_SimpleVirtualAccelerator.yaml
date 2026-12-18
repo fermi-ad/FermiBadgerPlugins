@@ -2,11 +2,16 @@ additional_variables: []
 badger_version: 1.4.3
 constraint_formulas: {}
 critical_constraint_names: []
-description: 'Vary kqf and kqd only.
-
-  Bring Qx and Qy from nearby values to desired setpoints
-
-  Multi-Objective approach.'
+description: |
+  Goal: bring both tunes of the simple virtual accelerator to their targets, as a
+    two-objective (Pareto) example.
+  Objectives (MOBO): qx-SETPOINT, qy-SETPOINT MINIMIZE: the squared errors from qx 2.05015
+    and qy 1.20948.
+  Variables: quad strengths kqf (0.7 to 0.9) and kqd (-0.9 to -0.7).
+  Constraints: none.
+  Observables: none besides the objectives.
+  Reference point: qx-SETPOINT 2.515, qy-SETPOINT 1.70948.
+  Notes: no TuRBO controller (MOBO).
 environment:
   name: 99_Sim_SimpleVirtualAccelerator
   params:
@@ -33,7 +38,7 @@ generator:
     qx-SETPOINT: 2.515
     qy-SETPOINT: 1.70948
 initial_point_actions: []
-name: space-chihuahua
+name: TuneQxQy_mobo
 observable_formulas: {}
 relative_to_current: false
 vocs:

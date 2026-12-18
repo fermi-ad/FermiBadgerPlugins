@@ -3,16 +3,17 @@ badger_version: 1.4.3
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: Lower Linac beam loss by retuning the drift-tube and side-coupled quads.
-  Objective: W_SumLosses MINIMIZE, the weighted sum of squares of the Linac loss monitors
-    (weights in the environment params, w_sumsq).
-  Variables: high-energy (side-coupled) module quads L:Q01-L:Q04 (M0), L:Q11-L:Q14 (M1);
-    drift-tube Tank 5 quad supplies L:QPS504-L:QPS513.
+  Goal: lower Linac beam loss by retuning side-coupled module quads and Tank 5 quads.
+  Objective: W_SumLosses MINIMIZE: the sum of (weight x (1 + reading))^2 over 38 Linac loss
+    monitors, L:D00LM ... L:D74LM and L:DELM1 ... L:DELM15, weight 10 each (w_sumsq in the
+    environment params).
+  Variables: side-coupled module quads L:Q01-L:Q04 (module 0) and L:Q11-L:Q14 (module 1);
+    Tank 5 quad supplies L:QPS504-L:QPS513.
   Constraints: L:D7TOR > 20.
   Observables: L:D7LMSM.
-  Windows: +-12.5% of the hard range around the live readback at load (Automatic).
-  Notes: readings on $0A. Expected improvement with the optimize turbo controller.
-    L:QPS508 runs on an isolation transformer; do not push it high.
+  Ranges: +-12.5 % of each hard range around the live setting at load (Automatic).
+  Notes: readings on $0A. Expected improvement with the optimize TuRBO controller. Settings
+    role linac_quads. L:QPS508 runs on an isolation transformer: do not push it high.
 environment:
   name: 01_Linac_QuadTuning_Pacsys
   params:
@@ -84,7 +85,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: LinacQuads
+name: 01_Linac_Quads_QuadTuning_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

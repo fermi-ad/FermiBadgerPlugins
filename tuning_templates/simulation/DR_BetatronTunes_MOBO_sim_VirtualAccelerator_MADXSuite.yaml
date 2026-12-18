@@ -2,8 +2,25 @@ additional_variables: []
 badger_version: 1.5.4
 constraint_formulas: {}
 critical_constraint_names: []
-description: Adjust both main DR quad busses to change the tunes (squared-error setpoint
-  objectives) in both transverse planes.  (Example tune set points here.)
+description: |
+  Goal: move both Delivery Ring tunes toward targets with the two main quad buses, as a
+    two-objective (Pareto) example.
+  Objectives (MOBO): qx-SETPOINT, qy-SETPOINT MINIMIZE: the squared errors from qx 7.9 and
+    qy 8.035, example targets. The run starts at the model's tunes, 9.649 and 9.735
+    (errors 3.06 and 2.89). The targets lie at opposite corners of the ranges: qx 7.9 near
+    i_dqf -10 %, i_dqd +9 % (qy about 11.1 there), qy 8.035 near i_dqf +7.5 %, i_dqd -10 %
+    (qx about 10.9), so the front trades the two errors.
+  Variables: main quad buses i_dqf, i_dqd, the model's value +-10 %.
+  Constraints: optics_stable > 0.5 (the twiss solves; the ranges hold unstable bands, among
+    them qx near 8, between the start and the qx target).
+  Observables: qx, qy.
+  Reference point: 10.0 for both squared errors, beyond the front's ends (about 9.2 and
+    8.8, from a grid scan).
+  Notes: no TuRBO controller (MOBO).
+    The Delivery Ring model (v2026.09.29) is as built: fudge factors fitted to the
+    machine, so its optics are the machine's, not an ideal design.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 environment:
   name: 99_Sim_VirtualAccelerator_MADXSuite
   params:
@@ -12,7 +29,7 @@ environment:
     lattice_filename: sim_configs/local/DeliveryRing/mu2e-dr-lattice-v2026.09.29.madx
     rel_range: 0.1
     sequence_name: full
-    setpoints: '{''qx'': 7.049, ''qy'': 8.035}'
+    setpoints: '{''qx'': 7.9, ''qy'': 8.035}'
     zero_half_range: 1.9
 formulas: {}
 generator:
@@ -27,8 +44,8 @@ generator:
     n_restarts: 5
     name: LBFGS
   reference_point:
-    qx-SETPOINT: 9.0
-    qy-SETPOINT: 9.0
+    qx-SETPOINT: 10.0
+    qy-SETPOINT: 10.0
   vocs:
     constants: '{}'
     constraints: '{}'

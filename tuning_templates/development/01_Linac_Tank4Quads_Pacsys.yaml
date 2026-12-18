@@ -3,31 +3,31 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Development template, 2026-12-17 (TODO.md, e-log template #3).
-
-  Goal: lower the Tank 4 losses after the DTL22 short. DTL22 was bypassed on 2026-11-19
-  (e-log 308101) and its supply L:QPS412 now drives DTL21 alone; the nearby quads were
-  retuned by hand that night (QPS408 132 -> 99, 409 140 -> 113, 410 137 -> 115, 411 131 -> 155,
-  412 145 -> 68, 413 138 -> 166 A, and L:V5QSET) and again after each 750 keV collimator cut
-  (308849, 2026-11-30: 410, 412; 309687, 2026-12-09). L:TK4RAD integrates, so the tune shifts
-  with rep rate and pulse length (308101): rerun when either changes.
+  Goal: lower the Tank 4 losses by retuning the Tank 4 quads, holding the output current.
   Objective: L:TK4RAD MINIMIZE.
-  Constraints: L:D7TOR-SETPOINT < 0.25, i.e. L:D7TOR within 0.5 mA of its target in the
-    environment params (setpoints, L:D7TOR: set it to the intensity Booster agreed, 20.5 here):
-    on 2026-11-30 a retune that raised L:D7TOR was not wanted. L:D7LMSM < 18 (as in
-    01_Linac_LossObjective_RIL_tuning).
-  Variables: Tank 4 quad supplies L:QPS408-L:QPS414 (TK4 QPS 08-14, DTL 13-26; the ones moved
-    in 308101 and 308849, whose page plotted L:D7TOR, L:D7LMSM, G:LINEFF and L:TK4RAD vs.
-    L:QPS414), and the tank 5 phase L:V5QSET. L:QPS401-417 are all in the environment.
-  Windows: +-5 A on the quads, +-0.5 deg on L:V5QSET, around the live setting at load
-    (Automatic); untested, from the size of the 2026-11-30 moves (3-5 A).
+  Variables: Tank 4 quad supplies L:QPS408-L:QPS414 (TK4 QPS 08-14, DTL 13-26) and the
+    Tank 5 phase L:V5QSET. L:QPS401-L:QPS417 are all in the environment.
+  Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
+    L:D7TOR: the intensity agreed with Booster; 20.5 here); a retune that raises L:D7TOR is
+    not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_LossObjective_RIL_tuning.
   Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
-    losses on 2026-11-19 (L:DELM2, L:DELM3, L:DELM4). L:TO4OUT and L:TO5OUT read about 0
-    (2026-11-19 and 30): no Tank 4 transmission.
-  Notes: readbacks of some supplies differ from their settings (2026-12-17: QPS411 165.9 A
-    set, 176.0 read; QPS413 168.3 set, 182.4 read); Badger moves and checks the setting. The settings role must cover
-    L:QPS4xx: ril_tuning covers L:V5QSET; whether it covers the quad supplies is unconfirmed
-    (01_Linac_QuadTuning_Pacsys writes L:QPS5xx as linac_quads). A refused write stops the run.
+    losses on 2026-11-19, L:DELM2, L:DELM3, L:DELM4. L:TO4OUT and L:TO5OUT read about 0
+    (2026-11-19 and 11-30), so Tank 4 transmission is not measured.
+  Ranges: +-5 A on the quads, +-0.5 deg on L:V5QSET, around the live settings at load
+    (Automatic); untested, from the size of the 2026-11-30 moves (3-5 A).
+  Basis: DTL22 shorted and was bypassed on 2026-11-19 (e-log 308101); its supply L:QPS412
+    now drives DTL21 alone. The nearby quads were retuned by hand that night (QPS408 132 ->
+    99, QPS409 140 -> 113, QPS410 137 -> 115, QPS411 131 -> 155, QPS412 145 -> 68, QPS413
+    138 -> 166 A, and L:V5QSET) and again after each 750 keV collimator cut (e-log 308849,
+    2026-11-30: QPS410, QPS412; e-log 309687, 2026-12-09). The page in e-log 308849 plotted
+    L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD vs. L:QPS414.
+  Notes: L:TK4RAD integrates, so the tune shifts with rep rate and pulse length (e-log
+    308101): rerun when either changes. Some supplies read back away from their settings
+    (2026-12-17: QPS411 set 165.9 A, read 176.0; QPS413 set 168.3, read 182.4); Badger
+    moves and checks the setting. The settings role must cover L:QPS4xx: ril_tuning covers
+    L:V5QSET, but whether it covers the quad supplies is unconfirmed (01_Linac_QuadTuning_Pacsys
+    writes L:QPS5xx as linac_quads); a refused write stops the run. Readings on $52.
+    Expected improvement with the safety TuRBO controller. Not yet run on the machine.
 environment:
   name: 01_Linac_Pacsys
   params:

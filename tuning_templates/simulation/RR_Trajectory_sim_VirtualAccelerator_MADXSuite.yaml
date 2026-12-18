@@ -1,25 +1,15 @@
 badger_version: 1.6.0
 name: RR_Trajectory_sim
-description: 'Recycler trajectory with closed 3-bumps (simulation; the tuning task outlined 2026-11-30:
-  3-bumps to minimize losses, about 108 parameters).
-
-  Objective: total(loss@^(g|h?s?qt?)\d) MINIMIZE, the summed loss stand-in over the gradient magnets and
-  quads: the Gaussian beam fraction outside a nominal aperture (47 x 21 mm half), an optics proxy, not
-  tracking, and not the machine''s apertures.
-
-  Variables: 107 closed 3-bumps bump_<c> (mm at corrector c), centered on every other corrector of each
-  plane, -5 to 5 mm.
-
-  Machine errors (hidden): every quad offset at random, 0.5 mm rms per plane (seed 1); about 2 mm rms
-  orbit and 27 times the error-free loss.
-
-  Observables: sum of squares and maximum of the local losses; per-sector sums (1xx ... 6xx) standing
-  in for the TLMs; rms orbit.
-
-  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py (from an ad-lattices checkout;
-  not public).
-
-  '
+description: "Goal: lower Recycler losses by steering the trajectory with closed 3-bumps.\nObjective:\
+  \ total(loss@^(g|h?s?qt?)\\d) MINIMIZE: the summed loss stand-in over the gradient\n  magnets and quads:\
+  \ the Gaussian beam fraction outside a nominal aperture (47 x 21 mm\n  half), an optics proxy, not tracking,\
+  \ and not the machine's apertures.\nVariables: 107 closed 3-bumps bump_<c> (mm at corrector c), centered\
+  \ on every other\n  corrector of each plane, -5 to 5 mm.\nConstraints: optics_stable > 0.5.\nObservables:\
+  \ sum of squares and maximum of the local losses; per-sector sums (1xx ... 6xx)\n  standing in for the\
+  \ TLMs; RMS orbit in each plane.\nMachine errors (hidden): every quad offset at random, 0.5 mm RMS per\
+  \ plane (seed 1); about\n  2 mm RMS orbit and 27 times the error-free loss.\nNotes: expected improvement\
+  \ with the optimize TuRBO controller.\n  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py\
+  \ (from an\n  ad-lattices checkout; not public).\n"
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}

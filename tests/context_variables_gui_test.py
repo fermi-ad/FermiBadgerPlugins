@@ -58,7 +58,12 @@ def main():
     env = importlib.import_module("environments.03_Booster_Pacsys").Environment
     fb = FakeBackend()
     for d, (lo, hi) in env.variables.items():  # the mini GUI reads every variable's value
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
+        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
+            read, setting = d.split(",")[:2]
+            drfs = (read, f"{setting}.SETTING")
+        else:
+            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
+        for drf in drfs:
             fb.set_reading(drf, (lo + hi) / 2)
     for d in env.observables:
         if ":" in d:

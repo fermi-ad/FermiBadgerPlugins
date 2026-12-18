@@ -210,19 +210,22 @@ def write_matching(ad_lattices):
         "badger_version": "1.6.0",
         "name": "MI8_RRMatching_sim",
         "description": (
-            "MI-8 line matching into the Recycler (simulation; the tuning task outlined "
-            "2026-11-30: lattice matching, 8 GeV into RR line tuning).\n"
-            f"Objective: {objective} MINIMIZE: the betatron mismatch B - 1 in each plane at the "
-            f"line's end ({MI8_END}) against its design optics, plus the squared errors of the "
-            "dispersion and its slope there.\n"
+            "Goal: match the MI-8 line into the Recycler.\n"
+            f"Objective: {objective}\n"
+            f"  MINIMIZE: the betatron mismatch B - 1 in each plane at the line's end ({MI8_END}) vs. its\n"
+            "  design optics, plus the squared errors of the dispersion and its slope there.\n"
             "Variables: the six last electromagnetic quads, k1_q47 ... k1_q52 (+-10 %).\n"
-            "Hidden: the beam enters with optics transported from measured Booster values "
-            "(the alternative start in the model's driver, 2022), not the design start: "
-            f"B - 1 {bx - 1:.3f} (x), {by - 1:.3f} (y) at the end before matching.\n"
-            "Target: the line's own design optics at its end, which by design feed the Recycler; "
-            "the 13 m from there to the injection Lambertson LAM102 are not in the model.\n"
-            "Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py "
-            "(from an ad-lattices checkout; not public).\n"),
+            "Constraints: optics_stable > 0.5.\n"
+            f"Observables: mismatch_x({MI8_END}), mismatch_y({MI8_END}), and the optics at {MI8_END} (betx, alfx,\n"
+            "  bety, alfy, dx, dpx).\n"
+            "Machine errors (hidden): the beam enters with optics transported from measured Booster\n"
+            "  values (the alternative start in the model's driver, 2022), not the design start: B - 1\n"
+            f"  {bx - 1:.3f} (x), {by - 1:.3f} (y) at the end before matching.\n"
+            "Target: the line's own design optics at its end, which by design feed the Recycler; the\n"
+            "  13 m from there to the injection Lambertson LAM102 are not in the model.\n"
+            "Notes: expected improvement, no TuRBO controller.\n"
+            "  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py (from an\n"
+            "  ad-lattices checkout; not public).\n"),
         "relative_to_current": False,
         "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
         "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},
@@ -302,27 +305,27 @@ def write_tunes_template(mad):
         "badger_version": "1.6.0",
         "name": "RR_TunesChroma_sim",
         "description": (
-            "Recycler $E3 (RR: reset for NuMI) tune and chromaticity programs (simulation; the "
-            "tuning task outlined 2026-11-30: tunes and chromaticities along the cycle, losses).\n"
-            "Objective: loss_total MINIMIZE, summed over the 15 breakpoints of the R2 page's $E3 "
-            "tables (0.01-0.84 s), each an 8 GeV ring (no ramp physics): resonance losses (the "
-            "tune spread from chromaticity, momentum spread, and space charge overlapping "
-            "low-order resonance lines) and instability losses (chromaticity above an "
-            "intensity-dependent threshold). A stand-in, not tracking; every number in the "
-            "hidden machine is invented.\n"
-            "Variables: 60: at each of the 15 breakpoints, the tune offsets dqx_nn, dqy_nn from "
-            "the $E3 flat file (25.42, 24.425; -0.05 to 0.05) and the chromaticities chx_nn, "
-            "chy_nn (-15 to 0). Starts from the real $E3 programs (tunes 2026-11-04, "
-            "chromaticity 2026-11-03, read from the logbook's R2 screenshots).\n"
-            f"From the lattice (ad-lattices Recycler MAD-X model): second-order chromaticity "
-            f"{ddq[0]:.1f}, {ddq[1]:.2f}; amplitude detuning.\n"
-            "Calibrated (user: more realistic) so the optimum is where operators run $E3: a "
-            "direct search finds 0.038 from 0.112 for the real programs, with chromaticity "
-            "horizontal -4.6 / -5.6 / -6.0 and vertical -5.9 / -8.4 / -9.8 early / mid / late "
-            "(operators: -5 then -5.5 to -6.3; -6.5 then -7.5 to -10). A fit of invented numbers "
-            "to one observed choice.\n"
-            "Observables: the two loss terms, and the loss at each breakpoint (loss against "
-            "time).\n"),
+            "Goal: lower Recycler losses along the $E3 cycle (RR: reset for NuMI) by shaping its tune\n"
+            "  and chromaticity programs.\n"
+            "Objective: loss_total MINIMIZE, summed over the 15 breakpoints of the R2 page's $E3 tables\n"
+            "  (0.01-0.84 s), each an 8 GeV ring (no ramp physics): resonance losses (the tune spread\n"
+            "  from chromaticity, momentum spread, and space charge overlapping low-order resonance\n"
+            "  lines) and instability losses (chromaticity above an intensity-dependent threshold). A\n"
+            "  stand-in, not tracking; every number in the hidden machine is invented.\n"
+            "Variables: 60: at each of the 15 breakpoints, the tune offsets dqx_nn, dqy_nn from the $E3\n"
+            "  flat file (25.42, 24.425; -0.05 to 0.05) and the chromaticities chx_nn, chy_nn (-15 to\n"
+            "  0). The run starts from the $E3 programs in use (tunes 2026-11-04, chromaticity\n"
+            "  2026-11-03, read from the e-log's R2 screenshots).\n"
+            "Constraints: none.\n"
+            "Observables: the loss terms (loss_resonance, loss_instability, loss_chromaticity) and the\n"
+            "  loss at each breakpoint, loss_01 ... loss_15 (loss vs. time).\n"
+            "Model: from the Recycler MAD-X lattice (ad-lattices), second-order chromaticity "
+            f"{ddq[0]:.1f},\n  {ddq[1]:.2f}, and amplitude detuning. Calibrated so that the optimum lies where operators run\n"
+            "  $E3: a direct search reaches 0.038 from 0.112 for the programs in use, with chromaticity\n"
+            "  horizontal -4.6 / -5.6 / -6.0 and vertical -5.9 / -8.4 / -9.8 early / mid / late\n"
+            "  (operators: -5 then -5.5 to -6.3; -6.5 then -7.5 to -10). A fit of invented numbers to\n"
+            "  one observed choice.\n"
+            "Notes: expected improvement with the optimize TuRBO controller.\n"),
         "relative_to_current": False,
         "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
         "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},
@@ -359,20 +362,21 @@ def write_template(knobs, errors, rms_mm, seed):
         "badger_version": "1.6.0",
         "name": "RR_Trajectory_sim",
         "description": (
-            "Recycler trajectory with closed 3-bumps (simulation; the tuning task outlined "
-            "2026-11-30: 3-bumps to minimize losses, about 108 parameters).\n"
-            f"Objective: {total} MINIMIZE, the summed loss stand-in over the gradient magnets "
-            "and quads: the Gaussian beam fraction outside a nominal aperture "
-            f"({APERTURE[0] * 1e3:g} x {APERTURE[1] * 1e3:g} mm half), an optics proxy, not "
-            "tracking, and not the machine's apertures.\n"
-            f"Variables: {len(knobs)} closed 3-bumps bump_<c> (mm at corrector c), centered on "
-            "every other corrector of each plane, -5 to 5 mm.\n"
-            f"Machine errors (hidden): every quad offset at random, {rms_mm} mm rms per plane "
-            f"(seed {seed}); about 2 mm rms orbit and 27 times the error-free loss.\n"
-            "Observables: sum of squares and maximum of the local losses; per-sector sums "
-            "(1xx ... 6xx) standing in for the TLMs; rms orbit.\n"
-            "Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py "
-            "(from an ad-lattices checkout; not public).\n"),
+            "Goal: lower Recycler losses by steering the trajectory with closed 3-bumps.\n"
+            f"Objective: {total} MINIMIZE: the summed loss stand-in over the gradient\n"
+            "  magnets and quads: the Gaussian beam fraction outside a nominal aperture "
+            f"({APERTURE[0] * 1e3:g} x {APERTURE[1] * 1e3:g} mm\n"
+            "  half), an optics proxy, not tracking, and not the machine's apertures.\n"
+            f"Variables: {len(knobs)} closed 3-bumps bump_<c> (mm at corrector c), centered on every other\n"
+            "  corrector of each plane, -5 to 5 mm.\n"
+            "Constraints: optics_stable > 0.5.\n"
+            "Observables: sum of squares and maximum of the local losses; per-sector sums (1xx ... 6xx)\n"
+            "  standing in for the TLMs; RMS orbit in each plane.\n"
+            f"Machine errors (hidden): every quad offset at random, {rms_mm} mm RMS per plane (seed {seed}); about\n"
+            "  2 mm RMS orbit and 27 times the error-free loss.\n"
+            "Notes: expected improvement with the optimize TuRBO controller.\n"
+            "  Needs the local lattice: pixi run python scripts/make_mirr_sim_lattices.py (from an\n"
+            "  ad-lattices checkout; not public).\n"),
         "relative_to_current": False,
         "critical_constraint_names": [], "formulas": {}, "constraint_formulas": {},
         "observable_formulas": {}, "vrange_hard_limit": {}, "vrange_limit_options": {},

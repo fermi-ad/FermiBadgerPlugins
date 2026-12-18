@@ -157,3 +157,22 @@ trees better than a smooth kernel; the GP comparison is inconclusive here, not n
 - History is not an experiment: operators may retune the RIL after source changes, which
   also looks like an interaction. A designed test (scan a knob at two source settings)
   would settle it.
+
+## Source parameters on parameter page L48
+
+Parameter page L48, sub-page <1>, tabs SRC_A and SRC_B: the ion sources A and B, which set
+the beam the RIL receives. The RIL templates record these as operational context (not
+tuned; three are Context variables). Per source, named here for A (B the same with B):
+
+- Extractor supply: `L:AEXTI`, `L:AEXTV`, `L:AEXTSV`, `L:AEXTSW`, `L:AEXTON`, `L:AEXTPW`.
+- Source current toroid: `L:ATOR`.
+- Arc supply: `L:AARCSI`, `L:AARCV`, `L:AARCI`, `L:AARCZ`, `L:AARCON`, `L:AARCPW`.
+- Gas valve: `L:AGASV`, `L:AGASSP`, `L:AGASON`, `L:AGASOW`; pressure `L:AIGAUT`, `L:AIG`,
+  `L:ALCC` (pressure loop `G:PIDPV[3]` on `L:AIGAUT`; B: `G:PIDPV[2]` on `L:BIGAUT`); A also
+  `L:AWRVG`, B also `L:BGASI`.
+- Temperatures: `L:ACTEMP`, `L:ASTEMP`, `L:ATTEMP`, `L:AVTEMP`, `L:ABTEMP`, `L:ARACKT`.
+- Heaters: `L:ASRCI`, `L:ATUBEI`, `L:AVLVI`, `L:ABOILI`; boiler loop `L:ABSP` (`G:PIDPV[8]` on
+  `L:ABTEMP`; B: `G:PIDPV[9]`).
+- Spark counters: `L:AEVS`, `L:AEIS`.
+
+The RIL knobs themselves are on the same page, tab PWR_SUP.

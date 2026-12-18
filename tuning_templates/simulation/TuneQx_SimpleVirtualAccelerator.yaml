@@ -2,7 +2,13 @@ additional_variables: []
 badger_version: 1.4.3
 constraint_formulas: {}
 critical_constraint_names: []
-description: "Vary kqf and kqd\nRegulate Qx only. \nUse Turbo for proximal biasing."
+description: |
+  Goal: move the horizontal tune of the simple virtual accelerator to its target.
+  Objective: qx-SETPOINT MINIMIZE: (qx - 2.05015)^2.
+  Variables: quad strengths kqf (0.7 to 0.9) and kqd (-0.9 to -0.7).
+  Constraints: none.
+  Observables: qx, qy.
+  Notes: expected improvement in a trust region (optimize TuRBO controller).
 environment:
   name: 99_Sim_SimpleVirtualAccelerator
   params:
@@ -41,7 +47,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: hissing-partridge
+name: TuneQx
 observable_formulas: {}
 relative_to_current: false
 vocs:

@@ -1,10 +1,16 @@
 badger_version: 1.6.0
 critical_constraint_names: []
-description: 'Harmless live exercise of BasicPacsysInterface against ACNET test/scratch
-  devices. Objective TwoWells: a coupled 4-D landscape with its global minimum -6.0
-  at G:AMANDA=3, Z:CUBE_X=-4, Z:CUBE_Y=2, Z:CUBE_Z=5 and a shallower decoy (-3.06)
-  near (-6, 5, -5, -3). The run starts from one point near the decoy, (-4, 4, -4,
-  -2): watch BO get out of it and find the global minimum.'
+description: |
+  Goal: a harmless live exercise of BasicPacsysInterface on ACNET test and scratch devices.
+  Objective: TwoWells MINIMIZE: a coupled 4-D landscape with its global minimum -6.0 at
+    G:AMANDA=3, Z:CUBE_X=-4, Z:CUBE_Y=2, Z:CUBE_Z=5 and a shallower decoy (-3.06) near
+    (-6, 5, -5, -3).
+  Variables: G:AMANDA, Z:CUBE_X, Z:CUBE_Y, Z:CUBE_Z, -10 to 10 each (fixed ranges).
+  Constraints: none.
+  Observables: AbsProduct, CombineObjective, AMANDA_sq, CUBE_X_sq, CUBE_Y_sq, CUBE_Z_sq.
+  Notes: the run starts from one point near the decoy, (-4, 4, -4, -2): BO should leave it
+    and find the global minimum. Settings role testing. Expected improvement, no TuRBO
+    controller.
 environment:
   name: ZZ_PacsysTesting
   params:
@@ -30,7 +36,7 @@ initial_points:
   - -4.0
   Z:CUBE_Z:
   - -2.0
-name: zz-pacsys-testing
+name: ZZ_PacsysTesting
 relative_to_current: false
 vocs:
   constants: {}

@@ -2,28 +2,30 @@ additional_variables: []
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: |-
-  Development template, 2026-12-17 (TODO.md, e-log template #7), for review by the Linac and Booster experts.
-
-  Goal: lower the "Q16" losses in the 400 MeV line, B:BLQ160 ("BLM Sum Q16 Event 10"). 289331
-  (2025-12-30) and 292032 (2026-02-15) scanned the line's upstream quads and left B:Q3 and B:Q5
-  changed (292032: B:Q3 20.26 -> 20.17 A, B:Q5 22 -> 21.68 A; the downstream loss plot shows
-  the Q16 sum falling from about 1.8 to 0.7 R/s, upstream losses unaffected; page B8 plotted
-  B:BEFF1D, B:BLM011, B:BLMQ5, B:BLMQ10). B:Q3, B:Q5 have not moved in the last 30 days
-  (20.18, 22.04 A); B:BLQ160 median 2.34 R/s (2026-11-17 to 12-17).
+description: |
+  Goal: lower the "Q16" losses in the 400 MeV line, B:BLQ160 (BLM sum Q16, event $10).
   Objective: B:BLQ160 MINIMIZE.
-  Constraints: Booster efficiency on $1D B:BEFF1D > 92 % (about its 30-day median; 93.6 on
-    2026-12-17); the other 400 MeV loss sums not worse than their 30-day 99th percentile, or
-    1.25 x the 90th where the 99th is over twice the 90th (spikes: B:BLQ20, B:BLQ50,
-    B:BLQ70): B:BLQ20 < 5.2, B:BLQ30 < 2.7, B:BLQ40 < 3.4, B:BLQ50 < 1.9, B:BLQ70 < 4.0,
-    B:BLQ100 < 55, B:BLMV10 < 186,
-    B:BLMV20 < 13.2, B:BLDEB0 < 8.8. All untested choices.
-  Variables: B:Q3, B:Q5 (+-0.4 A around the live settings, Automatic; 292032 moved them by
-    0.09 and 0.32 A). B:Q4, between them, is in the environment too: tick it if the experts agree.
-  Notes: the settings role must cover the 400 MeV quads (ril_tuning: unconfirmed; a refused write
-    stops the run). These quads are also in 03_Booster_Pacsys's table. Readings on $52 (the line's
-    loss sums are per event-10 cycle; the last value is read).
-  Questions for the experts: B:Q4 too; the efficiency floor; whether the loss sums should be read
+  Variables: 400 MeV line quads B:Q3, B:Q5.
+  Constraints: B:BEFF1D > 92 (Booster efficiency on $1D, %; about its 30-day median; 93.6 on
+    2026-12-17). The other 400 MeV loss sums held below their 30-day 99th percentile
+    (2026-11-17 to 12-17), or 1.25 x the 90th where the 99th is over twice the 90th (spiky:
+    B:BLQ20, B:BLQ50, B:BLQ70): B:BLQ20 < 5.2, B:BLQ30 < 2.7, B:BLQ40 < 3.4, B:BLQ50 < 1.9,
+    B:BLQ70 < 4.0, B:BLQ100 < 55, B:BLMV10 < 186, B:BLMV20 < 13.2, B:BLDEB0 < 8.8. All
+    untested choices.
+  Observables: G:400EFF, B:BOOEFF, L:D7TOR, B:BLMQ5, B:BLMQ10, B:BLM011, B:BLLAM0.
+  Ranges: +-0.4 A around the live settings at load (Automatic); e-log 292032 moved them by
+    0.09 and 0.32 A.
+  Basis: e-log 289331 (2025-12-30) and e-log 292032 (2026-02-15) scanned the line's
+    upstream quads and left B:Q3 and B:Q5 changed (e-log 292032: B:Q3 20.26 -> 20.17 A,
+    B:Q5 22 -> 21.68 A; its loss plot shows the Q16 sum falling from about 1.8 to 0.7 R/s,
+    upstream losses unaffected; page B8 plotted B:BEFF1D, B:BLM011, B:BLMQ5, B:BLMQ10).
+    B:Q3 and B:Q5 did not move from 2026-11-17 to 12-17 (20.18, 22.04 A); B:BLQ160 median
+    2.34 R/s.
+  Notes: readings on $52; the loss sums update once per $10 cycle, and the last value is
+    read. The settings role must cover the 400 MeV quads (ril_tuning: unconfirmed; a refused
+    write stops the run). B:Q4, between them, is in the environment and can be ticked. These
+    quads are also in 03_Booster_Pacsys. Not yet run on the machine.
+  Open questions: B:Q4 as a third knob; the efficiency floor; whether to read the loss sums
     on their own event.
 environment:
   name: 01_Linac_Pacsys

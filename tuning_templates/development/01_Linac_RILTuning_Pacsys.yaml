@@ -3,42 +3,40 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: Raise Linac transmission by tuning the ion source, LEBT, MEBT and RF phases.
+  Goal: raise Linac efficiency by tuning the ion source, LEBT, MEBT quads, and RF phases.
   Objective: G:LINEFF MAXIMIZE.
-  Variables: source trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
-    LEBT trims L:LTRMH, L:LTRMV; MEBT quads L:MUQ1, L:MUQ2, L:MDQ1, L:MDQ2 (independently);
-    RF phases L:RFQPAH, L:RFBPAH.
+  Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
+    LEBT trims L:LTRMH, L:LTRMV; MEBT quads L:MUQ1, L:MUQ2, L:MDQ1, L:MDQ2 (each on its own,
+    not as mults); RF phases L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH).
   Constraints: L:D7TOR > 25, L:TK1RAD < 18, L:TUNRAD < 80, L:D34LM < 1.1.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
-    supply limits the sum of the positive currents and, separately, the magnitude of the sum of
-    the negative ones. The environment also clips the largest trim of an over-limit sum toward
-    zero before any setting (the other supplies limit sum |I|, 7 A placeholders).
+    supply limits the sum of the positive currents and, separately, the magnitude of the sum
+    of the negative ones. The environment also clips the largest trim of an over-limit sum
+    toward zero before any setting (the other bulk supplies limit sum |I| to 7 A, a
+    placeholder).
   Observables: L:D7LMSM, L:TK4RAD, B:BLMLAM, B:BLMQ3, B:BOOEFF.
-  Windows: +-0.5 source trims, +-0.1 LEBT trims, +-5 solenoids, +-2 MEBT quads, +-10 deg RF phases,
-    all around the live readback at load (Automatic).
-  Notes: readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH and L:V5QSET are periodic (360 deg).
-    Expected improvement with the safety turbo controller.
-  Other subsets: uncheck variables in the GUI for a narrower tune (source trims only; trims and
-    solenoids; add LEBT/MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-0.5) is unchecked but
-    ready to tick. Pick the mobo generator and a second objective (e.g. L:TUNRAD MINIMIZE or
-    L:D34LM MINIMIZE) for a Pareto front.
-  Context (2026-11 study of 90 days of logged history, docs/ril-source-context.md): which
-  ion source is in use and its parameters, with the beam rate, predict the level of
-  L:D7TOR in held-out weeks (about 19 mA on source B, 24 on source A). Whether they also
-  change how L:D7TOR responds to these knobs is suggestive, not established: the pooled
-  gain from letting knobs and source parameters combine comes mostly from one week, and
-  week by week it helps in 11 of 14 (sign test p 0.03); no single source parameter helps
-  consistently. Record the source settings (L48 <1>, tabs SRC_A and SRC_B) with each run,
-  and compare runs within one source state. Correlation in logged history, not a designed
-  test.
-  Context (same study): the levels of L:TUNRAD and L:TK1RAD follow the settings of the
-  source in use and the beam rate (held-out R2 0.84 and 0.75), but how they respond to the
-  knobs does not (no interaction found); L:TK4RAD is predicted by none of it (its level changes
-  little from week to week).
+  Ranges: +-0.5 A source trims, +-0.1 A LEBT trims, +-5 A solenoids, +-2 A MEBT quads,
+    +-10 deg RF phases, around the live settings at load (Automatic).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
-  L:ASRCI.READING, L:AEXTV.READING, source A arc current, heater current, and extractor
-  volts, the top three source parameters for L:D7TOR (docs/ril-source-context.md). On
-  source B, tick the L:B ones instead.
+    L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
+    volts, the three source parameters that best predict L:D7TOR. On source B, tick the
+    L:B ones instead.
+  Context basis (90 days of logged history to 2026-11, docs/ril-source-context.md;
+    correlation in logged history, not a designed test):
+    The mean of G:LINEFF is not predictable across weeks from the source parameters or the
+    beam rate; its upper range partly is. The three context variables were chosen for
+    L:D7TOR (a constraint here).
+    Record the source settings (parameter page L48, sub-page <1>, tabs SRC_A and SRC_B;
+    device list in docs/ril-source-context.md) with each run, and compare runs within one
+    source state.
+  Console: the RIL knobs are on parameter page L48, sub-page <1>, tab PWR_SUP.
+  Notes: expected improvement with the safety TuRBO controller. The operations template
+    01_Linac_RIL_tuning maximizes L:D7TOR instead and moves the MEBT quads as mults.
+    Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
+    (360 deg).
+  Other subsets: untick variables in the GUI for a narrower tune (source trims only; trims and
+    solenoids; add LEBT and MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-0.5 deg) is
+    unticked but ready to tick.
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -93,7 +91,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: ''
+name: 01_Linac_RILTuning_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

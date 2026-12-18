@@ -3,45 +3,49 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: Raise Linac transmission by tuning the ion source, LEBT, MEBT and RF phases.
-  Objective: L:D7TOR MAXIMIZE (toroid at the Linac end); G:LINEFF is kept as an observable.
-  Variables: source trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
-    LEBT trims L:LTRMH, L:LTRMV; MEBT quads as mults mult:MUQ (L:MUQ1, L:MUQ2) and mult:MDQ
-    (L:MDQ1, L:MDQ2): the variable is the knob's integer step count, each quad moves by
-    coefficient x step x steps from its as-found setting (the four quads stay
-    available to tick individually instead, but not together with their mult);
-    MEBT trims L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases L:RFQPAH, L:RFBPAH.
+  Goal: raise Linac transmission by tuning the ion source, LEBT, MEBT, and RF phases.
+  Objective: L:D7TOR MAXIMIZE (toroid at the Linac end).
+  Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
+    LEBT trims L:LTRMH, L:LTRMV; the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2)
+    and mult:MDQ (L:MDQ1, L:MDQ2); MEBT trims L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases
+    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH). A mult's value is an integer step
+    count; each quad of the pair moves by coefficient x step size x steps from its setting
+    at the first step (coefficient 20.0, step size 0.05: one step = 1.0 A on each quad). The
+    four quads can be ticked one by one instead, but not together with their mult.
   Constraints: L:D7LMSM < 18, L:TK4RAD < 50, L:TUNRAD < 150.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
-    supply limits the sum of the positive currents and, separately, the magnitude of the sum of
-    the negative ones. The environment also clips the largest trim of an over-limit sum toward
-    zero before any setting (the other supplies limit sum |I|, 7 A placeholders).
-    MultOOB_MUQ, MultOOB_MDQ < 0.5: fraction of the last mult step lost to a quad's own bounds
-    (0 good; nonzero means the optimum wants to go past a quad's bounds, the quad was clipped).
+    supply limits the sum of the positive currents and, separately, the magnitude of the sum
+    of the negative ones. The environment also clips the largest trim of an over-limit sum
+    toward zero before any setting (the other bulk supplies limit sum |I| to 7 A, a
+    placeholder).
+    MultOOB_MUQ, MultOOB_MDQ < 0.5: the fraction of the last mult step lost to a quad's own
+    bounds (0 = none; nonzero: the optimum lies past a quad's bounds, and the quad was
+    clipped).
   Observables: G:LINEFF, L:D7LMSM, L:TK4RAD, B:BLMLAM, B:BLMQ3, B:BOOEFF.
-  Windows: +-0.5 source and MEBT trims, +-0.1 LEBT trims, +-5 solenoids, +-2 steps mults, +-10 deg RF phases,
-    all around the live readback at load (Automatic).
-  Console: the RIL tuning knobs are on parameter page L48, sub-page <1>, tab PWR_SUP.
-  Notes: readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH and L:V5QSET are periodic (360 deg).
-    Expected improvement with the safety turbo controller.
-    Mult coefficients are 20.0 and the step size 0.05 (one step = 1.0 A on each quad of the pair).
-  Other subsets: uncheck variables in the GUI for a narrower tune (source trims only; trims and
-    solenoids; add LEBT/MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-0.5) is unchecked but
-    ready to tick. Pick the mobo generator and a second objective (e.g. L:TUNRAD MINIMIZE or
-    L:D34LM MINIMIZE) for a Pareto front.
-  Context (2026-11 study of 90 days of logged history, docs/ril-source-context.md): which
-  ion source is in use and its parameters, with the beam rate, predict the level of
-  L:D7TOR in held-out weeks (about 19 mA on source B, 24 on source A). Whether they also
-  change how L:D7TOR responds to these knobs is suggestive, not established: the pooled
-  gain from letting knobs and source parameters combine comes mostly from one week, and
-  week by week it helps in 11 of 14 (sign test p 0.03); no single source parameter helps
-  consistently. Record the source settings (L48 <1>, tabs SRC_A and SRC_B) with each run,
-  and compare runs within one source state. Correlation in logged history, not a designed
-  test.
+  Ranges: +-0.5 A source and MEBT trims, +-0.1 A LEBT trims, +-5 A solenoids, +-2 mult
+    steps, +-10 deg RF phases, around the live settings at load (Automatic).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
-  L:ASRCI.READING, L:AEXTV.READING, source A arc current, heater current, and extractor
-  volts, the top three source parameters for L:D7TOR (docs/ril-source-context.md). On
-  source B, tick the L:B ones instead.
+    L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
+    volts, the three source parameters that best predict L:D7TOR. On source B, tick the
+    L:B ones instead.
+  Context basis (90 days of logged history to 2026-11, docs/ril-source-context.md;
+    correlation in logged history, not a designed test):
+    The source in use, its parameters, and the beam rate set the level of L:D7TOR in
+    held-out weeks (about 19 mA on source B, 24 on source A). That they also change how
+    L:D7TOR responds to the knobs is suggestive, not established: letting the knobs
+    interact with the source parameters helps in 11 of 14 held-out weeks (sign test p
+    0.03); with all the context, in 7 of 14.
+    Record the source settings (parameter page L48, sub-page <1>, tabs SRC_A and SRC_B;
+    device list in docs/ril-source-context.md) with each run, and compare runs within one
+    source state.
+  Console: the RIL knobs are on parameter page L48, sub-page <1>, tab PWR_SUP.
+  Notes: expected improvement with the safety TuRBO controller.
+    Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
+    (360 deg).
+  Other subsets: untick variables in the GUI for a narrower tune (source trims only; trims and
+    solenoids; add LEBT and MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-0.5 deg) is
+    unticked but ready to tick. For a Pareto front, pick the mobo generator and a second objective
+    (e.g., L:TUNRAD or L:D34LM MINIMIZE).
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -103,7 +107,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: ''
+name: 01_Linac_RIL_tuning
 observable_formulas: {}
 relative_to_current: true
 vocs:

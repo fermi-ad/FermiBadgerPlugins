@@ -160,4 +160,5 @@ the autosteer off for the run, as operators did for BO trajectory tuning on 2025
 - The 400 MeV autosteer's trims: ask its keeper.
 - `OFF_REL` (20 %), `MARGIN`, `MIN_REL`, the pairs' T: untested.
 - `L:RFBPAN`'s offset: 0.0 (user) vs. the operators' 0.4 deg.
-- The Booster templates tune bare `L:C7PHAS`, whose setting moved nothing on 2026-12-16.
+- Pair settling: how long `L:C7PHAS` takes to follow an `L:L7PADJ` step is unmeasured
+  (one step: within 10 s); the spread test cannot tell "not yet moved" from "settled".

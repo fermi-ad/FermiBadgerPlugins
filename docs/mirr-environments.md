@@ -117,7 +117,7 @@ second-order chromaticity (MAD-X: 25.4421, 24.3905; 146.4, 12.70; xtrack gives 2
   the same from three starts). TuRBO expected improvement: 0.077 in 60 steps, about 5 s a
   step, still improving. Unexplored: using the sum-over-breakpoints structure
   (per-breakpoint objectives, or an additive model), which is where Xopt should gain.
-- Calibrated (user: more realistic): late in the fill the horizontal optimum had been -8
+- Calibrated for realism (2026-11-30): late in the fill the horizontal optimum had been -8
   to -9, more negative than operators run, and early it was undetermined (both loss terms
   near zero over a wide band). Now a mild cost of strong chromaticity (`loss_chromaticity`,
   standing for lifetime, emittance growth, dynamic aperture) and recalibrated thresholds

@@ -26,6 +26,8 @@ def _str(dumper, text):  # multi-line text as a readable block
     return dumper.represent_scalar('tag:yaml.org,2002:str', text, style='|' if '\n' in text else None)
 yaml.SafeDumper.add_representer(str, _str)
 STABLE = {'optics_stable': {'type': 'GreaterThanConstraint', 'value': 0.5}}
+NEEDS_LATTICE = ('Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an\n'
+                 '  ad-lattices checkout; not public).')
 
 def window(v, frac=None):
     """The template's range: within the hard limits, rounded inward to 6 decimals; frac
@@ -69,26 +71,34 @@ ORBIT_ERRORS = {'q_dq303.shift_x': 2e-4, 'q_dq215.shift_x': -3e-4, 'q_dq418.shif
 for plane, trims, reading, other in (('H', 'i_dht', 'rms(x@^p_dhp)', 'rms(y@^p_dvp)'), ('V', 'i_dvt', 'rms(y@^p_dvp)', 'rms(x@^p_dhp)')):
     knobs = sorted(v for v in bounds if v.startswith(trims))
     word = {'H': 'horizontal', 'V': 'vertical'}[plane]
+    other_word = {'H': 'vertical', 'V': 'horizontal'}[plane]
     template(f'Orbit{plane}', (
         f'Goal: flatten the {word} closed orbit (base orbit) with the {word} trim dipoles.\n'
         f'Objective: {reading} MINIMIZE, the RMS orbit at the {word} BPMs (m).\n'
         f'Variables: the {len(knobs)} {word} trims {trims}*, -3 to 3 A.\n'
-        'Machine errors: eight quads offset 0.2-0.3 mm (shift_x, shift_y), giving 0.62 mm (x) and 1.27 mm (y)\n'
-        '  RMS orbit. The trims cannot cancel quad offsets exactly: least squares reaches 0.21 mm (x),\n'
-        '  0.25 mm (y), with trims within 2.6 A.\n'
-        'Notes: the movable quad stands (LH_DQ*, LV_DQ*) are defined in this lattice but drive nothing,\n'
-        '  so they are not offered. The other plane is recorded as an observable.'),
+        'Constraints: optics_stable > 0.5.\n'
+        f'Observables: the {other_word} RMS orbit, {other}.\n'
+        'Machine errors (hidden): eight quads offset 0.2-0.3 mm (shift_x, shift_y), giving 0.62 mm\n'
+        '  (x) and 1.27 mm (y) RMS orbit. The trims cannot cancel quad offsets exactly: least\n'
+        '  squares reaches 0.21 mm (x), 0.25 mm (y), with trims within 2.6 A.\n'
+        'Notes: the movable quad stands (LH_DQ*, LV_DQ*) are defined in this lattice but drive\n'
+        '  nothing, so they are not offered. Expected improvement, no TuRBO controller.\n'
+        f'  {NEEDS_LATTICE}'),
         knobs, reading, params={'machine_errors': ORBIT_ERRORS}, observables=[other])
 
 CHROM_ERRORS = {'f_dsf110': 1.08, 'f_dsf215': 1.06, 'f_dsf313': 1.07, 'f_dsd412': 0.92, 'f_dsd517': 0.93, 'f_dsd611': 0.94}
 template('Chromaticity', (
-    'Goal: restore the design chromaticity with the main sextupole buses.\n'
-    'Objective: sum(dqx-SETPOINT,dqy-SETPOINT) MINIMIZE, the summed squared errors from the targets\n'
-    '  (design: dqx 2.05, dqy -1.53; set others in setpoints).\n'
-    'Variables: i_dsexf, i_dsexd, design +-10%.\n'
-    'Machine errors: six sextupole fudge factors off by 6-8%, giving dqx 2.14, dqy -1.62. Least squares\n'
-    '  restores both to within 0.004.\n'
-    'Notes: every point costs a chromatic twiss (about 0.11 s).'),
+    "Goal: restore the error-free model's chromaticity with the main sextupole buses.\n"
+    'Objective: sum(dqx-SETPOINT,dqy-SETPOINT) MINIMIZE: the summed squared errors from the\n'
+    "  targets (by default the error-free model's dqx 2.05, dqy -1.53; others can be set in\n"
+    '  setpoints).\n'
+    "Variables: i_dsexf, i_dsexd, the model's value +-10 %.\n"
+    'Constraints: optics_stable > 0.5.\n'
+    'Observables: dqx, dqy.\n'
+    'Machine errors (hidden): six sextupole fudge factors off by 6-8 %, giving dqx 2.14, dqy\n'
+    '  -1.62. Least squares restores both to within 0.004.\n'
+    'Notes: every point costs a chromatic twiss (about 0.11 s). Expected improvement, no TuRBO\n'
+    f'  controller.\n  {NEEDS_LATTICE}'),
     ['i_dsexf', 'i_dsexd'], 'sum(dqx-SETPOINT,dqy-SETPOINT)',
     params={'machine_errors': CHROM_ERRORS}, observables=['dqx', 'dqy'])
 
@@ -96,24 +106,28 @@ QUAD_ERRORS = {'f_dq105': 1.02, 'f_dq213': 0.98, 'f_dq309': 1.025, 'f_dq416': 0.
 LAT_KNOBS = ['i_dqf', 'i_dqss', 'i_dqd', 'i_dq404', 'i_dqs105', 'i_dqs605', 'i_dqs301', 'i_dqs505']
 PHASE = 'phase_x(m0_dsx602,m0_dsx502)'
 template('LatticeFunctions', (
-    'Goal: restore the lattice functions after quad errors: even beta functions, no dispersion in the\n'
-    '  straights, the harmonic-sextupole phase advance, and small beams at the kickers.\n'
-    f'Objective: the sum of the RMS beta beat in x and y at the BPMs and the RMS dispersion (m) at the\n'
-    f'  straight-section BPMs ({STRAIGHTS}: the 41 dispersion-free BPMs), MINIMIZE. Equal weights:\n'
-    '  untested.\n'
-    f'Constraints: {PHASE} within 3 deg of 1050 (35 x 30 deg; design 1051.8, 1048.1 with\n'
-    '  these errors);\n'
-    '  beta at the kickers d_dkk* (max betx < 11 m, max bety < 13.5 m; design 10.2, 12.7);\n'
-    '  tunes within 0.01 of design.\n'
-    'Variables: the 8 quad supplies most effective against these errors, by sensitivity (|J^T r|):\n'
-    '  main buses i_dqf, i_dqd +-0.2%, i_dqss +-0.5% (1% moves qx by 0.1); i_dq404 +-3%;\n'
-    '  i_dqs105, i_dqs605, i_dqs301, i_dqs505 +-10% (their hard limits). Windows from the least-\n'
-    '  squares solution (bus changes under 0.4%, i_dq404 1.6%, two i_dqs at their limits).\n'
-    'Machine errors: six quad fudge factors off by 2-2.5%: beta beat 7.1% (x), 3.4% (y); straight\n'
-    '  dispersion 0.08 m RMS (design 0.017 m). Least squares on these knobs halves the beat but leaves\n'
-    '  the straight dispersion: three erring quads (DQ309, DQ416, DQ512) have only main-bus power, and\n'
-    '  the shunts of two others (I_DQS213, I_DQS607) are not among the knobs. The solution space is\n'
-    '  degenerate; the knob choice suits this error set only.'),
+    'Goal: restore the lattice functions after quad errors: even beta functions, no dispersion in\n'
+    '  the straights, the harmonic-sextupole phase advance, and small beams at the kickers.\n'
+    'Objective: the sum of the RMS beta beat in x and y at the BPMs and the RMS dispersion (m)\n'
+    f'  at the straight-section BPMs ({STRAIGHTS}: the 41 dispersion-free BPMs),\n'
+    '  MINIMIZE. Equal weights: untested.\n'
+    'Variables: the 8 quad supplies most effective against these errors, by sensitivity\n'
+    '  (|J^T r|): main buses i_dqf, i_dqd +-0.2 %, i_dqss +-0.5 % (1 % moves qx by 0.1);\n'
+    '  i_dq404 +-3 %; i_dqs105, i_dqs605, i_dqs301, i_dqs505 +-10 % (their hard limits). Ranges\n'
+    '  from the least-squares solution (bus changes under 0.4 %, i_dq404 1.6 %, two i_dqs at\n'
+    '  their limits).\n'
+    f'Constraints: optics_stable > 0.5; {PHASE} within 3 deg of 1050 (35 x\n'
+    '  30 deg; error-free model 1051.8, 1048.1 with these errors); beta at the kickers d_dkk*\n'
+    '  (max betx < 11 m, max bety < 13.5 m; error-free 10.2, 12.7); tunes within 0.01 of the\n'
+    "  error-free model's.\n"
+    'Observables: none besides the objective and constraints.\n'
+    'Machine errors (hidden): six quad fudge factors off by 2-2.5 %: beta beat 7.1 % (x), 3.4 %\n'
+    '  (y); straight dispersion 0.08 m RMS (error-free 0.017 m). Least squares on these knobs\n'
+    '  halves the beat but leaves the straight dispersion: three erring quads (DQ309, DQ416,\n'
+    '  DQ512) have only main-bus power, and the shunts of two others (I_DQS213, I_DQS607) are\n'
+    '  not among the knobs. The solution space is degenerate; the knob choice suits this error\n'
+    '  set only.\n'
+    f'Notes: expected improvement, no TuRBO controller.\n  {NEEDS_LATTICE}'),
     LAT_KNOBS,
     'sum(rms(bbetx@^p_d[hv]p),rms(bbety@^p_d[hv]p),rms(dx@' + STRAIGHTS + '))',
     constraints={f'{PHASE}-SETPOINT': {'type': 'LessThanConstraint', 'value': 9.0},
@@ -128,14 +142,18 @@ TRUTH = {'f_dq105': 1.02, 'f_dq309': 0.975, 'f_dq512': 1.015}
 FIT_KNOBS = ['f_dq105', 'f_dq106', 'f_dq213', 'f_dq309', 'f_dq310', 'f_dq416', 'f_dq512', 'f_dq607']
 template('ModelFit', (
     'Goal: find lattice-model errors by matching the measured orbit response.\n'
-    'Objective: orm_rms MINIMIZE, the RMS difference (mm/A) between the model\'s orbit response to\n'
+    'Objective: orm_rms MINIMIZE: the RMS difference (mm/A) between the model\'s orbit response to\n'
     '  each trim (i_dht*, i_dvt*; 0.1 A each) and the "measured" one.\n'
-    'Measured: a hidden copy of the lattice with truth_errors plays the real machine: f_dq105 1.02,\n'
-    '  f_dq309 0.975, f_dq512 1.015 (design 1.0136, 0.9866, 0.9993).\n'
-    'Variables: 8 candidate quad fudge factors f_dq*, design +-10%, the 3 true ones among them.\n'
-    'Notes: least squares recovers all three to 0.001 (orm_rms 0.0052 -> 0.0003). Each point costs\n'
-    '  about 0.5 s (19 orbit solutions). A real-machine version would read a measured response\n'
-    '  instead of truth_errors.'),
+    "Variables: 8 candidate quad fudge factors f_dq*, the model's value +-10 %, the 3 erring\n"
+    '  ones among them.\n'
+    'Constraints: optics_stable > 0.5.\n'
+    'Observables: none besides the objective.\n'
+    'Measured (hidden): a copy of the lattice with truth_errors plays the real machine: f_dq105\n'
+    '  1.02, f_dq309 0.975, f_dq512 1.015 (model 1.0136, 0.9866, 0.9993).\n'
+    'Notes: least squares recovers all three to 0.001 (orm_rms 0.0052 -> 0.0003). Each point\n'
+    '  costs about 0.5 s (19 orbit solutions). A machine version would read a measured response\n'
+    '  instead of truth_errors. Expected improvement, no TuRBO controller.\n'
+    f'  {NEEDS_LATTICE}'),
     FIT_KNOBS, 'orm_rms', params={'truth_errors': TRUTH})
 
 # Lattice improvement (2026-12-07), from the lattice author's goals (2026-12-04): the design
@@ -188,7 +206,7 @@ HOLD_TEXT = (
     '  choice.\n')
 KNOBS_TEXT = (
     'Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;\n'
-    '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: now +- 1.5 x\n'
+    '  i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Ranges: now +- 1.5 x\n'
     '  the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware\n'
     '  limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The\n'
     '  margin and floors are untested choices.\n')
@@ -213,13 +231,14 @@ template('StraightDispersion', (
     'Constraints: ' + HOLD_TEXT +
     'Observable: max(betx@^d_dessa), DR_LatticeImprovement\'s objective (m; now 9.51).\n'
     + KNOBS_TEXT +
-    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window, as\n'
+    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each range, as\n'
     '  DR_LatticeImprovement. Closed loop: 0.0057, 0.0064, and 0.0118 m in three runs of 100\n'
     '  steps; 0.0037, 0.0060, and 0.0022 m in three of 300 (about 0.85 s each in simulation),\n'
     f'  betx at D_DESSA at the best point 10.3-10.5 m. A run that stops above {DISP_LIMIT} m can\n'
     '  go on with Continue from run (same template: its points seed the new run).\n'
     'Notes: on the machine, apply the best point (Apply Solution), then run DR_LatticeImprovement.\n'
-    '  Least squares drives it to zero with the other goals met (scripts/dr_lattice_lsq.py).'),
+    '  Least squares drives it to zero with the other goals met (scripts/dr_lattice_lsq.py).\n'
+    f'  {NEEDS_LATTICE}'),
     sorted(HARDWARE), DISP, generator=TURBO,
     windows={v: improvement_window(v) for v in sorted(HARDWARE)},
     constraints=HOLD, observables=['max(betx@^d_dessa)'], params=LI_PARAMS)
@@ -245,7 +264,7 @@ DISP_START = {
 template('LatticeImprovement', (
     'Goal: improve the lattice as it stands ("now" below: an as-built model, fudge factors\n'
     '  fitted to the machine, supply currents within 0.35 % of the live settings of 2026-12-04)\n'
-    '  toward the lattice author\'s goals (2026-12-04) with all 69 quad supplies: a larger betx\n'
+    '  toward the goals set for it on 2026-12-04 with all 69 quad supplies: a larger betx\n'
     '  at the septum D_DESSA, holding the tunes, the harmonic-sextupole phase advance, no\n'
     '  dispersion in the straights, and the beta functions elsewhere. The second of two runs,\n'
     '  after DR_StraightDispersion.\n'
@@ -257,7 +276,7 @@ template('LatticeImprovement', (
     '  at D_DESSA 12.3 m with every other goal met but qx 9.637 (not converged in 80\n'
     '  evaluations); with them soft and a 17 m target, 14.2 m (ring max betx 21.6 m, bety 17.4 m,\n'
     '  kicker bety 13.5 m). The solution space is degenerate: the two fits move different shunts.\n'
-    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window;\n'
+    'Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each range;\n'
     '  69 knobs are many for Bayesian optimization, and without it nearly every point broke the\n'
     '  tune limits.\n'
     'Start (simulation): machine_errors holds a DR_StraightDispersion run\'s best point (straight\n'
@@ -268,7 +287,8 @@ template('LatticeImprovement', (
     '  from now with < 0.005 m, the run fails at once (no feasible point).\n'
     'Notes: no errors added besides the start: the model already stands for the machine, so the\n'
     '  best point is a candidate for the machine\'s own supplies, as far as the model holds. Its\n'
-    '  240 misalignment variables (LH_/LV_/LX_/LY_) are all 0 in v2026.09.29.'),
+    '  240 misalignment variables (LH_/LV_/LX_/LY_) are all 0 in v2026.09.29.\n'
+    f'  {NEEDS_LATTICE}'),
     sorted(HARDWARE), 'max(betx@^d_dessa)', maximize=True, generator=TURBO,
     windows={v: improvement_window(v) for v in sorted(HARDWARE)},
     constraints={DISP: {'type': 'LessThanConstraint', 'value': DISP_LIMIT}, **HOLD},

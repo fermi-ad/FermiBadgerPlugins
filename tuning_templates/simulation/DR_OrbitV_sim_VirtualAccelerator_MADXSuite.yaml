@@ -24,11 +24,15 @@ description: |
   Goal: flatten the vertical closed orbit (base orbit) with the vertical trim dipoles.
   Objective: rms(y@^p_dvp) MINIMIZE, the RMS orbit at the vertical BPMs (m).
   Variables: the 8 vertical trims i_dvt*, -3 to 3 A.
-  Machine errors: eight quads offset 0.2-0.3 mm (shift_x, shift_y), giving 0.62 mm (x) and 1.27 mm (y)
-    RMS orbit. The trims cannot cancel quad offsets exactly: least squares reaches 0.21 mm (x),
-    0.25 mm (y), with trims within 2.6 A.
-  Notes: the movable quad stands (LH_DQ*, LV_DQ*) are defined in this lattice but drive nothing,
-    so they are not offered. The other plane is recorded as an observable.
+  Constraints: optics_stable > 0.5.
+  Observables: the horizontal RMS orbit, rms(x@^p_dhp).
+  Machine errors (hidden): eight quads offset 0.2-0.3 mm (shift_x, shift_y), giving 0.62 mm
+    (x) and 1.27 mm (y) RMS orbit. The trims cannot cancel quad offsets exactly: least
+    squares reaches 0.21 mm (x), 0.25 mm (y), with trims within 2.6 A.
+  Notes: the movable quad stands (LH_DQ*, LV_DQ*) are defined in this lattice but drive
+    nothing, so they are not offered. Expected improvement, no TuRBO controller.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}

@@ -69,7 +69,7 @@ The hidden machine (the optimizer must find these; every value is invented and u
   them), as does the momentum spread: no measurement was found (slip stacking makes two
   streams about 2.7e-3 apart, which one Gaussian does not represent).
 
-These are calibrated (2026-11-30, the user: more realistic) so the optimum falls where
+These are calibrated (2026-11-30, for realism) so the optimum falls where
 operators run `$E3`: direct search gives horizontal -4.6 / -5.6 / -6.0 early / mid / late
 (operators -5, then -5.5 to -6.3) and vertical -5.9 / -8.4 / -9.8 (operators -6.5, then
 -7.5 to -10). That is a fit of invented numbers to one observed choice: realistic in

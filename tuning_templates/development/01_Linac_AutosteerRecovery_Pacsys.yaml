@@ -2,36 +2,41 @@ additional_variables: []
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: |-
-  Development template, 2026-12-17 (TODO.md, e-log template #1), for review by the Linac experts.
-
-  Goal: bring the beam back within the 400 MeV autosteer's limits, a standing request (user).
-  The autosteer (page L8; the e-log's "Linac autosteer") moves L:D72-74TMH/V about once a
-  minute to hold six supercycle-averaged positions on its control file's targets. It fails
-  two ways: its trims drift to their limits and alarm (310044, 302991, 285341, 277976), or a
-  position leaves its tolerance and it stops (272429, 290491: L:Q2HPA). Ops recover by
-  moving the upstream MEBT trims, a long lever arm (about 12 times in two years: 270767,
-  279939, 280345, 285341, 285513, 288327, 297623, 302427, 302991, 310030, 310044).
-  Objective: AutosteerTrimLoad MINIMIZE: the worst autosteer trim's |reading - nominal| /
-    tolerance, from the trims' alarm blocks (1 = at an alarm limit; 0.46 on 2026-12-17, L:D73TMH).
-  Constraints: AutosteerPositionError < 1 (every position within tolerance of its target, so
-    the autosteer keeps running; targets: control file 148, 2026-12-17; tolerances 0.5 mm are
-    PLACEHOLDERS: the program's own are not exposed as devices). L:D7TOR within 0.5 mA of 20.5
-    (L:D7TOR-SETPOINT). Losses not worse than the 30-day 99th percentile (2026-11-17 to 12-17):
-    B:BLMV10 (400 MeV, MV1; alarming in 310044) < 186, L:DELM5 (Lambertson) < 1.0, L:TUNRAD
-    < 97, L:D7LMSM < 17.5; L:TK4RAD < 80 (a placeholder: its logger history did not read;
-    58.6-70.2 on 2026-12-17). MEBT trim bulk supplies < 7 A.
-  Variables: MEBT trims L:MUQ1H/V, L:MUQ2H/V, L:MDQ1H/V, L:MDQ2H/V, +-0.1 A around the live
-    setting (Automatic; untested: 310044 moved L:MUQ1V by 0.02 A and L:MUQ2V by 0.06 A).
-  Settling: settle_seconds 90 (the autosteer moves once a minute; its positions are supercycle
-    averages): a run of 30 steps takes about 45 minutes. Untested.
-  Observables: V:MVAUTO (1 = autosteer on), G:MVFILE (its control file), the six positions,
-    L:D7TOR, G:LINEFF, B:BLLAM0, B:BLMMV1, B:BLMQ2, B:BLM011, L:TK1RAD.
-  Notes: the autosteer must stay ON (V:MVAUTO 1); this template moves only the MEBT trims, never
-    the autosteer's own (guarded). If the control file changes, update the position targets in
-    setpoints (L:D73HPA ... L:Q2VPA).
-  Questions for the experts: the position tolerances; whether to weight the vertical plane
-    (most e-log cases are L:D73TMV); the loss caps; the step size.
+description: |
+  Goal: bring the 400 MeV autosteer's trims and positions back within its limits by moving
+    the MEBT trims upstream, with the autosteer running.
+  Objective: AutosteerTrimLoad MINIMIZE: the largest |reading - nominal| / tolerance over the
+    six autosteer trims L:D72TMH ... L:D74TMV, nominal and tolerance from their alarm blocks
+    (1 = at an alarm limit; 0.46 on 2026-12-17, L:D73TMH).
+  Variables: MEBT trims L:MUQ1H, L:MUQ1V, L:MUQ2H, L:MUQ2V, L:MDQ1H, L:MDQ1V, L:MDQ2H,
+    L:MDQ2V.
+  Constraints: AutosteerPositionError < 1: every autosteer position within its tolerance of
+    its target, so the autosteer keeps running (targets from control file 148, 2026-12-17;
+    the 0.5 mm tolerances are placeholders: the program's own are not exposed as devices).
+    L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of 20.5 mA. Losses below their 30-day 99th
+    percentile (2026-11-17 to 12-17): B:BLMV10 (400 MeV, MV1; alarming in e-log 310044)
+    < 186, L:DELM5 (Lambertson) < 1.0, L:TUNRAD < 97, L:D7LMSM < 17.5. L:TK4RAD < 80 (a
+    placeholder: its logger history did not read; 58.6-70.2 on 2026-12-17). MEBT trim bulk
+    supplies BulkPS_MEBTQ1trims, BulkPS_MEBTQ2trims < 7 A.
+  Observables: V:MVAUTO (1 = autosteer on), G:MVFILE (its control file), the six positions
+    L:D73HPA, L:D73VPA, L:D74HPA, L:D74VPA, L:Q2HPA, L:Q2VPA, and L:D7TOR, G:LINEFF, B:BLLAM0,
+    B:BLMMV1, B:BLMQ2, B:BLM011, L:TK1RAD.
+  Ranges: +-0.1 A around the live settings at load (Automatic). Untested: e-log 310044
+    moved L:MUQ1V by 0.02 A and L:MUQ2V by 0.06 A.
+  Basis: the autosteer (page L8) moves L:D72TMH/V, L:D73TMH/V, and L:D74TMH/V about once a
+    minute to hold six supercycle-averaged positions on its control file's targets. It
+    fails in two ways: a trim drifts to its limit and alarms (e-log 310044, 302991, 285341,
+    277976), or a position leaves its tolerance and the autosteer stops (e-log 272429,
+    290491: L:Q2HPA). Recoveries by hand move the MEBT trims, a long lever arm (e-log 270767,
+    279939, 280345, 285341, 285513, 288327, 297623, 302427, 302991, 310030, 310044).
+  Notes: the autosteer stays on (V:MVAUTO 1). This template moves only the MEBT trims; the
+    environment refuses writes to the autosteer's own trims. Each step waits settle_seconds
+    (90 s: the autosteer moves once a minute, and its positions are supercycle averages), so
+    30 steps take about 45 minutes; untested. If the control file changes, update the
+    position targets (L:D73HPA ... L:Q2VPA) and the trims' nominals (L:D72TMH ... L:D74TMV)
+    in setpoints. Readings on $52. Not yet run on the machine.
+  Open questions: the position tolerances; whether to weight the vertical plane (most
+    e-log cases are L:D73TMV); the loss caps; the range size.
 environment:
   name: 01_Linac_Pacsys
   params:

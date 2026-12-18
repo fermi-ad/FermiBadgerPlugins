@@ -25,7 +25,7 @@ name: DR_LatticeImprovement_sim
 description: |
   Goal: improve the lattice as it stands ("now" below: an as-built model, fudge factors
     fitted to the machine, supply currents within 0.35 % of the live settings of 2026-12-04)
-    toward the lattice author's goals (2026-12-04) with all 69 quad supplies: a larger betx
+    toward the goals set for it on 2026-12-04 with all 69 quad supplies: a larger betx
     at the septum D_DESSA, holding the tunes, the harmonic-sextupole phase advance, no
     dispersion in the straights, and the beta functions elsewhere. The second of two runs,
     after DR_StraightDispersion.
@@ -39,7 +39,7 @@ description: |
     kickers d_dkk* max betx < 11 m, bety < 13.5 m (now 10.2, 12.7). The 10 % is an untested
     choice.
   Variables: all 69 quad supplies (I_DQX, the extraction quad, out): buses i_dqf, i_dqd, i_dqss;
-    i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Windows: now +- 1.5 x
+    i_dq404; i_dqt205, i_dqt303, i_dqt405, i_dqt606; 61 shunts i_dqs*. Ranges: now +- 1.5 x
     the larger move in two least-squares fits (at least 1 % or 0.5 A), within the hardware
     limits (variable_limits: device database extrema; shunts 0..rating 20/30/50/80 A). The
     margin and floors are untested choices.
@@ -47,7 +47,7 @@ description: |
     at D_DESSA 12.3 m with every other goal met but qx 9.637 (not converged in 80
     evaluations); with them soft and a 17 m target, 14.2 m (ring max betx 21.6 m, bety 17.4 m,
     kicker bety 13.5 m). The solution space is degenerate: the two fits move different shunts.
-  Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each window;
+  Generator: expected improvement in a trust region (TuRBO) starting at 5 % of each range;
     69 knobs are many for Bayesian optimization, and without it nearly every point broke the
     tune limits.
   Start (simulation): machine_errors holds a DR_StraightDispersion run's best point (straight
@@ -59,6 +59,8 @@ description: |
   Notes: no errors added besides the start: the model already stands for the machine, so the
     best point is a candidate for the machine's own supplies, as far as the model holds. Its
     240 misalignment variables (LH_/LV_/LX_/LY_) are all 0 in v2026.09.29.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}

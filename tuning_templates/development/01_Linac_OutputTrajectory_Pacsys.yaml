@@ -3,17 +3,20 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: Steer the vertical trajectory out of the Linac onto its BPM targets.
-  Objective: VTrajError_SumSqBPM_calc MINIMIZE, the sum over L:D73BPV, L:D74BPV and B:VPQ2 of
-    (reading - setpoint) squared.
+  Goal: steer the vertical trajectory out of the Linac onto its BPM targets.
+  Objective: VTrajError_SumSqBPM_calc MINIMIZE: the sum over L:D73BPV, L:D74BPV, and B:VPQ2
+    of (reading - target)^2.
   Variables: vertical trims L:D72TMV, L:D73TMV, L:D74TMV.
   Constraints: none.
-  Observables: the three squared errors L:D73BPV-SETPOINT, L:D74BPV-SETPOINT, B:VPQ2-SETPOINT.
-  Windows: +-0.3 around the live readback at load (Automatic).
-  Notes: the targets are the setpoints in the environment params; edit them there. Readings on $52.
-  SAFETY: the Linac autosteer also writes these trims; switch it off for the run (as on
-    2025-06-27, e-log 280573). allow_auto_written names them (added 2026-12-17, when the
-    environment began refusing autosteer trims not named there).
+  Observables: the three squared errors L:D73BPV-SETPOINT, L:D74BPV-SETPOINT,
+    B:VPQ2-SETPOINT.
+  Ranges: +-0.3 A around the live settings at load (Automatic).
+  Notes: the targets are the environment's setpoints (L:D73BPV -0.53, L:D74BPV -1.7,
+    B:VPQ2 16.2); edit them there. Readings on $52. Expected improvement, no TuRBO
+    controller.
+  SAFETY: the 400 MeV autosteer also writes these trims: switch it off for the run (as on
+    2025-06-27, e-log 280573). allow_auto_written names the three trims; the environment
+    refuses writes to autosteer trims not named there.
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -51,7 +54,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: ''
+name: 01_Linac_OutputTrajectory_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

@@ -2,26 +2,39 @@ additional_variables: []
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: |-
-  Development template, 2026-12-17 (TODO.md, e-log template #2), for review by the Linac experts.
-
-  Goal: move losses off the high-energy (side-coupled, KRF) Linac onto the low-energy side, as
-  the experts asked (287984, 294304); one MEBT knob trades L:TUNRAD vs. L:TK1RAD vs. L:TK4RAD
-  vs. L:D72LM (275756, 276811, 277383, 288334). 294304 (2026-03-25) plotted the high-energy
-  "problem children" L:D12LM, D13LM, D21LM, D32LM, D41LM, D52LM, D54LM, D61LM ("note the
-  different limits"); 287984 (2025-12-05, source B) moved all eight MEBT trims by 0.04-0.08 A
-  and L:V5QSET by +0.5 deg ("Losses after MEBT change").
-  Objective: W_SumLosses MINIMIZE over those eight monitors only (w_sumsq, weight 1 each:
-    sum of (1 + reading)^2; equal weights untested: their alarm limits differ).
-  Constraints: the low-energy losses capped at their 30-day 99th percentile (2026-11-17 to 12-17):
-    L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 80 (a placeholder: 58.6-70.2 on 2026-12-17);
-    L:D7TOR within 0.5 mA of its target (L:D7TOR-SETPOINT < 0.25, target 20.5); L:D7LMSM < 18;
-    MEBT trim bulk supplies < 7 A; the mults' lost fraction < 0.5.
-  Variables: MEBT doublet mults mult:MUQ, mult:MDQ (+-2 steps), the eight MEBT trims (+-0.5 A),
-    L:RFQPAH and L:RFBPAH (+-10 deg; L:RFBPAN follows), L:V5QSET (+-0.5 deg), and the source
-    context; around the live settings at load (Automatic). Source trims and solenoids left out.
-  Questions for the experts: the weights (the monitors' alarm limits differ); whether to cap each
-    low-energy loss or to minimize a ratio; the windows.
+description: |
+  Goal: move losses from the high-energy (side-coupled, KRF) Linac to the low-energy side.
+  Objective: W_SumLosses MINIMIZE over eight high-energy loss monitors L:D12LM, L:D13LM,
+    L:D21LM, L:D32LM, L:D41LM, L:D52LM, L:D54LM, L:D61LM: the sum of (weight x (1 +
+    reading))^2, weight 1 each (w_sumsq). Equal weights are untested: the monitors' alarm
+    limits differ.
+  Variables: the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2) and mult:MDQ (L:MDQ1,
+    L:MDQ2; one step = 1.0 A on each quad); the eight MEBT trims L:MUQ1H, L:MUQ1V, L:MUQ2H,
+    L:MUQ2V, L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases L:RFQPAH, L:RFBPAH (L:RFBPAN is
+    set with L:RFBPAH); the Tank 5 phase L:V5QSET. Source trims and solenoids are left out.
+  Constraints: the low-energy losses capped at their 30-day 99th percentile (2026-11-17 to
+    12-17): L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 80 (a placeholder; 58.6-70.2 on
+    2026-12-17); L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA); L:D7LMSM < 18;
+    MEBT trim bulk supplies BulkPS_MEBTQ1trims, BulkPS_MEBTQ2trims < 7 A; MultOOB_MUQ,
+    MultOOB_MDQ < 0.5 (the fraction of a mult step lost to a quad's own bounds).
+  Observables: the eight monitors, L:D72LM, L:D7TOR, G:LINEFF, B:BOOEFF.
+  Ranges: +-2 mult steps, +-0.5 A MEBT trims, +-10 deg RF phases, +-0.5 deg L:V5QSET,
+    around the live settings at load (Automatic).
+  Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
+    L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
+    volts, the three source parameters that best predict L:D7TOR. On source B, tick the
+    L:B ones instead.
+  Basis: e-log 287984 and e-log 294304 ask for losses to move off the high-energy Linac; one
+    MEBT knob trades L:TUNRAD vs. L:TK1RAD vs. L:TK4RAD vs. L:D72LM (e-log 275756, 276811,
+    277383, 288334). e-log 294304 (2026-03-25) plotted the high-energy "problem children",
+    the eight monitors above ("note the different limits"); e-log 287984 (2025-12-05,
+    source B) moved all eight MEBT trims by 0.04-0.08 A and L:V5QSET by +0.5 deg ("Losses
+    after MEBT change").
+  Notes: expected improvement with the safety TuRBO controller. Not yet run on the machine.
+    Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
+    (360 deg).
+  Open questions: the weights; whether to cap each low-energy loss or to minimize a ratio;
+    the ranges.
 environment:
   name: 01_Linac_Pacsys
   params:

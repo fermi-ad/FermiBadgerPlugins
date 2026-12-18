@@ -2,8 +2,18 @@ additional_variables: []
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: Adjust main DR quad busses to change the horizontal tune (squared-error
-  setpoint objectives). No proximal biasing (TurBO=null)
+description: |
+  Goal: move the Delivery Ring horizontal tune to a target with the two main quad buses.
+  Objective: qx-SETPOINT MINIMIZE: (qx - 9.049)^2, an example target (the model: 9.649). It
+    is reachable inside the ranges, e.g., at i_dqf -5 % with i_dqd unchanged.
+  Variables: main quad buses i_dqf, i_dqd, the model's value +-5 %.
+  Constraints: optics_stable > 0.5 (the twiss solves).
+  Observables: qx, qy, qy-SETPOINT (target 9.035), optics_stable.
+  Notes: expected improvement, no TuRBO controller.
+    The Delivery Ring model (v2026.09.29) is as built: fudge factors fitted to the
+    machine, so its optics are the machine's, not an ideal design.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 environment:
   name: 99_Sim_VirtualAccelerator_MADXSuite
   params:

@@ -1,18 +1,20 @@
 # Progress Log
 
-## 2026-12-17: Linac environment enlarged (uncommitted)
+## 2026-12-18: Template descriptions rewritten; Booster phase pair; MOBO target
 
-Status: `01_Linac_Pacsys` (renamed from `01_Linac_RIL_tuning_Pacsys`) holds 311 settings and
-494 readings from `devices.csv` (`docs/linac-environment.md`): ranges from the readings shifted
-by today's setting - reading offset; cavity and tank phases as read/set pairs; `L:RFBPAN` tied
-to `L:RFBPAH`. Write guard: the twelve autosteer trims. Template #3 drafted
-(`development/01_Linac_Tank4Quads_Pacsys.yaml`). Not committed or pushed.
+Status: `01_Linac_Pacsys` (311 settings, 494 readings; `docs/linac-environment.md`) and five
+e-log Linac templates pushed 2026-12-17 (4491412). On 2026-12-18 every repo template's
+description was rewritten in one impersonal structure and checked against the template
+(`docs/log.md`); `Xfer400MeV_example`'s inverted `optics_stable` constraint fixed. The Booster
+environment and templates tune cavity 7's phase as the pair `L:C7PHAS,L:L7PADJ,tol3@1.0`;
+the DR MOBO example's qx target is 7.9 (reachable), reference point 10.0.
 
 ### Next
 
-- Template #3 (TODO.md): Tank 4 quads after the DTL22 short. Read e-log 308101's comments
-  and images first.
+- Decisions pending: #4 (drifting quad supplies: Context readings vs. per-supply
+  templates) and #6 (trajectory centering: ask the quad-centering program's authors).
 - Booster table refresh (stale ranges, artifact `auto_written` flags).
+- Pair settling: measure `L:C7PHAS`'s response to `L:L7PADJ` steps (on VPN), then choose N.
 
 ## 2026-08-24: turbo_controller null warning investigation
 

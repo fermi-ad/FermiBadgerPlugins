@@ -2356,3 +2356,45 @@ Fixes (main):
   `01_Linac_CollimatorRetune_Pacsys` (#5), `01_Linac_400MeVQ16Losses_Pacsys` (#7: "Q16" is
   `B:BLQ160`). Evidence from the entries' screenshots (L8 autosteer page, L48, B8, loss plots).
   Caps from 30-day logger percentiles (untested). #4 and #6: design questions for the user.
+
+## 2026-12-18 — Template descriptions: impersonal, one structure, checked against the templates
+
+- Every repo template's `description` rewritten as the task's standing description: no
+  drafting history ("Development template, 2026-12-17 (TODO.md, e-log template #7)"), no
+  requesters or reviewers ("as the experts asked", "Questions for the experts", "per the
+  user's framing", "user: more realistic"). Sections in one order: Goal, Objective,
+  Variables, Constraints, Observables, Ranges ("Windows" is ambiguous in a GUI); then Context variables, Basis, Notes, Open
+  questions as needed. Logbook citations read `e-log NNNNNN` (bare numbers were not
+  recognizable as entries). Convention in the developer guide and the archetype's template.
+- Checked each description against its template (variables, windows, constraints,
+  observables, generator). Corrections: windows are around the live *setting* (every
+  Pacsys environment's `get_variables` reads settings), not the readback; the RIL goal
+  counts were taken over all 265 catalog entries but labeled "of 255 sessions" (over the 255:
+  losses 149, efficiency 80, throughput 58; one goal 85: losses 64, throughput 9); the
+  `L:D7TOR` floor 20 is the 10th percentile (19.9) over 192 sessions with beam, not 176;
+  the Booster `L:C7PHAS` "changes on 96 %" note was readback jitter, and its setting is
+  `L:L7PADJ`; DR error-injection templates said "design" for the as-built model; "TuRBO
+  for proximal biasing" (TuneQx) is a trust region, not proximal biasing; missing
+  Observables and `optics_stable` constraints listed.
+- Bug: `Xfer400MeV_example` constrained `optics_stable < 0.5`, which marks every solvable
+  point infeasible (an open line always solves); now `> 0.5`.
+- Names: blank or generated (`hissing-partridge`, `LinacQuads`, `zz-pacsys-testing`) set
+  to the file name; simulation templates drop the interface suffix.
+- Generated descriptions edited in their generators (`scripts/make_dr_task_templates.py`,
+  `scripts/make_mirr_sim_lattices.py`) and rerun: only `name`/`description` changed.
+- The L48 source device list moved from two templates to `docs/ril-source-context.md`.
+- DR_BetatronTunes example targets checked in the model: qx 9.049 is reachable at
+  `i_dqf` -5 %; in the MOBO example qx 7.049 is not (qx >= about 7.8 in the +-10 % window).
+- Booster cavity phases as read/set pairs (user: the windows' centering on the live setting
+  is right; the knob is `L:L7PADJ`, read back on `L:C7PHAS`). `03_Booster_Pacsys` offers
+  cavity 7 and the debuncher only as `L:C7PHAS,L:L7PADJ,tol3@1.0` and
+  `L:CDPHAS,L:LDPADJ,tol3@1.5` (the Linac environment's N and T), with the setpoint's row
+  (limits 55.3-91.8 deg, `auto_written`: still the table's artifact flag, so writes stay
+  refused until `allow_auto_written` names the pair); `L:C7PHAS` and `L:CDPHAS` are
+  observables. Both Booster templates tune the cavity 7 pair, +-4 deg. Settling time
+  unmeasured (off VPN): TODO.
+- MOBO example: qx target 7.9 (was 7.049, out of reach). Grid scans of the model: qx 7.9
+  lies near `i_dqf` -10 %, `i_dqd` +9 % (qy 11.1 there), qy 8.035 near +7.5 %, -10 % (qx
+  10.9); the run starts at 9.649, 9.735. Unstable bands cross the ranges, among them qx
+  near the integer 8 (stable at 8.028 and 7.97, not between), between the start and the qx
+  target. Reference point 9.0 -> 10.0: the front's ends are about 9.2 and 8.8.

@@ -7,11 +7,17 @@
 #
 # SAFETY: some settings are also written by another loop: B:VIMIN by its autotune
 # (B:VIMLUP2 heartbeat, targets B:VIMTGT1-3), and every setting whose logged value changes
-# on more than 10 % of its readings (L:C7PHAS on nearly every pulse; the 400 MeV trims,
-# extraction kickers, gamma-t, ...): devices.csv column auto_written. set_variables
+# on more than 10 % of its readings (the 400 MeV trims, extraction kickers, gamma-t,
+# ...): devices.csv column auto_written. set_variables
 # refuses to write these unless allow_auto_written names them, which must wait for the
 # hardware owner to confirm that Badger and that loop will not fight. The environment
 # reads only (settings_role 'nosettings') until a template names a role.
+#
+# Read/set pairs (as in 01_Linac_Pacsys): a Linac cavity's knob is its phase setpoint
+# L:LnPADJ; the measured phase L:CnPHAS is its reading, on another scale (L:C7PHAS about
+# 78 deg above L:L7PADJ), and L:CnPHAS's own setting moved nothing (2026-12-16). A pair is a
+# variable "READING,SETTING,tolN@T" with the setting's row (limits, auto_written); the
+# reading is an observable. N and T are the Linac environment's (docs/linac-environment.md).
 import csv
 import os
 from typing import Dict, List
@@ -22,12 +28,15 @@ from badger.errors import BadgerNoInterfaceError
 _DEVICES = os.path.join(os.path.dirname(__file__), "devices.csv")
 with open(_DEVICES, newline="") as _f:
     _ROWS = list(csv.DictReader(_f))
+_PAIRS = {"L:L7PADJ": "L:C7PHAS,L:L7PADJ,tol3@1.0", "L:LDPADJ": "L:CDPHAS,L:LDPADJ,tol3@1.5"}
+_PAIR_READINGS = {p.split(",")[0] for p in _PAIRS.values()}
 # variables: hard limits [lo, hi]; ones without a usable range are left out (see the table)
-_VARIABLES = {r["device"]: [float(r["lo"]), float(r["hi"])] for r in _ROWS
-              if r["role"] == "variable" and r["range_source"] in ("logged", "db")}
-_OBSERVABLES = [r["device"] for r in _ROWS if r["role"] == "observable"]
+_VARIABLES = {_PAIRS.get(r["device"], r["device"]): [float(r["lo"]), float(r["hi"])] for r in _ROWS
+              if r["role"] == "variable" and r["range_source"] in ("logged", "db")
+              and r["device"] not in _PAIR_READINGS}
+_OBSERVABLES = [r["device"] for r in _ROWS if r["role"] == "observable"] + sorted(_PAIR_READINGS)
 _PERIODIC = {r["device"]: float(r["periodic"]) for r in _ROWS if r.get("periodic")}
-_AUTO_WRITTEN = {r["device"] for r in _ROWS if r.get("auto_written") == "True"}
+_AUTO_WRITTEN = {_PAIRS.get(r["device"], r["device"]) for r in _ROWS if r.get("auto_written") == "True"}
 
 
 # Per-device (baseline, scale) for the normalized "worst loss" objective: the elog shows

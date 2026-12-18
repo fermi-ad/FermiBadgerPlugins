@@ -29,42 +29,49 @@ env = E(interface=Interface())
 assert env.settings_role == 'nosettings'
 
 # --- the device table (devices.csv): every variable has a range; the earlier injection
-# draft's devices are all here; L:C7PHAS is periodic; B:VIMIN writes are off
-assert len(E.variables) > 400 and all(lo < hi for lo, hi in E.variables.values())
-for dev in ('L:C7PHAS', 'B:VIMIN', 'B:VIMAX', 'B:MH1', 'B:MH2', 'B:MV1', 'B:MV2'):
+# draft's devices are all here; cavity phases only as read/set pairs (setpoint written,
+# measured phase read); L:C7PHAS is periodic; B:VIMIN writes are off
+C7 = 'L:C7PHAS,L:L7PADJ,tol3@1.0'
+assert len(E.variables) >= 400 and all(lo < hi for lo, hi in E.variables.values())
+for dev in (C7, 'L:CDPHAS,L:LDPADJ,tol3@1.5', 'B:VIMIN', 'B:VIMAX', 'B:MH1', 'B:MH2', 'B:MV1', 'B:MV2'):
     assert dev in E.variables, dev
-for dev in ('B:BOOEFF', 'G:LINEFF', 'WorstLossNorm', *MOD._WORST_LOSS_DEVICES):
+for dev in ('L:C7PHAS', 'L:L7PADJ', 'L:CDPHAS', 'L:LDPADJ'):  # only through their pairs
+    assert dev not in E.variables, dev
+assert E.variables[C7] == [55.3169, 91.7778]  # L:L7PADJ's row
+for dev in ('L:C7PHAS', 'L:CDPHAS', 'B:BOOEFF', 'G:LINEFF', 'WorstLossNorm', *MOD._WORST_LOSS_DEVICES):
     assert dev in E.observables, dev
 assert not set(E.variables) & set(E.observables)
 assert env.periodic_devices.get('L:C7PHAS') == 360.0
 assert env.allow_auto_written == []
-assert {'B:VIMIN', 'L:C7PHAS'} <= MOD._AUTO_WRITTEN and 'B:MH1' not in MOD._AUTO_WRITTEN
+assert {'B:VIMIN', C7} <= MOD._AUTO_WRITTEN and 'B:MH1' not in MOD._AUTO_WRITTEN
 fb = env.interface._backend_override = NoisyFakeBackend()
 env.interface._timeout = 5.0
 object.__setattr__(env, 'settings_role', 'testing')  # a writing role, for the fake only
 
-# --- get_variables: plain settings
-settings = {'L:C7PHAS': 161.5, 'B:VIMIN': 103.0, 'B:VIMAX': 967.0,
+# --- get_variables: plain settings, and a pair's setting (not its reading, 78 deg away)
+settings = {C7: 84.3, 'B:VIMIN': 103.0, 'B:VIMAX': 967.0,
             'B:MH1': 351.0, 'B:MH2': 695.0, 'B:MV1': 375.0, 'B:MV2': 365.0}
 for dev, val in settings.items():
-    fb.set_reading(f'{dev}.SETTING', val)
+    fb.set_reading(f'{dev.split(",")[1] if "," in dev else dev}.SETTING', val)
+fb.set_reading('L:C7PHAS', 162.5)
 got = quiet(env.get_variables, list(settings))
 assert got == settings, got  # settings: exact
 
-# --- set_variables: a setting another loop also writes (B:VIMIN, L:C7PHAS) is refused
-# unless allow_auto_written names it, and nothing of that request is written
+# --- set_variables: a setting another loop also writes (B:VIMIN; L:L7PADJ by its table
+# flag) is refused unless allow_auto_written names it, and nothing of that request is written
 try:
-    quiet(env.set_variables, {'B:VIMIN': 104.0, 'L:C7PHAS': 161.0, 'B:MH1': 352.0})
+    quiet(env.set_variables, {'B:VIMIN': 104.0, C7: 85.0, 'B:MH1': 352.0})
     raise AssertionError('auto-written settings were not refused')
 except RuntimeError as error:
-    assert 'B:VIMIN' in str(error) and 'L:C7PHAS' in str(error), error
+    assert 'B:VIMIN' in str(error) and C7 in str(error), error
 assert not fb.writes, fb.writes
 quiet(env.set_variables, {'B:MH1': 352.0})
 w = fb.get_written_value
 assert w('B:MH1.SETTING') == 352.0
-object.__setattr__(env, 'allow_auto_written', ['B:VIMIN'])  # the hardware owner's sign-off
-quiet(env.set_variables, {'B:VIMIN': 104.0})
+object.__setattr__(env, 'allow_auto_written', ['B:VIMIN', C7])  # the hardware owner's sign-off
+quiet(env.set_variables, {'B:VIMIN': 104.0, C7: 85.0})  # the pair settles on L:C7PHAS
 assert w('B:VIMIN.SETTING') == 104.0
+assert w('L:L7PADJ.SETTING') == 85.0 and not any('C7PHAS' in x[0] for x in fb.writes), fb.writes
 
 # --- get_observables: readings plus the computed WorstLossNorm (max over the
 # calibrated devices of (reading - baseline) / scale); only requested names return.

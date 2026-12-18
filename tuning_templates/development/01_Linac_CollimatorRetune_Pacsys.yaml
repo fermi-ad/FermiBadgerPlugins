@@ -2,27 +2,48 @@ additional_variables: []
 badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
-description: |-
-  Development template, 2026-12-17 (TODO.md, e-log template #5), for review by the Linac experts.
-
-  Goal: retune the RIL after the 750 keV collimator (L:750COL) cuts the beam for Booster, without
-  winning the beam back. Each cut is followed by a retune that raises L:D7TOR again and moves
-  the trajectory: "hopscotching" off center (309687). 308537 (2026-11-25): after a cut, L:RFQPAH
-  183.5 -> 179, L:MDQ2H/V trimmed, L:V5QSET -36.38 -> -36.78 (page plotted L:D7TOR, L:D7LMSM,
-  G:LINEFF, L:TK4RAD vs. L:MDQ2V). 308849 (2026-11-30): "second quad doublet helped bring TUNRAD
-  and TK1RAD to where they were before the collimator change, but increased D7TOR again".
-  Objective: L:TUNRAD MINIMIZE (the RIL losses the retune restores).
-  Constraints: L:D7TOR within 0.5 mA of its target (L:D7TOR-SETPOINT < 0.25; set the target in
-    setpoints to the intensity Booster agreed, 20.5 here), L:TK1RAD < 27.7 (its 30-day 99th
-    percentile, 2026-11-17 to 12-17), L:TK4RAD < 80 (a placeholder: 58.6-70.2 on 2026-12-17),
-    L:D7LMSM < 18, the source A trim bulk supplies < 8 A, and the mults' lost fraction < 0.5
-    (as in 01_Linac_LossObjective_RIL_tuning).
-  Variables: the operations loss template's RIL knobs and source context (unchanged), plus
-    L:V5QSET (+-0.5 deg). Windows around the live settings at load (Automatic).
-  Notes: the trajectory drift (309687) is not constrained here; template #6 (centering) or the
-    autosteer recovery template address it. Run after each cut, once L:750COL has settled.
-  Questions for the experts: L:TUNRAD alone, or a weighted sum with L:TK1RAD; the L:D7TOR band;
-    whether the Tank 4 quads belong here (308849 rechecked them) or in their own template.
+description: |
+  Goal: after the 750 keV collimator (L:750COL) cuts the beam for Booster, retune the RIL to
+    restore its losses without winning back the beam the cut removed.
+  Objective: L:TUNRAD MINIMIZE.
+  Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
+    LEBT trims L:LTRMH, L:LTRMV; the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2)
+    and mult:MDQ (L:MDQ1, L:MDQ2); MEBT trims L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases
+    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH); the Tank 5 phase L:V5QSET. Mults
+    as in 01_Linac_RIL_tuning (one step = 1.0 A on each quad of the pair).
+  Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
+    L:D7TOR: the intensity agreed with Booster; 20.5 here). L:TK1RAD < 27.7 (its 30-day 99th
+    percentile, 2026-11-17 to 12-17); L:TK4RAD < 80 (a placeholder; 58.6-70.2 on
+    2026-12-17); L:D7LMSM < 18.
+    BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
+    supply limits the sum of the positive currents and, separately, the magnitude of the sum
+    of the negative ones. The environment also clips the largest trim of an over-limit sum
+    toward zero before any setting (the other bulk supplies limit sum |I| to 7 A, a
+    placeholder).
+    MultOOB_MUQ, MultOOB_MDQ < 0.5: the fraction of the last mult step lost to a quad's own
+    bounds (0 = none; nonzero: the optimum lies past a quad's bounds, and the quad was
+    clipped).
+  Observables: L:750COL, L:D7TOR, L:TK1RAD, L:D7LMSM, G:LINEFF, B:BLMLAM, B:BLMQ3, B:BOOEFF.
+  Ranges: +-0.5 A source and MEBT trims, +-0.1 A LEBT trims, +-5 A solenoids, +-2 mult
+    steps, +-10 deg RF phases, +-0.5 deg L:V5QSET, around the live settings at load (Automatic).
+  Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
+    L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
+    volts, the three source parameters that best predict L:D7TOR. On source B, tick the
+    L:B ones instead.
+  Basis: each cut is followed by a retune that raises L:D7TOR again and moves the
+    trajectory, "hopscotching" off center (e-log 309687). e-log 308537 (2026-11-25): after a
+    cut, L:RFQPAH 183.5 -> 179, L:MDQ2H and L:MDQ2V trimmed, L:V5QSET -36.38 -> -36.78 (the
+    page plotted L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD vs. L:MDQ2V). e-log 308849
+    (2026-11-30): "second quad doublet helped bring TUNRAD and TK1RAD to where they were
+    before the collimator change, but increased D7TOR again".
+  Notes: run after each cut, once L:750COL has settled. The trajectory drift (e-log 309687)
+    is not constrained here; 01_Linac_AutosteerRecovery_Pacsys addresses it at the 400 MeV
+    end. Expected improvement with the safety TuRBO controller. Not yet run on the machine.
+    Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
+    (360 deg).
+  Open questions: L:TUNRAD alone, or a weighted sum with L:TK1RAD; the L:D7TOR band;
+    whether the Tank 4 quads belong here (e-log 308849 rechecked them) or only in
+    01_Linac_Tank4Quads_Pacsys.
 environment:
   name: 01_Linac_Pacsys
   params:

@@ -11,11 +11,14 @@ environment holds them all. Reads and writes ACNET through pacsys, and reads onl
 Every device is listed, with its family, description, hard limits, and where those
 limits came from, in `devices.csv` beside this file. The families:
 
-- Injection: `L:C7PHAS` (periodic, 360 degrees; its logged setting changes on nearly
-  every pulse and spent days in a second state near 316 degrees), `B:VIMIN` and its autotune targets
+- Injection: Linac cavity 7's phase as the read/set pair `L:C7PHAS,L:L7PADJ,tol3@1.0`
+  (written to the setpoint `L:L7PADJ`, settled once three successive readings of the
+  measured phase `L:C7PHAS` lie within 1.0 deg, as in `01_Linac_Pacsys`; `L:C7PHAS` spent
+  days in a second state near 316 degrees), `B:VIMIN` and its autotune targets
   `B:VIMTGT1`-`3`, `B:VIMAX`, `B:BFLAT`, the injection-line bends (`B:MH1`, `B:MH2`,
   `B:MV0`-`2`, `B:LAM`, `B:HTMH2`), quads (`B:Q10`...), trims, and the injection orbit bump.
-- Linac boundary: Linac cavity 7 and debuncher phase and gradient, `L:V5QSET`,
+- Linac boundary: Linac cavity 7 and debuncher phase (pairs, as above; the debuncher's
+  `L:CDPHAS,L:LDPADJ,tol3@1.5`) and gradient, `L:V5QSET`,
   `L:RFQPAH`, `L:RFBPAH`, and the 400 MeV chopper `B:CHOP`.
 - Ring orbit: the 96 correctors `B:HLn`, `B:HSn`, `B:VLn`, `B:VSn` (n = 1-24).
 - Ring optics: quads `B:QLn`/`B:QSn`, sextupoles `B:SXLn`/`B:SXSn`, skew quads and
@@ -50,8 +53,9 @@ around the current values. Settings with neither are left out.
 - `settings_role`: the DPM role used to write settings; `nosettings` reads only.
 - `allow_auto_written`: empty. Some settings are also written by another loop:
   `B:VIMIN` by its autotune, and every setting whose logged value changes on more than
-  10 % of its readings (`L:C7PHAS` on nearly every pulse, the 400 MeV trims, extraction
-  kickers, gamma-t, ...; column `auto_written` in `devices.csv`). A write to one of these
+  10 % of its readings (`L:L7PADJ`, the 400 MeV trims, extraction kickers, gamma-t, ...;
+  column `auto_written` in `devices.csv`; a pair takes its setting's flag). For Linac
+  devices that rule counts reading noise (`docs/linac-environment.md`). A write to one of these
   is refused, even with a writing role, unless this list names it, after its hardware
   owner confirms Badger and that loop will not fight. For `B:VIMIN`, its targets
   `B:VIMTGT1`-`3` are the gentler knob.

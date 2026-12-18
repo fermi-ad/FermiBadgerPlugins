@@ -21,13 +21,19 @@ initial_point_actions:
 xopt_version: 3.2.1
 name: DR_Chromaticity_sim
 description: |
-  Goal: restore the design chromaticity with the main sextupole buses.
-  Objective: sum(dqx-SETPOINT,dqy-SETPOINT) MINIMIZE, the summed squared errors from the targets
-    (design: dqx 2.05, dqy -1.53; set others in setpoints).
-  Variables: i_dsexf, i_dsexd, design +-10%.
-  Machine errors: six sextupole fudge factors off by 6-8%, giving dqx 2.14, dqy -1.62. Least squares
-    restores both to within 0.004.
-  Notes: every point costs a chromatic twiss (about 0.11 s).
+  Goal: restore the error-free model's chromaticity with the main sextupole buses.
+  Objective: sum(dqx-SETPOINT,dqy-SETPOINT) MINIMIZE: the summed squared errors from the
+    targets (by default the error-free model's dqx 2.05, dqy -1.53; others can be set in
+    setpoints).
+  Variables: i_dsexf, i_dsexd, the model's value +-10 %.
+  Constraints: optics_stable > 0.5.
+  Observables: dqx, dqy.
+  Machine errors (hidden): six sextupole fudge factors off by 6-8 %, giving dqx 2.14, dqy
+    -1.62. Least squares restores both to within 0.004.
+  Notes: every point costs a chromatic twiss (about 0.11 s). Expected improvement, no TuRBO
+    controller.
+    Needs the local lattice: pixi run python scripts/copy_dr_lattice.py (from an
+    ad-lattices checkout; not public).
 relative_to_current: false
 critical_constraint_names: []
 formulas: {}

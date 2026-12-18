@@ -3,18 +3,20 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: Hold the 400 MeV line energy where it was at the start of the run.
-  Objective: B:400DFT-SETPOINT MINIMIZE, i.e. (B:400DFT - its first reading of the run) squared.
-  Variables: debuncher phase setpoint L:LDPADJ (settled on the measured L:CDPHAS), cavity 7
-    phase setpoint L:L7PADJ (settled on L:C7PHAS), tank 5 phase L:V5QSET.
+  Goal: hold the 400 MeV line energy where it was at the start of the run.
+  Objective: B:400DFT-SETPOINT MINIMIZE: (B:400DFT - its first reading of the run)^2.
+  Variables: debuncher phase setting L:LDPADJ, settled on the measured phase L:CDPHAS;
+    cavity 7 phase setting L:L7PADJ, settled on L:C7PHAS; Tank 5 phase L:V5QSET.
   Constraints: none.
   Observables: B:400DF2-SETPOINT, the same squared error for B:400DF2.
-  Windows: +-5 deg on the phases, +-0.5 on L:V5QSET, around the live setting at load (Automatic).
-  Notes: readings on $15. A phase pair's value is its setpoint's (L:L7PADJ, about 85 deg), not
-    the measured phase's (L:C7PHAS, about 163: another scale); fixed 2026-12-17. Settled once 3
-    readings lie within 1.0 deg (C7) or 1.5 (CD), the readings' spread at rest. Bounds 0-360,
-    inside the setpoints' database limits. With settings_role nosettings the phases are read
-    but never set; give a real role to tune.
+  Ranges: +-5 deg on the phases, +-0.5 deg on L:V5QSET, around the live settings at load
+    (Automatic).
+  Notes: readings on $15. A phase pair's value is its setting's (L:L7PADJ, about 85 deg), not
+    the measured phase's (L:C7PHAS, about 163 deg: another scale). A step counts as settled
+    once 3 readings lie within 1.0 deg (C7) or 1.5 deg (CD), the readings' spread at rest.
+    Bounds 0-360, inside the settings' database limits. Expected improvement with the safety
+    TuRBO controller. With settings_role nosettings the phases are read but never set; give
+    a real role to tune.
 environment:
   name: 01_Linac_EnergyStabilization_Pacsys
   params:
@@ -54,7 +56,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: ''
+name: 01_Linac_Phases_EnergyStabilization_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:
