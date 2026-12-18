@@ -1,0 +1,425 @@
+diff -ruN a/badger/gui/components/constraints_at_go.py b/badger/gui/components/constraints_at_go.py
+--- a/badger/gui/components/constraints_at_go.py	1969-12-31 18:00:00.000000000 -0600
++++ b/badger/gui/components/constraints_at_go.py	2026-12-17 14:01:34.962997253 -0600
+@@ -0,0 +1,248 @@
++"""Constraints already broken before a run starts (FermiBadgerPlugins patch
++badger-1.6.0-constraints-at-go).
++
++On 2026-12-16 three RIL runs in a row stopped about a second in with "No feasible
++points found in the data; cannot compute expected improvement": L:TK4RAD read 56-58
++against its limit of 50 before Badger had moved anything, so the starting point and
++the three random points near it all broke that constraint, and expected improvement
++had no feasible point to improve on. Each stop left the RIL at the last random point.
++
++So at Go, before anything is written, both GUIs read every checked constraint once.
++If any is already broken, a dialog lists it (reading, limit) with a proposed limit the
++reading meets (the reading plus 10 %, rounded outward), which the operator can accept,
++type over, or untick the constraint for this run; or cancel Go. The choices change the
++constraint table, as an edit by hand would: the template file is unchanged unless saved.
++"""
++
++import logging
++import math
++
++from PyQt5.QtCore import Qt
++from PyQt5.QtGui import QColor, QDoubleValidator
++from PyQt5.QtWidgets import (
++    QApplication,
++    QCheckBox,
++    QDialog,
++    QDialogButtonBox,
++    QHeaderView,
++    QLabel,
++    QLineEdit,
++    QTableWidget,
++    QTableWidgetItem,
++    QVBoxLayout,
++)
++
++logger = logging.getLogger(__name__)
++
++MARGIN = 0.10  # the proposed limit: the reading plus 10 % of it (user, 2026-12-17)
++
++
++def is_met(reading, relation, limit):
++    """As Xopt counts it (vocs.get_feasibility_data): x < d is met when x - d <= 0,
++    x > d when d - x <= 0; a missing reading (NaN) never meets a constraint."""
++    if reading is None or not math.isfinite(reading):
++        return False
++    return reading <= limit if relation == "<" else reading >= limit
++
++
++def _round_outward(x, up):
++    """x rounded to 2 significant digits, up (toward +inf) or down."""
++    if x == 0:
++        return 0.0
++    step = 10 ** (math.floor(math.log10(abs(x))) - 1)
++    return (math.ceil(x / step) if up else math.floor(x / step)) * step
++
++
++def propose_limit(reading, relation, limit):
++    """A limit the reading meets with room to spare: for x < d, the reading plus 10 %
++    of its size (at least 10 % of the old limit's size, if the reading is 0), rounded
++    up to 2 significant digits; for x > d the same downward. None without a reading."""
++    if reading is None or not math.isfinite(reading):
++        return None
++    margin = MARGIN * (abs(reading) or abs(limit) or 1.0)
++    if relation == "<":
++        proposed = _round_outward(reading + margin, up=True)
++    else:
++        proposed = _round_outward(reading - margin, up=False)
++    return float(f"{proposed:.12g}")  # no 61.99999999 from the float steps
++
++
++def broken_constraints(page):
++    """{name: (reading, relation, limit)} for each checked constraint broken right now;
++    {} if none, or if they could not be read (not this check's call: the run's own
++    reads report that)."""
++    con_table = page.env_box.con_table
++    checked = {}
++    for item in con_table.export_data():
++        name = next(iter(item))
++        relation, limit = item[name][0], item[name][1]
++        if relation not in ("<", ">"):
++            continue
++        if name in con_table.formulas:  # computed by Badger from other readings
++            continue
++        checked[name] = (relation, float(limit))
++    if not checked:
++        return {}
++    QApplication.setOverrideCursor(Qt.WaitCursor)
++    try:
++        values = page.create_env().get_observables(list(checked))
++    except Exception:
++        logger.warning("Constraint check at Go skipped: could not read the constraints",
++                       exc_info=True)
++        return {}
++    finally:
++        QApplication.restoreOverrideCursor()
++    broken = {}
++    for name, (relation, limit) in checked.items():
++        try:
++            reading = float(values.get(name))
++        except (TypeError, ValueError):
++            reading = float("nan")
++        if not is_met(reading, relation, limit):
++            broken[name] = (reading, relation, limit)
++    return broken
++
++
++class ConstraintsAtGoDialog(QDialog):
++    """One row per broken constraint: Use (untick: leave it out of this run), the
++    constraint, its reading, its limit, and a new limit to run with (proposed, editable).
++    OK ("Start") is enabled once every used row's new limit is met by its reading."""
++
++    COLS = ["Use", "Constraint", "Reading", "Limit", "New limit"]
++
++    def __init__(self, parent, broken):
++        super().__init__(parent)
++        self.setWindowTitle("Constraints already broken")
++        self.broken = broken
++        layout = QVBoxLayout(self)
++        intro = QLabel(
++            "Before anything is changed, these constraints already read outside their "
++            "limits, so every point of the run would break them and the optimizer could "
++            "not start (it needs at least one point that meets every constraint).\n\n"
++            "For each one: run with the new limit (proposed: the reading plus 10 %; "
++            "type another if you like), or untick Use to leave it out of this run. "
++            "The template file is not changed unless you save it."
++        )
++        intro.setWordWrap(True)
++        layout.addWidget(intro)
++
++        table = self.table = QTableWidget(len(broken), len(self.COLS))
++        table.setHorizontalHeaderLabels(self.COLS)
++        table.verticalHeader().setVisible(False)
++        self.use_boxes, self.limit_edits = {}, {}
++        for row, (name, (reading, relation, limit)) in enumerate(broken.items()):
++            use = QCheckBox()
++            use.setChecked(True)
++            use.setToolTip("Untick to leave this constraint out of this run.")
++            use.toggled.connect(self.update_state)
++            table.setCellWidget(row, 0, use)
++            for col, text in ((1, name),
++                              (2, "no reading" if not math.isfinite(reading) else f"{reading:g}"),
++                              (3, f"{relation} {limit:g}")):
++                item = QTableWidgetItem(text)
++                item.setFlags(item.flags() & ~Qt.ItemIsEditable)
++                table.setItem(row, col, item)
++            edit = QLineEdit()
++            validator = QDoubleValidator()
++            validator.setNotation(QDoubleValidator.ScientificNotation)
++            edit.setValidator(validator)
++            proposed = propose_limit(reading, relation, limit)
++            if proposed is None:
++                edit.setEnabled(False)
++                edit.setToolTip("No reading: no limit can be met. Untick Use, or cancel Go.")
++            else:
++                edit.setText(f"{proposed:g}")
++                edit.setToolTip(f"The limit to run with ({relation} this value); "
++                                f"the reading {reading:g} must meet it.")
++            edit.textChanged.connect(self.update_state)
++            table.setCellWidget(row, 4, edit)
++            self.use_boxes[name], self.limit_edits[name] = use, edit
++        header = table.horizontalHeader()
++        header.setSectionResizeMode(QHeaderView.ResizeToContents)
++        header.setSectionResizeMode(1, QHeaderView.Stretch)
++        table.setMinimumWidth(560)
++        layout.addWidget(table)
++
++        self.problem = QLabel()
++        self.problem.setStyleSheet("color: #e05050;")
++        self.problem.setWordWrap(True)
++        layout.addWidget(self.problem)
++
++        buttons = self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
++        buttons.button(QDialogButtonBox.Ok).setText("Start the run")
++        buttons.button(QDialogButtonBox.Cancel).setText("Cancel Go")
++        buttons.accepted.connect(self.accept)
++        buttons.rejected.connect(self.reject)
++        layout.addWidget(buttons)
++        self.update_state()
++
++    def new_limit(self, name):
++        try:
++            return float(self.limit_edits[name].text())
++        except ValueError:
++            return None
++
++    def problems(self):
++        """{name: what is wrong with its row}, for the used rows that cannot run yet."""
++        out = {}
++        for name, (reading, relation, _) in self.broken.items():
++            if not self.use_boxes[name].isChecked():
++                continue
++            new = self.new_limit(name)
++            if not math.isfinite(reading):
++                out[name] = f"{name} has no reading: untick it, or cancel Go."
++            elif new is None:
++                out[name] = f"{name}: enter a new limit."
++            elif not is_met(reading, relation, new):
++                out[name] = f"{name} reads {reading:g}: {relation} {new:g} is still broken."
++        return out
++
++    def update_state(self):
++        problems = self.problems()
++        for name, edit in self.limit_edits.items():
++            edit.setStyleSheet("background-color: #803030;" if name in problems else "")
++        self.problem.setText("\n".join(problems.values()))
++        self.problem.setVisible(bool(problems))
++        self.buttons.button(QDialogButtonBox.Ok).setEnabled(not problems)
++
++    def choices(self):
++        """{name: new limit, or None to leave it out of this run}."""
++        return {name: (self.new_limit(name) if self.use_boxes[name].isChecked() else None)
++                for name in self.broken}
++
++
++def apply_choices(page, broken, choices):
++    """Write the dialog's choices into the constraint table, as edits by hand would."""
++    con_table = page.env_box.con_table
++    for name, new in choices.items():
++        reading, relation, limit = broken[name]
++        if new is None:
++            con_table.status[name] = False
++            logger.warning(f"Constraint check at Go: {name} reads {reading:g}, limit "
++                           f"{relation} {limit:g}: left out of this run")
++        else:
++            con_table.get_item_by_name(name)[name][1] = new
++            logger.warning(f"Constraint check at Go: {name} reads {reading:g}, limit "
++                           f"{relation} {limit:g}: run with {relation} {new:g}")
++    con_table.update_items()
++
++
++def check_constraints_at_go(page, dialog_cls=ConstraintsAtGoDialog):
++    """Before a run: False (Go cancelled) if a checked constraint is already broken
++    and the operator cancels; True otherwise, after applying their choices."""
++    try:
++        broken = broken_constraints(page)
++    except Exception:
++        logger.warning("Constraint check at Go skipped", exc_info=True)
++        return True
++    if not broken:
++        return True
++    for name, (reading, relation, limit) in broken.items():
++        logger.warning(f"Constraint check at Go: {name} reads {reading:g}, "
++                       f"outside its limit {relation} {limit:g}")
++    dialog = dialog_cls(page, broken)
++    if dialog.exec_() != QDialog.Accepted:
++        logger.warning("Constraint check at Go: Go cancelled")
++        return False
++    apply_choices(page, broken, dialog.choices())
++    return True
+diff -ruN a/badger/gui/components/routine_runner.py b/badger/gui/components/routine_runner.py
+--- a/badger/gui/components/routine_runner.py	2026-12-17 14:01:34.967997238 -0600
++++ b/badger/gui/components/routine_runner.py	2026-12-17 14:01:34.969997232 -0600
+@@ -40,6 +40,9 @@
+     error = pyqtSignal(Exception)
+     info = pyqtSignal(str)
+     states = pyqtSignal(str)
++    # the run stopped on an error, or on Abort after a failed measurement; the
++    # message (badger-1.6.0-constraints-at-go: the run monitor offers to revert)
++    stopped_on_error = pyqtSignal(str)
+ 
+ 
+ class BadgerRoutineSubprocess:
+@@ -255,6 +258,9 @@
+                 msg = self.data_and_error_queue.get()
+                 if isinstance(msg, dict) and msg.get("type") == MEASUREMENT_ERROR_TYPE:
+                     action = self.handle_measurement_error(msg)
++                    if action == MEASUREMENT_ACTION_ABORT:
++                        self.signals.stopped_on_error.emit(
++                            msg.get("title", "Measurement failed."))
+                     self.dialog_action_queue.put(
+                         {
+                             "type": MEASUREMENT_ACTION_TYPE,
+@@ -264,6 +270,7 @@
+                 else:
+                     error_title, error_traceback = msg
+                     BadgerError(error_title, error_traceback)
++                    self.signals.stopped_on_error.emit(error_title)
+             except ValueError:  # seems to only occur in tests
+                 pass
+ 
+diff -ruN a/badger/gui/components/run_monitor.py b/badger/gui/components/run_monitor.py
+--- a/badger/gui/components/run_monitor.py	2026-12-17 14:01:34.974997216 -0600
++++ b/badger/gui/components/run_monitor.py	2026-12-17 14:01:34.975997213 -0600
+@@ -108,6 +108,7 @@
+         self.testing = False
+         self.tc_dialog = None
+         self.post_run_actions = []
++        self.stop_reason = None  # set when a run stops on an error (offer_revert)
+ 
+         self.init_ui()
+         self.config_logic()
+@@ -455,6 +456,7 @@
+         routine_runner.signals.error.connect(self.on_error)
+         routine_runner.signals.info.connect(self.on_info)
+         routine_runner.signals.states.connect(self.states)
++        routine_runner.signals.stopped_on_error.connect(self.on_stopped_on_error)
+ 
+         self.sig_pause.connect(routine_runner.ctrl_routine)
+         self.sig_stop.connect(routine_runner.stop_routine)
+@@ -471,6 +473,7 @@
+         run_data_flag: bool = False,
+         init_points_flag: bool = True,
+     ):
++        self.stop_reason = None
+         self.sig_new_run.emit()
+         self.sig_status.emit(f"Running routine {self.routine.name}...")
+         if not run_data_flag:
+@@ -682,6 +685,7 @@
+         finally:
+             for action in self.post_run_actions:
+                 action()
++            QtCore.QTimer.singleShot(0, self.offer_revert)  # if it stopped on an error
+ 
+         # self.reset_routine_runner()
+ 
+@@ -707,6 +711,64 @@
+         dialog.setDetailedText(details)
+         dialog.exec_()
+ 
++    # --- a run stopped on an error: offer to put the variables back -------------------
++    # (FermiBadgerPlugins patch badger-1.6.0-constraints-at-go). On 2026-12-16 three RIL
++    # runs stopped on an error a second in and left the RIL at their last random point.
++
++    def on_stopped_on_error(self, message):
++        self.stop_reason = message
++        QtCore.QTimer.singleShot(0, self.offer_revert)  # if the run is already over
++
++    def offer_revert(self):
++        """Once a run that stopped on an error is over: ask to put the variables back
++        to their values at the run's start (Revert, the default) or Keep them."""
++        if self.running or not self.stop_reason:
++            return
++        reason, self.stop_reason = self.stop_reason, None
++        start = dict(zip(self.vocs.variable_names, getattr(self, "init_vars", None) or []))
++        start = without_context(self.vocs, start)
++        if not start:
++            return
++        try:
++            now = dict(zip(self.vocs.variable_names, get_current_vars(self.routine)))
++        except Exception as e:
++            logger.warning(f"Revert after a stopped run: could not read the variables: {e}")
++            QMessageBox.warning(
++                self, "Run stopped",
++                f"The run stopped on an error, and the variables could not be read to "
++                f"offer putting them back ({e}).\n\nUse Reset Environment, or Revert, "
++                "once they can be read.")
++            return
++        changed = {n: v for n, v in start.items() if not np.isclose(now[n], v)}
++        if not changed:
++            return
++        import html
++        import settings_snapshot
++        from badger.gui.components.settings_guard import mono_family
++
++        table = settings_snapshot.format_changes(
++            [(n, float(start[n]), float(now[n])) for n in changed],
++            now="Now", target="Run start", name="Variable")
++        box = QMessageBox(QMessageBox.Warning, "Run stopped", "", parent=self)
++        box.setTextFormat(QtCore.Qt.RichText)
++        box.setText(
++            f"The run stopped on an error:<br><i>{html.escape(reason)}</i><br><br>"
++            f"{len(changed)} of its variables are not where the run started. Put them "
++            "back to their values at the start of the run?"
++            f"<pre style=\"font-family: '{mono_family()}'\">{html.escape(table)}</pre>")
++        revert = box.addButton("Revert", QMessageBox.AcceptRole)
++        box.addButton("Keep", QMessageBox.RejectRole)
++        box.setDefaultButton(revert)
++        box.exec_()
++        if box.clickedButton() is not revert:
++            logger.warning(f"Run stopped on an error ({reason}); operator kept the "
++                           f"variables: {list(changed)}")
++            return
++        self.routine.environment.set_variables(start)
++        logger.warning(f"Run stopped on an error ({reason}); variables put back to the "
++                       f"run start: {start}")
++        self.sig_status.emit("Run stopped on an error: variables put back to the run start")
++
+     # Do not show info -- too distracting
+     def on_info(self, msg):
+         pass
+diff -ruN a/badger/gui/mini/pages/home_page.py b/badger/gui/mini/pages/home_page.py
+--- a/badger/gui/mini/pages/home_page.py	2026-12-17 14:01:34.979997201 -0600
++++ b/badger/gui/mini/pages/home_page.py	2026-12-17 14:01:34.980997197 -0600
+@@ -44,6 +44,7 @@
+ from badger.gui.components.settings_guard import SettingsGuard
+ from badger.gui.components.pydantic_editor import parameter_problems
+ from badger.gui.components.outside_limits import check_at_go
++from badger.gui.components.constraints_at_go import check_constraints_at_go
+ from badger.gui.components.continue_run import (
+     ContinueRun,
+     confirm_seed,
+@@ -511,6 +512,9 @@
+         if not check_at_go(self.routine_editor):  # a variable outside its limits
+             self.run_action_bar.routine_finished()  # reset the action bar
+             return
++        if not check_constraints_at_go(self.routine_editor):  # a constraint already broken
++            self.run_action_bar.routine_finished()  # reset the action bar
++            return
+         if not self.snapshot_at_go():
+             self.run_action_bar.routine_finished()  # reset the action bar
+             return
+diff -ruN a/badger/gui/pages/home_page.py b/badger/gui/pages/home_page.py
+--- a/badger/gui/pages/home_page.py	2026-12-17 14:01:34.985997182 -0600
++++ b/badger/gui/pages/home_page.py	2026-12-17 14:01:34.987997176 -0600
+@@ -42,6 +42,7 @@
+ from badger.gui.components.settings_guard import SettingsGuard
+ from badger.gui.components.pydantic_editor import parameter_problems
+ from badger.gui.components.outside_limits import check_at_go
++from badger.gui.components.constraints_at_go import check_constraints_at_go
+ from badger.gui.components.data_panel import filter_metadata
+ from badger.gui.components.continue_run import (
+     ContinueRun,
+@@ -586,6 +587,9 @@
+         if not check_at_go(self.routine_editor):  # a variable outside its limits
+             self.run_action_bar.routine_finished()  # reset the action bar
+             return
++        if not check_constraints_at_go(self.routine_editor):  # a constraint already broken
++            self.run_action_bar.routine_finished()  # reset the action bar
++            return
+         if not self.snapshot_at_go():
+             self.run_action_bar.routine_finished()  # reset the action bar
+             return

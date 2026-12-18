@@ -249,6 +249,23 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
   dash when now is 0), in `settings_snapshot.format_changes`; the same table (user: in
   every before/after confirmation) in the run monitor's Apply Solution, Reset, and Load
   Checkpoint (`badger-1.6.0-change-tables.patch`; `tests/change_tables_test.py`).
+- [x] **Constraints already broken at Go; revert after a run stops on an error** (user,
+  2026-12-17, after three RIL runs "crashed" on the MCR 2026-12-16: `No feasible points found
+  in the data`, L:TK4RAD 56-58 against < 50 before anything moved, each stop leaving the RIL at
+  its last random point; `docs/log.md` 2026-12-17). `badger-1.6.0-constraints-at-go.patch`,
+  `tests/constraints_at_go_gui_test.py`: Go lists each broken constraint (reading, limit) with
+  a proposed limit (reading + 10 %), editable, or untick it for this run, or cancel; a run that
+  stops on an error offers Revert (default) / Keep to the run's start.
+  - [ ] On the MCR: an RIL run with a constraint already broken (the dialog, the new limit in
+    the run's archive) and one stopped on an error (the Revert offer; the devices back).
+  - [ ] L:TK4RAD < 50 in `01_Linac_RIL_tuning.yaml`: the monitor drifts by 10 within an hour
+    with the RIL unchanged (48 to 58 on 2026-12-16); a different fixed limit, or none, is the
+    template owner's call.
+  - [ ] Two tests already failing on main (not this patch; the 2026-12-17 suite in the
+    worktree): `VA_template_integration_test` (a DR template's `rms(bbetx@^p_d[hv]p)` "needs
+    the design twiss") and `worker_stops_without_gui_test` (no point in 12 s; also without the
+    patch). A test overhaul (pytest, per-test timeout, modal dialogs fail at once, lattice
+    skip markers, a temp archive) proposed to the user, not started.
 - Never `pkill -f badger` (or `pgrep -f badger | kill -9`): it also hits the
   launcher, and a SIGKILLed launcher can't restore. `pixi run safe-badger pids`
   says which PID is which.

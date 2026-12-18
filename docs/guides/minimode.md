@@ -62,6 +62,13 @@ outliers (dropouts, trips: the profile's `gross_outlier_rate`) are not in the
 profile, so a tolerance below that rate cannot be guaranteed. **Observables**: extra
 readings to record.
 
+**At Go**, before anything is changed, every ticked constraint is read once. If one
+already reads outside its limit, the run could not start: the optimizer needs at least
+one point that meets every constraint. A dialog lists each such constraint, its reading
+and its limit, with a new limit the reading meets (proposed: the reading plus 10 %).
+Accept it, type another, or untick **Use** to leave the constraint out of this run; or
+**Cancel Go**. Only the Constraints table changes; save the task to keep the new limits.
+
 ## History tab
 
 Past runs, by date, newest first. Click one to show its plots and settings.
@@ -92,11 +99,16 @@ Right-click a run:
 
 ## Plots
 
-Objectives, constraints and observables, and the variables, against iteration
+Objectives, constraints and observables, and the variables, vs. iteration
 (or time: **X Axis**). **Relative** shows the variables relative to their
 starting values. Points from earlier runs (Continue) are drawn separately.
 
 ## Closing and interruptions
+
+If a run stops on an error, Badger shows the error, then (if any variable has moved)
+offers to put the variables back to their values at the start of the run, with a table
+of each one now and at the start: **Revert** (the default) or **Keep**. After Keep,
+**Reset environment** can still put them back.
 
 Closing the window with devices changed asks **Keep / Revert / Cancel**. If
 Badger crashes or is killed, safe-badger stops it and restores; the run itself

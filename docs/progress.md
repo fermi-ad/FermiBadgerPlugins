@@ -2074,3 +2074,17 @@ themselves.
   in `-L` mode (TODO.md). Not asked for so far.
 - gmpsai2: Delivery Ring lattice in place (copied by hand: the GitHub user `lcape` cannot
   read ad-lattices); DR tests pass there.
+
+## 2026-12-17: status
+
+- The 2026-12-16 RIL "crashes" (`docs/log.md`): runs stopped because L:TK4RAD was already
+  over its constraint (56-58, < 50) before anything moved, and each stop left the RIL at its
+  last random point. Now (`badger-1.6.0-constraints-at-go.patch`): Go reads the constraints
+  first and offers limits the readings meet (or untick, or cancel); a run that stops on an
+  error offers to revert to the run's start. Offline tests pass (`constraints_at_go_gui_test`).
+
+### Next
+
+- On the MCR: `git pull && pixi run setup -- --yes`; an RIL run with a constraint already
+  broken, and one stopped on an error (TODO.md).
+- The L:TK4RAD < 50 limit in the RIL template: the template owner's call.

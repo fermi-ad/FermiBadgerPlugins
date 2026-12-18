@@ -2431,3 +2431,44 @@ Fixes (main):
   tolerance tests now run it untimed (`max_time=None`, also in `noise_shapes_test`), and the
   runner gives each test two math threads (`OMP_NUM_THREADS=2`). Two full runs since: 46 of
   46, 178 and 172 s.
+
+## 2026-12-17 — the 2026-12-16 RIL "crashes" on the MCR; constraints checked at Go
+
+- Report (Donovan, via the user): a 17:43 RIL run went well (it reduced current on the
+  downstream trims); before 19:00 three runs for Daria each "crashed" after about the third
+  iteration, with the RIL mis-tuned and DTL/SCL losses up; the RIL was set back by hand from
+  the L48 values each time.
+- From `logs/log_2026_12_16.log`, `logs/safe-badger.log`, the safe-badger snapshots and the
+  four archives (`~/BadgerArchive/2026/2026-12/2026-12-16/`, all `01_Linac_RIL_tuning`):
+  not crashes. Each of the 18:39, 18:41 and 18:45 runs evaluated its 4 initial points (the
+  current point plus 3 random ones, about 1 s) and stopped with `RuntimeError: No feasible
+  points found in the data; cannot compute expected improvement`: `L:TK4RAD` read 56.2-58.6
+  against its constraint < 50 at every point, so expected improvement had no feasible point.
+  Badger exited normally each time (exit 0, operator chose "keep").
+- `L:TK4RAD` was high before Badger moved anything: all three runs started from identical
+  settings (run 1's best point; the restores from L48 worked), which read 48.2 at 17:43 and
+  56-58 from 18:39. In run 1 it rose 48 to 53 with the knobs nearly still (above 50 from its
+  7th point; the run went on, having feasible points). Matches `docs/ril-source-context.md`:
+  nothing studied, the RIL knobs included, predicts L:TK4RAD.
+- The random points moved the knobs by up to 10 % of their windows; the losses Badger
+  records barely changed (TK4RAD 56-59, TUNRAD at most 92.8 of 150, D7LMSM under 16 of 18).
+  Each stop left the RIL at the last random point (e.g. 18:45: L:MDQ2V 0.300, start 0.241;
+  mult:MUQ -0.31, start 0), and "keep" kept it: the "mis-tuned RIL" the operators restored.
+  SCL losses are not in the template; not checked.
+- The initial points are set and read about 0.3 s apart with one sample each
+  (`average_events: 1`), BO steps about 5 s apart: an integrating loss monitor may lag the
+  settings. Not studied further.
+- Built (user's choices: proposed limit = reading + 10 %; ask with Revert as the default;
+  developed in a worktree, `/home/lcape/FermiBadgerPlugins-dev`, branch `constraints-at-go`,
+  with its own pixi environment, so the operators' Badger was untouched):
+  `badger-1.6.0-constraints-at-go.patch` (`patches/README.md`), `tests/constraints_at_go_gui_test.py`
+  (both GUIs, FakeBackend; writes go to the fake, any other pacsys write fails the test).
+  The runner reports why a run stopped; the run monitor asks once the run is over, since the
+  error can reach the GUI before or after the run's "finished". `docs/guides/minimode.md`
+  updated. Not yet tried on the machine.
+- The check caught a template bug: `Xfer400MeV_example_VirtualAccelerator_MADXSuite.yaml` had
+  `optics_stable < 0.5` (it reads 1 when stable, so every stable point broke it); now `> 0.5`,
+  as in every other template. Suite in the worktree: 42 of 46 at first; the DR lattice is
+  gitignored, so a new worktree needs it copied (two tests failed or hung on a modal error box
+  until it was); after that, and the template fix, all but two pass, and those two fail on
+  main too (TODO).
