@@ -261,11 +261,10 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
   - [ ] L:TK4RAD < 50 in `01_Linac_RIL_tuning.yaml`: the monitor drifts by 10 within an hour
     with the RIL unchanged (48 to 58 on 2026-12-16); a different fixed limit, or none, is the
     template owner's call.
-  - [ ] Two tests already failing on main (not this patch; the 2026-12-17 suite in the
-    worktree): `VA_template_integration_test` (a DR template's `rms(bbetx@^p_d[hv]p)` "needs
-    the design twiss") and `worker_stops_without_gui_test` (no point in 12 s; also without the
-    patch). A test overhaul (pytest, per-test timeout, modal dialogs fail at once, lattice
-    skip markers, a temp archive) proposed to the user, not started.
+  - [ ] `worker_stops_without_gui_test` fails on gmpsai2, with or without this patch (the run
+    gets no point in its 12 s: `data: null` in the archive's `.tmp`); `pixi run test` on main
+    2026-12-18, 45 of 47 with a stale `01_Linac_RIL_tuning_Pacsys/__pycache__` (the rename
+    leaves the ignored folder behind; delete it), 46 of 47 without.
 - Never `pkill -f badger` (or `pgrep -f badger | kill -9`): it also hits the
   launcher, and a SIGKILLed launcher can't restore. `pixi run safe-badger pids`
   says which PID is which.

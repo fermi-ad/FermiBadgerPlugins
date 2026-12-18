@@ -19,22 +19,16 @@ ZZ_PacsysTesting template (copy with three constraints), pacsys reads from a
 FakeBackend, run_monitor.start stubbed: nothing reaches ACNET.
 
 Run from the repo root:
-    pixi run python tests/constraints_at_go_gui_test.py
+    pixi run test constraints_at_go     (or: pixi run python tests/constraints_at_go_gui_test.py)
 """
+from gui_harness import fake_acnet, seed, start_gui, stop_workers
+
 TEMPLATE = "tuning_templates/development/ZZ_PacsysTesting.yaml"
 START = {"G:AMANDA": 2.0, "Z:CUBE_X": 2.0, "Z:CUBE_Y": 3.0, "Z:CUBE_Z": 4.0}
 # each *_sq reads (device - 0.5)**2: CUBE_X_sq 2.25 (broken), CUBE_Y_sq 6.25 (broken),
 # AMANDA_sq 2.25 (met)
 CONSTRAINTS = {"CUBE_X_sq": ["LESS_THAN", 1.0], "CUBE_Y_sq": ["LESS_THAN", 4.0],
                "AMANDA_sq": ["GREATER_THAN", 0.5]}
-
-
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
 
 
 def check_proposals():
@@ -58,20 +52,12 @@ def main():
     from pathlib import Path
     from queue import Queue
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    os.environ["FERMIBADGER_SNAPSHOT"] = str(Path(tempfile.mkdtemp()) / "snap.json")
-    os.environ.pop("FERMIBADGER_LAUNCHER_PID", None)
+    app = start_gui()  # noqa: F841
 
     import pacsys
     import yaml
-    from pacsys.testing import FakeBackend
-    from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox
+    from PyQt5.QtWidgets import QDialog, QMessageBox
 
-    import badger.gui.mini  # noqa: F401  Badger's Qt options before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
-
-    init_settings("config.local.yaml")
     from badger.errors import BadgerError
     from badger.gui.components import constraints_at_go as cag
     from badger.gui.components.routine_runner import BadgerRoutineSubprocess
@@ -86,18 +72,14 @@ def main():
     template = Path(tempfile.mkdtemp()) / "ZZ_PacsysTesting_constraints.yaml"
     template.write_text(yaml.safe_dump(t))
 
-    fb = FakeBackend()
+    fb = fake_acnet(START)
 
     def set_device(d, v):
-        for drf in (d, f"{d}.READING", f"{d}.SETTING"):
-            fb.set_reading(drf, v)
+        seed(fb, d, v)
 
     def reset_devices():
         for d, v in START.items():
             set_device(d, v)
-
-    reset_devices()
-    pacsys.get_many = fb.get_many
 
     class Writer:  # the interface opens a DPM session per write; keep the shared fake open
         write_many = staticmethod(fb.write_many)
