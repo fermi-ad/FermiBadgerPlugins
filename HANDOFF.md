@@ -152,8 +152,8 @@ See: `plugins/environments/99_Sim_VirtualAccelerator_MADXSuite/__init__.py:149-1
 ### Testing Changes
 
 ```bash
-# Run all tests (about 4 min), from the repo root
-for t in tests/*_test.py; do pixi run python "$t" || echo "FAIL $t"; done
+# Run all tests (about 3 min, four at once), from the repo root
+pixi run test
 ```
 
 ### Applying Pydantic Editor Patches

@@ -1,6 +1,7 @@
 """Offscreen check for the pick-to-add dropdown patched into Badger's env boxes.
 
-Run:  pixi run python -m pytest tests/picker_test.py
+Run from the repo root:
+    pixi run python tests/picker_test.py
 """
 
 import os

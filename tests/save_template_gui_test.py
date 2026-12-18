@@ -6,15 +6,8 @@ refused. Uses a simulation template, so nothing reaches pacsys.
 Run from the repo root:
     pixi run python tests/save_template_gui_test.py
 """
+from gui_harness import start_gui, stop_workers
 SIM = "tuning_templates/simulation/Xfer400MeV_example_VirtualAccelerator_MADXSuite.yaml"
-
-
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
 
 
 def main():
@@ -25,14 +18,10 @@ def main():
 
     import yaml
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
+    app = start_gui()  # noqa: F841
+    from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
-    import badger.gui.mini  # noqa: F401,E402  sets Badger's Qt high-DPI options, which must come before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
 
     window = BadgerMiniWindow()

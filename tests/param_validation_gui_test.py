@@ -5,28 +5,17 @@ simulation template (nothing reaches ACNET).
 Run from the repo root:
     pixi run python tests/param_validation_gui_test.py
 """
+from gui_harness import start_gui, stop_workers
 SIM = "tuning_templates/simulation/Xfer400MeV_example_VirtualAccelerator_MADXSuite.yaml"
-
-
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
 
 
 def main():
     import os
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PyQt5.QtWidgets import QApplication, QMessageBox
+    app = start_gui()  # noqa: F841
+    from PyQt5.QtWidgets import QMessageBox
 
-    import badger.gui.mini  # noqa: F401,E402  sets Badger's Qt high-DPI options, which must come before the QApplication
-    app = QApplication.instance() or QApplication([])
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.components.pydantic_editor import check_dict_text, parameter_problems
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow

@@ -76,9 +76,7 @@ def alive(pid):
 
 def main():
     import glob
-    import subprocess
     import tempfile
-    import time
     from pathlib import Path
 
     import yaml

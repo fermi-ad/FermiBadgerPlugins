@@ -19,55 +19,29 @@ pacsys FakeBackend: nothing reaches ACNET.
 Run from the repo root:
     pixi run python tests/constraint_risk_tolerance_gui_test.py
 """
+from gui_harness import fake_acnet, mid_range, start_gui, stop_workers
 TEMPLATE = "tuning_templates/development/01_Linac_RILTuning_Pacsys.yaml"
 
 
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
-
-
 def main():
-    import importlib
     import os
     import sys
     import tempfile
     from pathlib import Path
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    os.environ["FERMIBADGER_SNAPSHOT"] = str(Path(tempfile.mkdtemp()) / "snap.json")
-    os.environ.pop("FERMIBADGER_LAUNCHER_PID", None)
+    app = start_gui()  # noqa: F841
 
-    import pacsys
     import yaml
-    from pacsys.testing import FakeBackend
     from PyQt5.QtCore import Qt
     from PyQt5.QtTest import QTest
-    from PyQt5.QtWidgets import QApplication, QMessageBox
+    from PyQt5.QtWidgets import QMessageBox
 
-    import badger.gui.mini  # noqa: F401  Badger's Qt options before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow
 
     sys.path.insert(0, "plugins")
-    env = importlib.import_module("environments.01_Linac_Pacsys").Environment
-    fb = FakeBackend()
-    for d, (lo, hi) in env.variables.items():
-        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
-            read, setting = d.split(",")[:2]
-            drfs = (read, f"{setting}.SETTING")
-        else:
-            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
-        for drf in drfs:
-            fb.set_reading(drf, (lo + hi) / 2)
-    pacsys.get_many = fb.get_many
+    fb = fake_acnet(mid_range("01_Linac_Pacsys"))
 
     def fail(_parent, title, text, *a, **k):
         raise AssertionError(f"{title}: {text}")

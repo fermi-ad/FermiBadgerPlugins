@@ -3,7 +3,7 @@ when you load one (badger/gui/components/routine_page.py:set_options_from_templa
 so a broken template fails here instead of as a dialog box in the control room.
 
 Run from the repo root:
-    python tests/template_lint_test.py
+    pixi run python tests/template_lint_test.py
 """
 import glob
 import os

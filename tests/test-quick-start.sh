@@ -2,7 +2,7 @@
 # Test script for Quick Start instructions (pixi path).
 # Clones a fresh copy of FermiBadgerPlugins and runs ./bootstrap.sh there, in
 # its own .pixi/ environment, so it never touches your own config.local.yaml
-# or environment. Legacy conda equivalent: test-quick-start-conda.sh.
+# or environment.
 set -e
 
 echo "=========================================="

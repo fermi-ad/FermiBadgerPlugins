@@ -18,8 +18,11 @@ description: |
     MEBT trim bulk supplies BulkPS_MEBTQ1trims, BulkPS_MEBTQ2trims < 7 A; MultOOB_MUQ,
     MultOOB_MDQ < 0.5 (the fraction of a mult step lost to a quad's own bounds).
   Observables: the eight monitors, L:D72LM, L:D7TOR, G:LINEFF, B:BOOEFF.
-  Ranges: +-2 mult steps, +-0.5 A MEBT trims, +-10 deg RF phases, +-0.5 deg L:V5QSET,
-    around the live settings at load (Automatic).
+  Ranges: +-2 steps mult:MUQ, +-1 step mult:MDQ, +-0.5 A MEBT trims (L:MUQ1H +-0.4, L:MDQ2H +-0.3), +-15
+    deg L:RFQPAH, +-10 deg L:RFBPAH, +-2 deg L:V5QSET, around the live settings at load
+    (Automatic). Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
+    moved by the range, stays inside. Except L:RFQPAH and L:RFBPAH: +-15 and +-10 deg
+    exceed their alarm limits (+-7 deg about nominal).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
     L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
     volts, the three source parameters that best predict L:D7TOR. On source B, tick the
@@ -226,8 +229,8 @@ vocs:
     L:MDQ2H:
       default_value: null
       domain:
-      - -0.6722
-      - 0.3278
+      - -0.4722
+      - 0.1278
       dtype: null
       type: ContinuousVariable
     L:MDQ2V:
@@ -240,8 +243,8 @@ vocs:
     L:MUQ1H:
       default_value: null
       domain:
-      - -1.75
-      - -0.75
+      - -1.65
+      - -0.85
       dtype: null
       type: ContinuousVariable
     L:MUQ1V:
@@ -275,22 +278,22 @@ vocs:
     L:RFQPAH:
       default_value: null
       domain:
-      - 158.8
-      - 178.8
+      - 153.8
+      - 183.8
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
       default_value: null
       domain:
-      - -36.25
-      - -35.25
+      - -37.75
+      - -33.75
       dtype: null
       type: ContinuousVariable
     mult:MDQ:
       default_value: null
       domain:
-      - -2.0
-      - 2.0
+      - -1.0
+      - 1.0
       dtype: null
       type: ContinuousVariable
     mult:MUQ:
@@ -336,13 +339,13 @@ vrange_limit_options:
     delta: 0.5
     limit_option_idx: 2
   L:MDQ2H:
-    delta: 0.5
+    delta: 0.3
     limit_option_idx: 2
   L:MDQ2V:
     delta: 0.5
     limit_option_idx: 2
   L:MUQ1H:
-    delta: 0.5
+    delta: 0.4
     limit_option_idx: 2
   L:MUQ1V:
     delta: 0.5
@@ -357,13 +360,13 @@ vrange_limit_options:
     delta: 10.0
     limit_option_idx: 2
   L:RFQPAH:
-    delta: 10.0
+    delta: 15.0
     limit_option_idx: 2
   L:V5QSET:
-    delta: 0.5
+    delta: 2.0
     limit_option_idx: 2
   mult:MDQ:
-    delta: 2.0
+    delta: 1.0
     limit_option_idx: 2
   mult:MUQ:
     delta: 2.0

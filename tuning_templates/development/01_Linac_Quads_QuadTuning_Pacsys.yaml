@@ -11,7 +11,11 @@ description: |
     Tank 5 quad supplies L:QPS504-L:QPS513.
   Constraints: L:D7TOR > 20.
   Observables: L:D7LMSM.
-  Ranges: +-12.5 % of each hard range around the live setting at load (Automatic).
+  Ranges: +-1.5 A L:Q01-L:Q04 and L:Q11-L:Q14 (alarm +-2 A), +-2 to 2.5 A
+    L:QPS504-L:QPS513 (alarm +-3 A; L:QPS508 +-11, alarm +-12; L:QPS509 +-1, its readings
+    within 1.2 A of the alarm's upper limit), around the live settings at load (Automatic).
+    Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
+    moved by the range, stays inside.
   Notes: readings on $0A. Expected improvement with the optimize TuRBO controller. Settings
     role linac_quads. L:QPS508 runs on an isolation transformer: do not push it high.
 environment:
@@ -156,93 +160,93 @@ vocs:
 vrange_hard_limit: {}
 vrange_limit_options:
   L:Q01:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q02:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q03:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q04:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q11:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q12:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q13:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:Q14:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS504:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS505:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS506:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS507:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS508:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 11.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS509:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 1.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS510:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS511:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS512:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.5
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
   L:QPS513:
-    delta: 0.1
-    limit_option_idx: 1
+    delta: 2.0
+    limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25
 xopt_version: 2.6.6

@@ -12,7 +12,7 @@ measured. A reading of exactly 0 stays 0 (the noise is relative).
 - rel_noise defaults to 0.1% (the user's choice, 2026-11-05): enough that code
   relying on exact readings fails, not chosen to match any device.
 
-Used by tests/env_smoke_test.py and tests/archetype_test.py:
+Used by env_smoke_test and the environments' own tests (archetype_test, ...):
     from noisy_fake import NoisyFakeBackend
 """
 import itertools

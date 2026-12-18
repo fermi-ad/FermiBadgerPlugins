@@ -4,7 +4,7 @@ Drives BasicPacsysInterface and the EnergyStabilization_Pacsys environment
 through pacsys.testing.FakeBackend.
 
 Run from the repo root:
-    python tests/periodic_phase_test.py
+    pixi run python tests/periodic_phase_test.py
 """
 import importlib
 import math

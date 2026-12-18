@@ -9,12 +9,19 @@ description was rewritten in one impersonal structure and checked against the te
 environment and templates tune cavity 7's phase as the pair `L:C7PHAS,L:L7PADJ,tol3@1.0`;
 the DR MOBO example's qx target is 7.9 (reachable), reference point 10.0.
 
+Later 2026-12-18: `pixi run test` runs the suite four at a time (about 3
+min); the GUI tests share `tests/gui_harness.py`; Linac template ranges kept inside alarm
+limits (`scripts/alarm_room.py`), with the RF experts' `L:RFQPAH` +-15 and `L:V5QSET` +-2
+deg; `L:C7PHAS` settles within 0.1 s of an `L:L7PADJ` change.
+
 ### Next
 
+- RF-phase alarms during a run ("snoozed"): clarification pending.
+- Template-less environments (AutoSteerRestore, MinD7LMSM, DR Muon PID, Sim_Linac_Energy_Opt,
+  Sim_sphere_3d): to be removed later (user, 2026-12-18).
 - Decisions pending: #4 (drifting quad supplies: Context readings vs. per-supply
   templates) and #6 (trajectory centering: ask the quad-centering program's authors).
 - Booster table refresh (stale ranges, artifact `auto_written` flags).
-- Pair settling: measure `L:C7PHAS`'s response to `L:L7PADJ` steps (on VPN), then choose N.
 
 ## 2026-08-24: turbo_controller null warning investigation
 

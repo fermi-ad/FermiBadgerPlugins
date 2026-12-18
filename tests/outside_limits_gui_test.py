@@ -13,16 +13,9 @@ and run_monitor.start is stubbed: nothing reaches ACNET.
 Run from the repo root:
     pixi run python tests/outside_limits_gui_test.py
 """
+from gui_harness import fake_acnet, seed, start_gui, stop_workers
 TEMPLATE = "tuning_templates/development/ZZ_PacsysTesting.yaml"
 START = {"G:AMANDA": 1.0, "Z:CUBE_X": 150.0, "Z:CUBE_Y": 3.0, "Z:CUBE_Z": 4.0}
-
-
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
 
 
 def main():
@@ -30,19 +23,11 @@ def main():
     import tempfile
     from pathlib import Path
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    os.environ["FERMIBADGER_SNAPSHOT"] = str(Path(tempfile.mkdtemp()) / "snap.json")
-    os.environ.pop("FERMIBADGER_LAUNCHER_PID", None)
+    app = start_gui()  # noqa: F841
 
-    import pacsys
-    from pacsys.testing import FakeBackend
-    from PyQt5.QtWidgets import QApplication, QMessageBox
+    from PyQt5.QtWidgets import QMessageBox
 
-    import badger.gui.mini  # noqa: F401,E402  sets Badger's Qt high-DPI options, which must come before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow
 
@@ -52,15 +37,7 @@ def main():
     template = Path(tempfile.mkdtemp()) / "ZZ_PacsysTesting_relative.yaml"
     template.write_text(yaml.safe_dump(relative))
 
-    fb = FakeBackend()
-
-    def set_device(d, v):
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
-            fb.set_reading(drf, v)
-
-    for d, v in START.items():
-        set_device(d, v)
-    pacsys.get_many = fb.get_many
+    fb = fake_acnet(START)
 
     warned = []
 
@@ -71,7 +48,7 @@ def main():
     QMessageBox.warning = staticmethod(lambda _p, title, text, *a, **k: warned.append((title, text)))
 
     def check(window_cls):
-        set_device("Z:CUBE_X", 150.0)
+        seed(fb, "Z:CUBE_X", 150.0)
         window = window_cls()
         page = window.home_page
         editor = page.routine_editor
@@ -102,7 +79,7 @@ def main():
         assert not table.is_checked("Z:CUBE_X")
 
         # Back within its limits: Go starts.
-        set_device("Z:CUBE_X", 2.0)
+        seed(fb, "Z:CUBE_X", 2.0)
         table.set_selected(list(START))
         warned.clear()
         page.start_run()

@@ -58,46 +58,45 @@ def env(name):
     return importlib.import_module(f"environments.{name}").Environment
 
 
-for twin in ("Pacsys",):  # ponytail: the Acsys twins were deleted 2026-11-04
-    # --- DeliveryRing Muon PID
-    E = env(f"09_DeliveryRing_Muon_PID_tune_{twin}")
-    stub = Stub()
-    e = E(interface=stub, spill_length=3)
-    names = ["DR_SDF_calc"]
-    out = e.get_observables(names)
-    assert names == ["DR_SDF_calc"], names  # caller's list untouched
-    assert list(out) == ["DR_SDF_calc"], out  # not the spill arrays
-    read = stub.calls[-1][1]
-    assert "Z:INSPLL_1_SRS[:]" in read and "Z:ITGSIG_1_SRS[:]" in read, read
-    # spill begins at sample 0: samples 0..2 ([2, 4, 2]), not a wrapped slice
-    assert np.isclose(out["DR_SDF_calc"], 1 / (1 + np.var([2.0, 4, 2]))), out
+# --- DeliveryRing Muon PID
+E = env("09_DeliveryRing_Muon_PID_tune_Pacsys")
+stub = Stub()
+e = E(interface=stub, spill_length=3)
+names = ["DR_SDF_calc"]
+out = e.get_observables(names)
+assert names == ["DR_SDF_calc"], names  # caller's list untouched
+assert list(out) == ["DR_SDF_calc"], out  # not the spill arrays
+read = stub.calls[-1][1]
+assert "Z:INSPLL_1_SRS[:]" in read and "Z:ITGSIG_1_SRS[:]" in read, read
+# spill begins at sample 0: samples 0..2 ([2, 4, 2]), not a wrapped slice
+assert np.isclose(out["DR_SDF_calc"], 1 / (1 + np.var([2.0, 4, 2]))), out
 
-    # --- AutoSteerRestore
-    E = env(f"01_Linac_AutoSteerRestore_{twin}")
-    stub = Stub()
-    e = E(interface=stub)
-    names = ["W_SumLosses", "VTrajError_SumSqBPM_calc", "L:D73BPV-SETPOINT", "B:VPQ2-SETPOINT"]
-    out = e.get_observables(names)
-    assert names == ["W_SumLosses", "VTrajError_SumSqBPM_calc", "L:D73BPV-SETPOINT", "B:VPQ2-SETPOINT"]
-    assert sorted(out) == sorted(names), sorted(out)  # not the loss monitors
-    assert out["VTrajError_SumSqBPM_calc"] == 0.5, out  # 0.25 + 0.25
-    n_losses = len(e.w_sumsq)
-    assert np.isclose(out["W_SumLosses"], n_losses * (1.0 * (1 + 1.0)) ** 2), out
-    assert len(set(e.setpoints)) == len(e.setpoints)
+# --- AutoSteerRestore
+E = env("01_Linac_AutoSteerRestore_Pacsys")
+stub = Stub()
+e = E(interface=stub)
+names = ["W_SumLosses", "VTrajError_SumSqBPM_calc", "L:D73BPV-SETPOINT", "B:VPQ2-SETPOINT"]
+out = e.get_observables(names)
+assert names == ["W_SumLosses", "VTrajError_SumSqBPM_calc", "L:D73BPV-SETPOINT", "B:VPQ2-SETPOINT"]
+assert sorted(out) == sorted(names), sorted(out)  # not the loss monitors
+assert out["VTrajError_SumSqBPM_calc"] == 0.5, out  # 0.25 + 0.25
+n_losses = len(e.w_sumsq)
+assert np.isclose(out["W_SumLosses"], n_losses * (1.0 * (1 + 1.0)) ** 2), out
+assert len(set(e.setpoints)) == len(e.setpoints)
 
-    # --- MinD7LMSM
-    E = env(f"01_Linac_MinD7LMSM_using_Tank5Phase_{twin}")
-    stub = Stub()
-    e = E(interface=stub)
-    assert e.get_variables(["L:V5QSET"]) == {"L:V5QSET": -33.0}
-    assert stub.calls[-1] == ("get_settings", ["L:V5QSET"])
-    e.set_variables({"L:V5QSET": -33.5})
-    assert stub.calls[-1] == ("set_values", {"L:V5QSET": -33.5}, "testing"), stub.calls[-1]
-    names = ["L:D7LMSM"]
-    assert e.get_observables(names) == {"L:D7LMSM": 1.0} and names == ["L:D7LMSM"]
-    assert stub.calls[-1] == ("get_values", ["L:D7LMSM"], {"default": "@e,15,e,0"}), stub.calls[-1]
+# --- MinD7LMSM
+E = env("01_Linac_MinD7LMSM_using_Tank5Phase_Pacsys")
+stub = Stub()
+e = E(interface=stub)
+assert e.get_variables(["L:V5QSET"]) == {"L:V5QSET": -33.0}
+assert stub.calls[-1] == ("get_settings", ["L:V5QSET"])
+e.set_variables({"L:V5QSET": -33.5})
+assert stub.calls[-1] == ("set_values", {"L:V5QSET": -33.5}, "testing"), stub.calls[-1]
+names = ["L:D7LMSM"]
+assert e.get_observables(names) == {"L:D7LMSM": 1.0} and names == ["L:D7LMSM"]
+assert stub.calls[-1] == ("get_values", ["L:D7LMSM"], {"default": "@e,15,e,0"}), stub.calls[-1]
 
-# --- RIL_tuning (fixed 2026-11-04, the same two faults as AutoSteerRestore)
+# --- 01_Linac_Pacsys (as RIL_tuning, fixed 2026-11-04: the same two faults as AutoSteerRestore)
 E = env("01_Linac_Pacsys")
 stub = Stub()
 e = E(interface=stub)
@@ -108,15 +107,13 @@ assert sorted(out) == sorted(names), sorted(out)  # not the loss monitors or BPM
 assert out["VTrajError_SumSqBPM_calc"] == 0.75, out  # three -SETPOINT inputs at 0.25
 assert np.isclose(out["W_SumLosses"], len(e.w_sumsq) * (1.0 * (1 + 1.0)) ** 2), out
 # context variables (2026-11-24): a .READING name is read as a reading, never written
-ctx = "L:AEXTSV.READING"
-if ctx not in E.variables:  # a stand-in until the environment lists it
-    E = type("RILWithContext", (E,), {"variables": {**E.variables, ctx: [38.0, 40.0]}})
-    e = E(interface=stub)
+ctx = "L:AARCI.READING"  # one of the environment's context variables
+assert ctx in E.variables
 stub.calls.clear()
 assert e.get_variables(["L:ASOL", ctx]) == {"L:ASOL": -33.0, ctx: 1.0}
 assert ("get_settings", ["L:ASOL"]) in stub.calls and stub.calls[-1][:2] == ("get_values", [ctx]), stub.calls
 try:
-    e.set_variables({"L:ASOL": 400.0, ctx: 39.0})
+    e.set_variables({"L:ASOL": 400.0, ctx: 11.6})
     raise AssertionError("a .READING variable was written")
 except RuntimeError:
     pass

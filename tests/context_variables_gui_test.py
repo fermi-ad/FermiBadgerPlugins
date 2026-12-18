@@ -17,58 +17,29 @@ FakeBackend (nothing reaches ACNET). In each GUI:
 Run from the repo root:
     pixi run python tests/context_variables_gui_test.py
 """
+from gui_harness import fake_acnet, mid_range, seed, start_gui, stop_workers
 TEMPLATE = "tuning_templates/development/03_Booster_InjectionTuning_Pacsys.yaml"
 
 
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
-
-
 def main():
-    import importlib
     import os
     import sys
     import tempfile
     from pathlib import Path
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    os.environ["FERMIBADGER_SNAPSHOT"] = str(Path(tempfile.mkdtemp()) / "snap.json")
-    os.environ.pop("FERMIBADGER_LAUNCHER_PID", None)
+    app = start_gui()  # noqa: F841
 
-    import pacsys
     import yaml
-    from pacsys.testing import FakeBackend
-    from PyQt5.QtWidgets import QApplication, QCheckBox, QMessageBox
+    from PyQt5.QtWidgets import QCheckBox, QMessageBox
 
-    import badger.gui.mini  # noqa: F401  Badger's Qt options before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow
     from xopt.vocs import ContextualVariable
     from badger.gui.components.outside_limits import check_at_go
 
     sys.path.insert(0, "plugins")
-    env = importlib.import_module("environments.03_Booster_Pacsys").Environment
-    fb = FakeBackend()
-    for d, (lo, hi) in env.variables.items():  # the mini GUI reads every variable's value
-        if "," in d:  # a read/set pair 'READ,SET,tolN@T': seed its two devices
-            read, setting = d.split(",")[:2]
-            drfs = (read, f"{setting}.SETTING")
-        else:
-            drfs = (d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")
-        for drf in drfs:
-            fb.set_reading(drf, (lo + hi) / 2)
-    for d in env.observables:
-        if ":" in d:
-            fb.set_reading(d, 0.01)
-    pacsys.get_many = fb.get_many
+    fb = fake_acnet(mid_range("03_Booster_Pacsys", observables=0.01))  # the mini GUI reads every variable's value
 
     def fail(_parent, title, text, *a, **k):
         raise AssertionError(f"{title}: {text}")
@@ -120,11 +91,9 @@ def main():
         assert "B:MV1" not in editor.get_init_table_header(), editor.get_init_table_header()
 
         # reading outside its range: no warning (QMessageBox.warning fails the test), still checked
-        for drf in ("B:MV1", "B:MV1.READING", "B:MV1.SETTING"):
-            fb.set_reading(drf, hi + 10 * (hi - lo))
+        seed(fb, "B:MV1", hi + 10 * (hi - lo))
         assert check_at_go(editor) and context_box(table, "B:MV1").isChecked()
-        for drf in ("B:MV1", "B:MV1.READING", "B:MV1.SETTING"):
-            fb.set_reading(drf, (lo + hi) / 2)
+        seed(fb, "B:MV1", (lo + hi) / 2)
 
         # the template written from the GUI marks it; loading that template checks it again
         saved = editor.generate_template_dict_from_gui()
@@ -142,8 +111,7 @@ def main():
         # no warning, still checked, the template's domain widened to take in the reading
         rel = dict(saved, relative_to_current=True)
         path.write_text(yaml.safe_dump(rel))
-        for drf in ("B:MV1", "B:MV1.READING", "B:MV1.SETTING"):
-            fb.set_reading(drf, hi + 10 * (hi - lo))
+        seed(fb, "B:MV1", hi + 10 * (hi - lo))
         editor.load_template_yaml(False, template_path=str(path))
         assert context_box(table, "B:MV1").isChecked()
         var = editor._compose_routine().vocs.variables["B:MV1"]
@@ -151,8 +119,7 @@ def main():
         assert isinstance(var, ContextualVariable) and all(  # the mini GUI rounds inward
             abs(x - y) < 1e-6 * abs(y) for x, y in zip(var.domain, [entry["domain"][0], far])), (var, far)
         assert check_at_go(editor)
-        for drf in ("B:MV1", "B:MV1.READING", "B:MV1.SETTING"):
-            fb.set_reading(drf, (lo + hi) / 2)
+        seed(fb, "B:MV1", (lo + hi) / 2)
 
         # a past run reopened shows it
         editor.load_template_yaml(False, template_path=TEMPLATE)

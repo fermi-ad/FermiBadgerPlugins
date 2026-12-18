@@ -8,28 +8,16 @@ seen 2026-10-25). Uses a simulation template; nothing is run.
 Run from the repo root:
     pixi run python tests/turbo_state_reset_gui_test.py
 """
+from gui_harness import start_gui, stop_workers
 TUNEQX = "tuning_templates/simulation/TuneQx_SimpleVirtualAccelerator.yaml"  # TuRBO
-
-
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
 
 
 def main():
     import os
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PyQt5.QtWidgets import QApplication
+    app = start_gui()  # noqa: F841
 
-    import badger.gui.mini  # noqa: F401,E402  sets Badger's Qt high-DPI options, which must come before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow
 

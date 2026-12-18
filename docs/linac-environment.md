@@ -81,8 +81,8 @@ the measured phase's offset (about 78 deg for cavity 7) never reaches the setpoi
 | `L:VnSQ,L:VnQSET` (tanks 1-4) | `L:V5QSET` -0.4 deg moved `L:V5SQ` -0.45 (2026-12-01) | 0.5, 0.05, 0.1, 0.1 deg |
 
 - T: the 99th percentile of the spread of 3 successive 1 s readings at rest, rounded up to
-  0.05 (cavities: logger, two hours on 2026-12-15 and 17; tanks: 45 live reads). Untested
-  as a settling criterion.
+  0.05 (cavities: logger, two hours on 2026-12-15 and 17; tanks: 45 live reads). As a
+  settling criterion, checked for cavity 7 only (below).
 - `L:CnPHAS`'s own setting is not a variable: operators write it equal to the measured phase
   after a scan, and two such writes (2026-12-16) moved neither `L:L7PADJ` nor the phase.
   What reads it is unknown.
@@ -90,6 +90,37 @@ the measured phase's offset (about 78 deg for cavity 7) never reaches the setpoi
   one name (user), as the RIL templates use them.
 - `L:CnPHAS` readings are periodic (360), so the settle loop unwraps `L:C1PHAS`, `L:C3PHAS`,
   `L:C5PHAS`, and `L:C6PHAS`, which run near +-180 deg.
+- Settling (cavity 7, 2026-12-18): an operator's knob burst moved `L:L7PADJ` 84.8 -> 87.3 ->
+  80.5 -> 83.2 deg in 20 s (98 settings, steps up to 1 deg). `L:C7PHAS` (logger, 15 Hz)
+  followed with a lag of 0.1 s (best fit over 0-4 s) and an offset of 78.31 deg; the
+  residual, 0.27 deg rms, is the reading noise at rest (sd 0.29). From 0.5 s after the last
+  change the readings averaged within 0.1 deg of the final value. So the settle loop (one
+  reading about every 0.7-1 s) meets `tol3@1.0` with its first three readings, about 2 s,
+  and its spread test is not fooled by a phase that has not moved yet. T = 1.0 is the 99th
+  percentile of 3 readings 1 s apart at rest (0.97 here): about one window in a hundred
+  takes a fourth reading. Untested: single steps larger than 1 deg.
+
+## Template ranges and alarm limits (2026-12-18)
+
+Ranges stay inside the alarm limits of the device that alarms wherever possible:
+`scripts/alarm_room.py` (read only) reads each Linac template variable's alarm limits and
+its past hour of logged readings, and gives the room, how far the setting can move with
+every reading of that hour still inside the alarm limits. Each range (delta) is the room
+rounded down (0.1 below 1, else 0.5), never wider than before. Readings move more than
+the settings suggest: in that hour `L:QPS408` spanned 1.4 A at a fixed setting,
+`L:MDQ2H` 1.0 A, `L:CDPHAS` 12 deg.
+
+- RF phases: `L:RFQPAH` +-15 deg and `L:RFBPAH` +-10 deg, beyond their alarm limits (+-7 deg
+  about nominal), by the RF experts' choice; `L:V5QSET` +-2 deg (inside: 4.8 deg room).
+- Narrowed: source A trims 0.5 -> 0.4 A (not `L:ATRMVU`); `L:MDQ2H` 0.5 -> 0.3 A and
+  `L:MUQ1H` 0.5 -> 0.4 A; `mult:MDQ` 2 -> 1 step (`L:MDQ1`: 1.16 A room); cavity 7 and
+  debuncher pairs 5 -> 2.5 and 2 deg; Tank 4 quads 5 -> 2-2.5 A (`L:QPS412` 4.5); the
+  quad-tuning template's quads from 12.5 % of the hard range (+-17.5 A) to 1-2.5 A
+  (`L:QPS508` 11).
+- Alarms during a run whose ranges exceed them (the RF phases): whether and how to suppress
+  them is an open question for the RF experts.
+- Not done (a larger change): clip each side of a range at the alarm limits, since the
+  live setting at load need not sit at the alarm's nominal.
 
 ## The 400 MeV autosteer (2026-12-17)
 
@@ -160,5 +191,5 @@ the autosteer off for the run, as operators did for BO trajectory tuning on 2025
 - The 400 MeV autosteer's trims: ask its keeper.
 - `OFF_REL` (20 %), `MARGIN`, `MIN_REL`, the pairs' T: untested.
 - `L:RFBPAN`'s offset: 0.0 (user) vs. the operators' 0.4 deg.
-- Pair settling: how long `L:C7PHAS` takes to follow an `L:L7PADJ` step is unmeasured
-  (one step: within 10 s); the spread test cannot tell "not yet moved" from "settled".
+- Template ranges vs. alarm limits: rerun `scripts/alarm_room.py` after retunes (the room
+  moves with the readings); RF-phase alarms during a run (above).

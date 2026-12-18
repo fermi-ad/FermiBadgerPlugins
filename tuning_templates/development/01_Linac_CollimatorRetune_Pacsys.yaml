@@ -24,8 +24,12 @@ description: |
     bounds (0 = none; nonzero: the optimum lies past a quad's bounds, and the quad was
     clipped).
   Observables: L:750COL, L:D7TOR, L:TK1RAD, L:D7LMSM, G:LINEFF, B:BLMLAM, B:BLMQ3, B:BOOEFF.
-  Ranges: +-0.5 A source and MEBT trims, +-0.1 A LEBT trims, +-5 A solenoids, +-2 mult
-    steps, +-10 deg RF phases, +-0.5 deg L:V5QSET, around the live settings at load (Automatic).
+  Ranges: +-0.4 A source A trims (L:ATRMVU +-0.5), +-0.1 A LEBT trims, +-5 A solenoids,
+    +-0.5 A MEBT trims (L:MDQ2H +-0.3), +-2 steps mult:MUQ, +-1 step mult:MDQ, +-15 deg
+    L:RFQPAH, +-10 deg L:RFBPAH, +-2 deg L:V5QSET, around the live settings at load
+    (Automatic). Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
+    moved by the range, stays inside. Except L:RFQPAH and L:RFBPAH: +-15 and +-10 deg
+    exceed their alarm limits (+-7 deg about nominal).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
     L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
     volts, the three source parameters that best predict L:D7TOR. On source B, tick the
@@ -211,22 +215,22 @@ vocs:
     L:ATRMHD:
       default_value: null
       domain:
-      - -1.1055908203125
-      - -0.1055908203125
+      - -1.3254
+      - -0.5254
       dtype: null
       type: ContinuousVariable
     L:ATRMHU:
       default_value: null
       domain:
-      - -1.0543212890625
-      - -0.0543212890625
+      - -0.743
+      - 0.057
       dtype: null
       type: ContinuousVariable
     L:ATRMVD:
       default_value: null
       domain:
-      - -0.9083251953125
-      - 0.0916748046875
+      - -0.9267
+      - -0.1267
       dtype: null
       type: ContinuousVariable
     L:ATRMVU:
@@ -274,8 +278,8 @@ vocs:
     L:MDQ2H:
       default_value: null
       domain:
-      - -0.5
-      - 0.5
+      - -0.4722
+      - 0.1278
       dtype: null
       type: ContinuousVariable
     L:MDQ2V:
@@ -295,22 +299,22 @@ vocs:
     L:RFQPAH:
       default_value: null
       domain:
-      - 189.40185546875
-      - 209.40185546875
+      - 153.8
+      - 183.8
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
       default_value: null
       domain:
-      - -36.25
-      - -35.25
+      - -37.75
+      - -33.75
       dtype: null
       type: ContinuousVariable
     mult:MDQ:
       default_value: null
       domain:
-      - -2.0
-      - 2.0
+      - -1.0
+      - 1.0
       dtype: null
       type: ContinuousVariable
     mult:MUQ:
@@ -389,13 +393,13 @@ vrange_limit_options:
     delta: 5.0
     limit_option_idx: 2
   L:ATRMHD:
-    delta: 0.5
+    delta: 0.4
     limit_option_idx: 2
   L:ATRMHU:
-    delta: 0.5
+    delta: 0.4
     limit_option_idx: 2
   L:ATRMVD:
-    delta: 0.5
+    delta: 0.4
     limit_option_idx: 2
   L:ATRMVU:
     delta: 0.5
@@ -410,7 +414,7 @@ vrange_limit_options:
     delta: 0.1
     limit_option_idx: 2
   L:MDQ1:
-    delta: 2.0
+    delta: 1.0
     limit_option_idx: 2
   L:MDQ1H:
     delta: 0.5
@@ -422,7 +426,7 @@ vrange_limit_options:
     delta: 2.0
     limit_option_idx: 2
   L:MDQ2H:
-    delta: 0.5
+    delta: 0.3
     limit_option_idx: 2
   L:MDQ2V:
     delta: 0.5
@@ -437,13 +441,13 @@ vrange_limit_options:
     delta: 10.0
     limit_option_idx: 2
   L:RFQPAH:
-    delta: 10.0
+    delta: 15.0
     limit_option_idx: 2
   L:V5QSET:
-    delta: 0.5
+    delta: 2.0
     limit_option_idx: 2
   mult:MDQ:
-    delta: 2.0
+    delta: 1.0
     limit_option_idx: 2
   mult:MUQ:
     delta: 2.0

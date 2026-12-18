@@ -2398,3 +2398,36 @@ Fixes (main):
   10.9); the run starts at 9.649, 9.735. Unstable bands cross the ranges, among them qx
   near the integer 8 (stable at 8.028 and 7.97, not between), between the start and the qx
   target. Reference point 9.0 -> 10.0: the front's ends are about 9.2 and 8.8.
+
+## 2026-12-18 (later) — Test suite streamlined; Linac ranges inside alarm limits; C7 settling
+
+- `pixi run test` (`tests/run_all.py`, new): four tests at once, each in its own process;
+  166 s for all 46 (375 s one at a time). Run alone first: `new_env_test` (writes into the
+  real trees) and `VA_load_caches_test` (edits the DR lattice's verified-rewrite stamp);
+  the other VA tests and `worker_stops_without_gui_test` run one after another beside the
+  pool. Per-test times, one at a time: 0.1-24.5 s; the slowest are `VA_load_caches`,
+  `worker_stops_without_gui`, and `noise_shapes` (24 s each).
+- `tests/gui_harness.py` (new): the setup the 12 GUI tests each repeated (offscreen Qt,
+  Badger settings, a snapshot file of the test's own, `stop_workers`, a FakeBackend seeded
+  mid-range, read/set pairs included). Tests: 332 lines out, 96 in. The pair seeding had
+  been copied into three tests and was missing from the fourth, which failed once the
+  Booster environment gained pairs.
+- Cobwebs: `env_fixes_test`'s one-item loop over the deleted Acsys twins and its stand-in
+  context variable (the environment has real ones now); run lines (`python`, `pytest`) ->
+  `pixi run python`; unused imports (ruff); `test-quick-start.sh`'s deleted conda twin; the
+  developer guide's "10 to 20 minutes".
+- Linac ranges vs. alarm limits (RF experts: `L:RFQPAH` +-15 deg, `L:RFBPAH` as is,
+  `L:V5QSET` +-1 or 2 deg; check that ranges stay under alarm tolerances wherever possible).
+  `scripts/alarm_room.py` (new, read only): alarm limits and the past hour of readings per
+  variable. `L:V5QSET` +-2 (4.8 deg room); every other range wider than its room narrowed
+  (details in `docs/linac-environment.md`); the RF phases stay beyond their alarm limits
+  (+-7 deg). Snoozing their alarms: clarification pending. Clipping ranges at alarm limits:
+  a TODO.
+- `L:C7PHAS` follows `L:L7PADJ` within 0.1 s (an operator's knob burst, 98 settings, 15 Hz
+  logger): `tol3@1.0` settles in about 2 s; kept.
+- A flake the parallel runner exposed: `constraint_risk_tolerance_test` failed once (P ok
+  0.82, the unconstrained value) under load. The acquisition optimizer stops at 5 s of wall
+  clock; four processes, each with torch on every core, slowed it past that. The
+  tolerance tests now run it untimed (`max_time=None`, also in `noise_shapes_test`), and the
+  runner gives each test two math threads (`OMP_NUM_THREADS=2`). Two full runs since: 46 of
+  46, 178 and 172 s.

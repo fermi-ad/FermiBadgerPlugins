@@ -21,6 +21,7 @@ import torch
 from xopt import VOCS
 from xopt.generators.bayesian.bayesian_generator import risk_shortfall
 from xopt.generators.bayesian.expected_improvement import ExpectedImprovementGenerator
+from xopt.numerical_optimizer import LBFGSOptimizer
 from xopt.generators.bayesian.mobo import MOBOGenerator
 from xopt.generators.bayesian.upper_confidence_bound import UpperConfidenceBoundGenerator
 
@@ -41,10 +42,15 @@ def p_satisfied(gen, point):
         return 1.0 - float(risk_shortfall(gen.model, X, limits).squeeze())
 
 
+# No wall-clock limit on the acquisition optimizer (default 5 s): under load it can stop
+# before finding a point that meets the tolerance, and this check would fail at random.
+UNTIMED = LBFGSOptimizer(max_time=None)
+
+
 def propose(cls, tolerance, constraint=("LESS_THAN", 0.6), objectives=None, data=DATA, **kw):
     vocs = VOCS(variables={"x": [0, 1]}, objectives=objectives or {"f": "MINIMIZE"},
                 constraints={"c": list(constraint)})
-    gen = cls(vocs=vocs, constraint_risk_tolerance=tolerance, **kw)
+    gen = cls(vocs=vocs, constraint_risk_tolerance=tolerance, numerical_optimizer=UNTIMED, **kw)
     gen.add_data(data)
     with contextlib.redirect_stdout(io.StringIO()):
         point = float(gen.generate(1)[0]["x"])

@@ -1,5 +1,7 @@
 """Offline self-check for plugins/supply_limits.py (bulk power supply limits).
-Run: python tests/supply_limits_test.py"""
+Run from the repo root:
+    pixi run python tests/supply_limits_test.py
+"""
 import os
 import sys
 

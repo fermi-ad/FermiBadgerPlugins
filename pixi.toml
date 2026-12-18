@@ -17,6 +17,8 @@ safe-badger = "python safe_badger.py"
 # `pixi run new-env <region>_<Descriptive>_Pacsys [--from <env>]`: copy a working
 # environment and its development template, renamed and read only, then check both.
 new-env = "python scripts/new_env.py"
+# `pixi run test [name ...] [-j N]`: the test suite, several tests at once (tests/run_all.py).
+test = "python tests/run_all.py"
 
 [activation.env]
 # linear_operator 0.6.1 (under gpytorch/botorch, so every Bayesian generator)

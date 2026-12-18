@@ -9,8 +9,10 @@ description: |
     cavity 7 phase setting L:L7PADJ, settled on L:C7PHAS; Tank 5 phase L:V5QSET.
   Constraints: none.
   Observables: B:400DF2-SETPOINT, the same squared error for B:400DF2.
-  Ranges: +-5 deg on the phases, +-0.5 deg on L:V5QSET, around the live settings at load
-    (Automatic).
+  Ranges: +-2.5 deg L:L7PADJ, +-2 deg L:LDPADJ, +-2 deg L:V5QSET, around the live settings
+    at load (Automatic). Each keeps the alarming readings (the measured phases L:C7PHAS and
+    L:CDPHAS, and L:V5QSET) inside their alarm limits: an hour of readings (2026-12-18),
+    moved by the range, stays inside. L:CDPHAS spanned 12 deg in that hour.
   Notes: readings on $15. A phase pair's value is its setting's (L:L7PADJ, about 85 deg), not
     the measured phase's (L:C7PHAS, about 163 deg: another scale). A step counts as settled
     once 3 readings lie within 1.0 deg (C7) or 1.5 deg (CD), the readings' spread at rest.
@@ -74,32 +76,32 @@ vocs:
     L:C7PHAS,L:L7PADJ,tol3@1.0:
       default_value: null
       domain:
-      - 79.65
-      - 89.65
+      - 80.61
+      - 85.61
       dtype: null
       type: ContinuousVariable
     L:CDPHAS,L:LDPADJ,tol3@1.5:
       default_value: null
       domain:
-      - 143.3
-      - 153.3
+      - 147.2
+      - 151.2
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
       default_value: null
       domain:
-      - -35.5
-      - -34.5
+      - -37.75
+      - -33.75
       dtype: null
       type: ContinuousVariable
 vrange_limit_options:
   L:C7PHAS,L:L7PADJ,tol3@1.0:
-    delta: 5.0
+    delta: 2.5
     limit_option_idx: 2
   L:CDPHAS,L:LDPADJ,tol3@1.5:
-    delta: 5.0
+    delta: 2.0
     limit_option_idx: 2
   L:V5QSET:
-    delta: 0.5
+    delta: 2.0
     limit_option_idx: 2
 xopt_version: 3.2.2

@@ -333,9 +333,9 @@ or a stub interface. From the repo root, in this order:
    `NOISY_FAKE_SEED=<seed>` repeats a run), including each event averaged by
    `average_events`. So compare with a tolerance, never `==`, and leave a wide
    margin (6σ or more). Stored settings stay exact.
-3. The whole suite:
-   `for t in tests/*_test.py; do pixi run python "$t" || echo "FAIL $t"; done`.
-   It takes 10 to 20 minutes; GUI tests run offscreen.
+3. The whole suite: `pixi run test` (`tests/run_all.py`: four tests at once, about
+   3 minutes; 6 one at a time). `pixi run test VA_ gui` runs only the tests whose
+   names contain `VA_` or `gui`; `-j 1` runs one at a time. GUI tests run offscreen.
 4. Live, read only: on the machine, with `settings_role: nosettings`,
    `pixi run safe-badger mini -t development/<your template>.yaml`, and
    watch the Current column and plots. For a first live try of writing, use

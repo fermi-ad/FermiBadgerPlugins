@@ -13,8 +13,11 @@ description: |
   Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
     losses on 2026-11-19, L:DELM2, L:DELM3, L:DELM4. L:TO4OUT and L:TO5OUT read about 0
     (2026-11-19 and 11-30), so Tank 4 transmission is not measured.
-  Ranges: +-5 A on the quads, +-0.5 deg on L:V5QSET, around the live settings at load
-    (Automatic); untested, from the size of the 2026-11-30 moves (3-5 A).
+  Ranges: +-2 A on the quads (L:QPS409 and L:QPS410 +-2.5, L:QPS412 +-4.5), +-2 deg on
+    L:V5QSET, around the live settings at load (Automatic). Each keeps the readings inside
+    their alarm limits (+-3 A about nominal for the quads, +-5 A for L:QPS412): an hour of
+    readings (2026-12-18), moved by the range, stays inside. The hand retune of 2026-11-30
+    moved the quads 3-5 A, past their alarm limits.
   Basis: DTL22 shorted and was bypassed on 2026-11-19 (e-log 308101); its supply L:QPS412
     now drives DTL21 alone. The nearby quads were retuned by hand that night (QPS408 132 ->
     99, QPS409 140 -> 113, QPS410 137 -> 115, QPS411 131 -> 155, QPS412 145 -> 68, QPS413
@@ -102,82 +105,82 @@ vocs:
     L:QPS408:
       default_value: null
       domain:
-      - 67.27
-      - 77.27
+      - 70.27
+      - 74.27
       dtype: null
       type: ContinuousVariable
     L:QPS409:
       default_value: null
       domain:
-      - 123.7
-      - 133.7
+      - 126.2
+      - 131.2
       dtype: null
       type: ContinuousVariable
     L:QPS410:
       default_value: null
       domain:
-      - 105.5
-      - 115.5
+      - 108.0
+      - 113.0
       dtype: null
       type: ContinuousVariable
     L:QPS411:
       default_value: null
       domain:
-      - 160.9
-      - 170.9
+      - 163.9
+      - 167.9
       dtype: null
       type: ContinuousVariable
     L:QPS412:
       default_value: null
       domain:
-      - 96.8
-      - 106.8
+      - 97.3
+      - 106.3
       dtype: null
       type: ContinuousVariable
     L:QPS413:
       default_value: null
       domain:
-      - 163.3
-      - 173.3
+      - 166.3
+      - 170.3
       dtype: null
       type: ContinuousVariable
     L:QPS414:
       default_value: null
       domain:
-      - 137.2
-      - 147.2
+      - 140.2
+      - 144.2
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
       default_value: null
       domain:
-      - -36.25
-      - -35.25
+      - -37.75
+      - -33.75
       dtype: null
       type: ContinuousVariable
 vrange_limit_options:
   L:QPS408:
-    delta: 5.0
+    delta: 2.0
     limit_option_idx: 2
   L:QPS409:
-    delta: 5.0
+    delta: 2.5
     limit_option_idx: 2
   L:QPS410:
-    delta: 5.0
+    delta: 2.5
     limit_option_idx: 2
   L:QPS411:
-    delta: 5.0
+    delta: 2.0
     limit_option_idx: 2
   L:QPS412:
-    delta: 5.0
+    delta: 4.5
     limit_option_idx: 2
   L:QPS413:
-    delta: 5.0
+    delta: 2.0
     limit_option_idx: 2
   L:QPS414:
-    delta: 5.0
+    delta: 2.0
     limit_option_idx: 2
   L:V5QSET:
-    delta: 0.5
+    delta: 2.0
     limit_option_idx: 2
 xopt_version: 3.2.2

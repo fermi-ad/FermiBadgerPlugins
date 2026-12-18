@@ -9,45 +9,24 @@ pacsys reads come from a FakeBackend: nothing reaches ACNET.
 Run from the repo root:
     pixi run python tests/template_initial_points_gui_test.py
 """
+from gui_harness import fake_acnet, start_gui, stop_workers
 TEMPLATE = "tuning_templates/development/ZZ_PacsysTesting.yaml"
 START = {"G:AMANDA": 50.0, "Z:CUBE_X": 2.0, "Z:CUBE_Y": 3.0, "Z:CUBE_Z": 4.0}  # G:AMANDA outside -10..10
 WANTED = {"G:AMANDA": -4.0, "Z:CUBE_X": 4.0, "Z:CUBE_Y": -4.0, "Z:CUBE_Z": -2.0}
 
 
-def stop_workers():
-    """Badger pre-spawns a run worker; left alive, it holds the output pipe open."""
-    import multiprocessing
-    for child in multiprocessing.active_children():
-        child.terminate()
-        child.join()
-
-
 def main():
     import os
-    import tempfile
-    from pathlib import Path
 
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    os.environ["FERMIBADGER_SNAPSHOT"] = str(Path(tempfile.mkdtemp()) / "snap.json")
-    os.environ.pop("FERMIBADGER_LAUNCHER_PID", None)
+    app = start_gui()  # noqa: F841
 
-    import pacsys
-    from pacsys.testing import FakeBackend
-    from PyQt5.QtWidgets import QApplication, QMessageBox
+    from PyQt5.QtWidgets import QMessageBox
 
-    import badger.gui.mini  # noqa: F401,E402  sets Badger's Qt high-DPI options, which must come before the QApplication
-    app = QApplication.instance() or QApplication([])  # noqa: F841
-    from badger.settings import init_settings
 
-    init_settings("config.local.yaml")
     from badger.gui.mini.windows.main_window import BadgerMiniWindow
     from badger.gui.windows.main_window import BadgerMainWindow
 
-    fb = FakeBackend()
-    for d, v in START.items():
-        for drf in ((d,) if d.endswith(".READING") else (d, f"{d}.READING", f"{d}.SETTING")):
-            fb.set_reading(drf, v)
-    pacsys.get_many = fb.get_many
+    fb = fake_acnet(START)
 
     def fail(_parent, title, text, *a, **k):
         raise AssertionError(f"{title}: {text}")

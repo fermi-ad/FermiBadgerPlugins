@@ -30,10 +30,22 @@ Open work, roughly in priority order. Session-by-session detail lives in
   `L:L7PADJ`. Done 2026-12-18: `03_Booster_Pacsys` offers cavity 7 and the debuncher only as
   pairs (`L:C7PHAS,L:L7PADJ,tol3@1.0`, `L:CDPHAS,L:LDPADJ,tol3@1.5`), and both Booster
   templates tune the cavity 7 pair.
-- [ ] **Pair settling** (user, 2026-12-18: expects very few reading events): measure how
-  long `L:C7PHAS` takes to follow an `L:L7PADJ` step (setting history and 15 Hz logger,
-  on VPN), then choose N. The settle test is a spread test (last N readings within T), so
-  it cannot tell a reading that has not yet moved from one that has settled.
+- [x] **Pair settling** (user, 2026-12-18: expects very few reading events): `L:C7PHAS`
+  follows `L:L7PADJ` within 0.1 s (one 15 Hz reading), so `tol3@1.0` settles in about 2 s;
+  kept (`docs/linac-environment.md`).
+- [x] **Linac template ranges vs. alarm limits** (RF experts' feedback, 2026-12-18):
+  `L:RFQPAH` +-15 deg, `L:V5QSET` +-2 deg, `L:RFBPAH` as is; every other range narrowed to
+  stay inside the alarm limits (`scripts/alarm_room.py`, `docs/linac-environment.md`).
+- [ ] **RF-phase alarms during a run** (RF experts: "parameters need to be snoozed"): the
+  `L:RFQPAH` and `L:RFBPAH` ranges exceed their alarm limits. Clarification pending (user)
+  before anything is built.
+- [ ] **Remove the template-less environments** (user, 2026-12-18: later):
+  `01_Linac_AutoSteerRestore_Pacsys`, `01_Linac_MinD7LMSM_using_Tank5Phase_Pacsys`,
+  `09_DeliveryRing_Muon_PID_tune_Pacsys`, `99_Sim_Linac_Energy_Opt`, `99_Sim_sphere_3d`
+  (and their parts of `tests/env_fixes_test.py`).
+- [ ] **Clip ranges at alarm limits** (idea, 2026-12-18): clip each side of a variable's
+  range at its alarm limits, since the live setting at load need not sit at nominal. Needs
+  new functionality (alarm limits read at load); not started.
 - [ ] **`L:RFBPAN` offset**: 0.0 (user's "same value") vs. the operators' 0.4 deg; ask the
   buncher regulator's owner.
 - [ ] **400 MeV autosteer's trims**: not named in the e-log; ask its keeper, then add them to

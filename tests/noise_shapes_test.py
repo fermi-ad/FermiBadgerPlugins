@@ -28,8 +28,8 @@ import numpy as np
 import pandas as pd
 import torch
 from xopt import VOCS
-from xopt.generators.bayesian.bayesian_generator import risk_shortfall
 from xopt.generators.bayesian.expected_improvement import ExpectedImprovementGenerator
+from xopt.numerical_optimizer import LBFGSOptimizer
 from scipy import stats
 from xopt.generators.bayesian.noise_shape import NoiseShape, SkewTShape, make_shape, p_below
 
@@ -65,11 +65,16 @@ DATA = pd.DataFrame({"x": x, "f": -x + 0.01 * rng.standard_normal(60),
                      "c": x + SIGMA * draw(heavy, 60)})
 
 
+# No wall-clock limit on the acquisition optimizer (default 5 s): under load it can stop
+# before finding a point that meets the tolerance, and this check would fail at random.
+UNTIMED = LBFGSOptimizer(max_time=None)
+
+
 def propose(shapes):
     vocs = VOCS(variables={"x": [0, 1]}, objectives={"f": "MINIMIZE"},
                 constraints={"c": ["LESS_THAN", BOUND]})
     gen = ExpectedImprovementGenerator(vocs=vocs, constraint_risk_tolerance={"c": TOL},
-                                       constraint_noise_shapes=shapes)
+                                       constraint_noise_shapes=shapes, numerical_optimizer=UNTIMED)
     gen.add_data(DATA)
     with contextlib.redirect_stdout(io.StringIO()):
         return gen, float(gen.generate(1)[0]["x"])
@@ -139,7 +144,8 @@ for label, noise, expect in (("spiky", spiky, True), ("clean", clean, False)):
     vocs = VOCS(variables={"x": [0, 1]}, objectives={"f": "MINIMIZE"},
                 constraints={"c": ["LESS_THAN", 0.6]})
     gen = ExpectedImprovementGenerator(vocs=vocs, constraint_risk_tolerance={"c": 0.05},
-                                       constraint_noise_shapes={"c": {"kL": 8, "kR": 8}})
+                                       constraint_noise_shapes={"c": {"kL": 8, "kR": 8}},
+                                       numerical_optimizer=UNTIMED)
     gen.add_data(pd.DataFrame({"x": xs, "f": -xs, "c": xs + noise}))
     with contextlib.redirect_stdout(io.StringIO()):
         gen.generate(1)
