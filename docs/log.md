@@ -2472,3 +2472,28 @@ Fixes (main):
   gitignored, so a new worktree needs it copied (two tests failed or hung on a modal error box
   until it was); after that, and the template fix, all but two pass, and those two fail on
   main too (TODO).
+
+## 2026-12-18 — constraints-at-go on main and in the operators' Badger; test fixes
+
+- Suite in the worktree, first pass: a GUI test whose error box opened offscreen waited 4
+  h for a click (the DR lattice missing); killed by PID. `continue_run_gui_test` then hung on
+  the new dialog: the Xfer400MeV template's broken `optics_stable` (fixed, above).
+- `worker_stops_without_gui_test` fails on gmpsai2 with or without the patch (patch reversed
+  in the worktree and rerun): the run gets no point in its 12 s (`data: null` in
+  `~/BadgerArchive/.tmp`). Open (TODO). The tests leave `.tmp-BadgerOpt-*.yaml` files in the
+  real archive's `.tmp`.
+- Pulled main (5 commits: `pixi run test`, `tests/gui_harness.py`, `01_Linac_Pacsys` for the
+  whole Linac, e-log templates). Rebased `constraints-at-go`: one conflict, `docs/log.md`
+  (both sections kept). `constraints_at_go_gui_test` now uses the harness (`start_gui`,
+  `fake_acnet`, `seed`, `stop_workers`); 4.6 s.
+- `pixi run test` in the worktree: 46 of 47 (`worker_stops_without_gui_test`). Also failing
+  at first, `pacsys_drf_lint_test`: a renamed environment leaves its ignored `__pycache__`
+  behind, and Python imports the folder as an empty package (`no attribute 'Environment'`).
+  The production checkout had two: `01_Linac_RIL_tuning_Pacsys` (2026-12-17 rename) and
+  `01_Linac_RIL_tuning_Acsys` (2026-11-04); deleted (user). After a rename, check with
+  `find plugins/environments -maxdepth 1 -type d` for folders git no longer tracks.
+- Fast-forwarded main to the branch (`2d5c8f3`); `pixi run setup -- --yes` here (no Badger
+  running): all patches applied, the new one last, OK. The operators' Badger has the Go check
+  and the revert offer. Deleted the worktree and the branches `constraints-at-go` and
+  `simpler_mini` (both merged; user). Not yet on GitHub: the dev machine's
+  `format-patch | git am -3` carries `cbb7e61` and `2d5c8f3`.

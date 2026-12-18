@@ -2082,9 +2082,13 @@ themselves.
   last random point. Now (`badger-1.6.0-constraints-at-go.patch`): Go reads the constraints
   first and offers limits the readings meet (or untick, or cancel); a run that stops on an
   error offers to revert to the run's start. Offline tests pass (`constraints_at_go_gui_test`).
+- 2026-12-18: merged into main (`2d5c8f3`) and set up in the operators' checkout on gmpsai2;
+  `pixi run test` 46 of 47 (`worker_stops_without_gui_test` fails here, also without it).
 
 ### Next
 
-- On the MCR: `git pull && pixi run setup -- --yes`; an RIL run with a constraint already
-  broken, and one stopped on an error (TODO.md).
+- Carry `cbb7e61` and `2d5c8f3` to GitHub from the dev machine (`format-patch | git am -3`).
+- On the MCR: an RIL run with a constraint already broken, and one stopped on an error
+  (TODO.md).
+- `worker_stops_without_gui_test` on gmpsai2 (TODO.md).
 - The L:TK4RAD < 50 limit in the RIL template: the template owner's call.
