@@ -50,7 +50,7 @@ around the current values. Settings with neither are left out.
 
 ## Parameters (Machine Interface)
 
-- `settings_role`: the DPM role used to write settings; `nosettings` reads only.
+- `settings_role`: the DPM role used to write settings; `nosettings` reads only. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `allow_auto_written`: empty. Some settings are also written by another loop:
   `B:VIMIN` by its autotune, and every setting whose logged value changes on more than
   10 % of its readings (`L:L7PADJ`, the 400 MeV trims, extraction kickers, gamma-t, ...;

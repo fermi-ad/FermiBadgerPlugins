@@ -176,7 +176,7 @@ settle loops, periodic-phase unwrapping or supply-limit clipping.
   Values are raw, so a phase at 359.5 and one at -0.5 count as different
   settings.
 - **Write:** only the devices that differ, grouped by role. Each role opens one
-  `pacsys.dpm(auth=KerberosAuth(), role=<role>)` session and calls
+  `pacsys.dpm(auth=KerberosAuth(), role=<role>)` session (role `console`: none sent) and calls
   `write_many([("<dev>.SETTING", value), ...])`. Per-device write failures are
   logged.
 - **Verify:** after writing, it diffs again. It makes up to 3 passes, 2 s

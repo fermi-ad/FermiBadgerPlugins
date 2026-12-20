@@ -1,0 +1,102 @@
+diff -ruN a/badger/gui/components/pydantic_editor.py b/badger/gui/components/pydantic_editor.py
+--- a/badger/gui/components/pydantic_editor.py	2026-12-04 14:38:28
++++ b/badger/gui/components/pydantic_editor.py	2026-12-20 10:33:37
+@@ -1087,6 +1087,7 @@
+ 
+ 
+ class BadgerPydanticEditor(QTreeWidget):
++    params_changed = pyqtSignal()  # on every load, edit, or clear (read_only_banner.py)
+     vocs: VOCS = VOCS(variables={})
+     defaults: dict[str, Any] = {}
+     generator_name: str = ""
+@@ -1765,7 +1766,12 @@
+                 problems.append(f"{name}: {reason}")
+         return problems
+ 
++    def clear(self) -> None:
++        super().clear()
++        self.params_changed.emit()
++
+     def validate(self) -> None:
++        self.params_changed.emit()
+         if self.model_class is None:
+             raise ValueError("Model class is not set.")
+ 
+diff -ruN a/badger/gui/components/read_only_banner.py b/badger/gui/components/read_only_banner.py
+--- a/badger/gui/components/read_only_banner.py	1969-12-31 18:00:00
++++ b/badger/gui/components/read_only_banner.py	2026-12-20 10:33:37
+@@ -0,0 +1,34 @@
++"""A bold banner across the top of the window while the environment's settings_role is
++'nosettings' (FermiBadgerPlugins patch badger-1.6.0-read-only-banner): a run then reads
++every device but sets none (BasicPacsysInterface skips the write), so it must not be
++mistaken for a tuning run. Both GUIs; it follows the environment parameters as they are
++loaded (template, environment, a past run) or edited."""
++from PyQt5.QtCore import Qt
++from PyQt5.QtWidgets import QLabel, QVBoxLayout
++
++from badger.gui.components.pydantic_editor import BadgerPydanticEditor
++
++TEXT = "NOSETTINGS - READ ONLY MODE"
++
++
++def read_only(editor: BadgerPydanticEditor) -> bool:
++    try:
++        return (editor.get_parameters_dict() or {}).get("settings_role") == "nosettings"
++    except Exception:  # a half-built or invalid tree: no claim either way
++        return False
++
++
++def add_banner(vbox: QVBoxLayout, editor: BadgerPydanticEditor) -> QLabel:
++    """Put the banner at the top of vbox, shown while editor (the environment parameters)
++    holds settings_role: nosettings."""
++    banner = QLabel(TEXT)
++    banner.setObjectName("ReadOnlyBanner")
++    banner.setAlignment(Qt.AlignCenter)
++    banner.setStyleSheet(
++        "QLabel#ReadOnlyBanner { font-weight: bold; font-size: 18px; color: black;"
++        " background-color: #FFC107; padding: 6px; }"
++    )
++    banner.setVisible(read_only(editor))
++    vbox.insertWidget(0, banner)
++    editor.params_changed.connect(lambda: banner.setVisible(read_only(editor)))
++    return banner
+diff -ruN a/badger/gui/mini/pages/home_page.py b/badger/gui/mini/pages/home_page.py
+--- a/badger/gui/mini/pages/home_page.py	2026-12-04 14:38:28
++++ b/badger/gui/mini/pages/home_page.py	2026-12-20 10:33:37
+@@ -42,6 +42,7 @@
+ from badger.gui.components.status_bar import BadgerStatusBar
+ from badger.gui.components.action_bar import BadgerActionBar
+ from badger.gui.components.settings_guard import SettingsGuard
++from badger.gui.components.read_only_banner import add_banner
+ from badger.gui.components.pydantic_editor import parameter_problems
+ from badger.gui.components.outside_limits import check_at_go
+ from badger.gui.components.continue_run import (
+@@ -223,6 +224,8 @@
+         self.status_bar = status_bar = BadgerStatusBar()
+         status_bar.set_summary("Badger is ready!")
+         vbox.addWidget(status_bar)
++
++        self.read_only_banner = add_banner(vbox, self.routine_editor.env_box.edit_env_params)
+ 
+     def config_logic(self):
+         logger.info("Configuring logic for BadgerHomePage.")
+diff -ruN a/badger/gui/pages/home_page.py b/badger/gui/pages/home_page.py
+--- a/badger/gui/pages/home_page.py	2026-12-04 14:38:28
++++ b/badger/gui/pages/home_page.py	2026-12-20 10:33:37
+@@ -40,6 +40,7 @@
+ from badger.errors import BadgerRoutineError
+ from badger.gui.components.action_bar import BadgerActionBar
+ from badger.gui.components.settings_guard import SettingsGuard
++from badger.gui.components.read_only_banner import add_banner
+ from badger.gui.components.pydantic_editor import parameter_problems
+ from badger.gui.components.outside_limits import check_at_go
+ from badger.gui.components.data_panel import filter_metadata
+@@ -225,6 +226,8 @@
+         self.status_bar = status_bar = BadgerStatusBar()
+         status_bar.set_summary("Badger is ready!")
+         vbox.addWidget(status_bar)
++
++        self.read_only_banner = add_banner(vbox, self.routine_editor.env_box.edit)
+ 
+     def config_logic(self):
+         logger.info("Configuring logic for BadgerHomePage.")

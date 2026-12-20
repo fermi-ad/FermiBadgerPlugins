@@ -5,6 +5,11 @@ Open work, roughly in priority order. Session-by-session detail lives in
 
 ## December 2026
 
+- [x] **Read-only banner; `console` role** (user, 2026-12-20). Both GUIs show a bold
+  **NOSETTINGS - READ ONLY MODE** banner while `settings_role` is `nosettings`;
+  `settings_role: console` writes with no DPM role (the principal's console class decides).
+- [ ] **Try `settings_role: console` from an MCR console**: `ZZ_PacsysTesting` (scratch
+  devices G:AMANDA, Z:CUBE_*), under safe-badger, including Revert.
 - [x] **`01_Linac_Pacsys`: broaden its devices** (user, 2026-12-16). Done
   2026-12-17, uncommitted: 320 settings and 481 readings from the ion sources to the 400 MeV
   line; `docs/linac-environment.md`. Shared devices take the Linac's newer logged ranges,

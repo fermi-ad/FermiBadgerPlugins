@@ -2497,3 +2497,23 @@ Fixes (main):
   and the revert offer. Deleted the worktree and the branches `constraints-at-go` and
   `simpler_mini` (both merged; user). Not yet on GitHub: the dev machine's
   `format-patch | git am -3` carries `cbb7e61` and `2d5c8f3`.
+
+## 2026-12-20 — settings role `console`; NOSETTINGS banner
+
+- Question (user): settings roles may not be needed from an MCR console (the captive
+  user's Kerberos principal). pacsys agrees: the role is optional, and without one DPM
+  checks the principal's console class (refusals `DPM_PRIV` 17 -17, `DPM_DBPRIV` 17 -18).
+  `nosettings` was already caught before pacsys (`set_values` opens no writer), but every
+  other value was sent as `#ROLE:<name>`, so a write with no role was impossible.
+- `settings_role: console` now sends no role, in `BasicPacsysInterface.set_values` and in
+  safe-badger's Revert writer (`settings_snapshot._open_writer`). Untested on the machine.
+  Test: `tests/pacsys_interface_test.py` (pacsys.dpm stubbed: `nosettings` opens no
+  writer; `console` opens one with role None; other roles pass through).
+- `badger-1.6.0-read-only-banner.patch` (user's request): a bold amber
+  **NOSETTINGS - READ ONLY MODE** banner across the top of both GUIs while the environment
+  parameters hold `settings_role: nosettings`; follows loads, typing, and clearing (new
+  `params_changed` signal on the parameter editor). Test: `tests/read_only_banner_gui_test.py`.
+  `pixi run setup -- --yes`: every patch applied to a reinstalled Badger and Xopt.
+- `constraints_at_go_gui_test` failed on the Mac (passes on gmpsai2): Qt5 on macOS drops a
+  QMessageBox's window title, and the test found the revert box by its title. It now
+  matches the box's text. `pixi run test`: 48 of 48, 103 s.

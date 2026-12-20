@@ -14,8 +14,14 @@ min); the GUI tests share `tests/gui_harness.py`; Linac template ranges kept ins
 limits (`scripts/alarm_room.py`), with the RF experts' `L:RFQPAH` +-15 and `L:V5QSET` +-2
 deg; `L:C7PHAS` settles within 0.1 s of an `L:L7PADJ` change.
 
+2026-12-20: `settings_role: console` writes with no DPM role (the principal's console class
+decides; for MCR consoles; untested on the machine). Both GUIs show a bold
+**NOSETTINGS - READ ONLY MODE** banner while the role is `nosettings`
+(`badger-1.6.0-read-only-banner.patch`).
+
 ### Next
 
+- Try `settings_role: console` from an MCR console on `ZZ_PacsysTesting` (scratch devices).
 - RF-phase alarms during a run ("snoozed"): clarification pending.
 - Template-less environments (AutoSteerRestore, MinD7LMSM, DR Muon PID, Sim_Linac_Energy_Opt,
   Sim_sphere_3d): to be removed later (user, 2026-12-18).

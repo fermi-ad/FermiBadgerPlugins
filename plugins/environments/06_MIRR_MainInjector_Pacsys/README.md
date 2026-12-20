@@ -35,7 +35,7 @@ at zero all 90 days; their ranges are a small window around zero.
 
 ## Parameters (Machine Interface)
 
-- `settings_role`: the DPM role used to write settings; `nosettings` reads only.
+- `settings_role`: the DPM role used to write settings; `nosettings` reads only. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `allow_guarded`: empty. Guarded settings are refused, even with a writing role, unless
   this list names them, after their hardware owner signs off: a setting whose logged
   value changes on more than 10 % of its readings, likely also written by another loop

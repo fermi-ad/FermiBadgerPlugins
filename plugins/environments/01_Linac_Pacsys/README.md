@@ -71,7 +71,7 @@ Correlation in logged history, not a designed test.
 
 The loaded template sets these; change them here before a run if needed.
 
-- `settings_role`: the DPM role used to write settings. Must be one your Kerberos principal holds for these devices (operations uses `ril_tuning`). The code default, `ril_tuning_fake`, cannot write.
+- `settings_role`: the DPM role used to write settings. Must be one your Kerberos principal holds for these devices (operations uses `ril_tuning`). The code default, `ril_tuning_fake`, cannot write. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `sample_events`: which clock event each reading is taken on, `{device or 'default': '@e,<event>,e,0'}`. Default event 52; `B:BOOEFF` on 1f.
 - `average_events`: average each reading over N fresh events, `{device or 'default': N}`. Smoother objectives, but N machine cycles per evaluation. N > 1 needs a streaming event, not `@i`.
 - `setpoints`: targets for the `-SETPOINT` observables, `{reading device: value}`.

@@ -113,7 +113,7 @@ def main():
     answer = {"button": None, "asked": []}
 
     def box_exec(box):
-        if box.windowTitle() != "Run stopped":
+        if not box.text().startswith("The run stopped on an error"):  # macOS Qt drops box titles
             raise AssertionError(f"unexpected box {box.windowTitle()}: {box.text()}")
         answer["asked"].append(box.text())
         next(b for b in box.buttons() if b.text() == answer["button"]).click()

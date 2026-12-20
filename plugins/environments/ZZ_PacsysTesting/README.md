@@ -19,5 +19,5 @@ touching the machine.
 
 ## Parameters (Machine Interface)
 
-- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it (default `testing`).
+- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it (default `testing`). `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `debug`: print every read and write to the terminal.

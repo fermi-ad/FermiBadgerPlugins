@@ -19,7 +19,7 @@ reference positions. It reads and writes ACNET through pacsys.
 
 The loaded template sets these; change them here before a run if needed.
 
-- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it. The code default, `ril_tuning_fake`, cannot write.
+- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it. The code default, `ril_tuning_fake`, cannot write. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `sample_events`: which clock event each reading is taken on, `{device or 'default': '@e,<event>,e,0'}`. Default event 00; `B:BOOEFF` on 1f.
 - `setpoints`: reference positions for the `-SETPOINT` observables, `{reading device: value}`.
 - `w_sumsq`: weights for `W_SumLosses`, `{loss monitor: weight}`. Each term is (weight × (1 + reading))².

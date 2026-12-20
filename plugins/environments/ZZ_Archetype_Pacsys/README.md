@@ -41,7 +41,7 @@ in the code; the template's range (Δ) narrows them further.
 
 The loaded template sets these; change them here before a run if needed.
 
-- `settings_role`: the DPM role used to write settings; `nosettings` reads only.
+- `settings_role`: the DPM role used to write settings; `nosettings` reads only. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `sample_events`: which clock event each reading is taken on,
   `{device or 'default': '@e,<event>,e,0'}`.
 - `average_events`: average each reading over N fresh events, `{device or 'default': N}`.

@@ -300,7 +300,10 @@ class Interface(interface.Interface):
             backend = self._backend_override
             opened_backend = False
             if backend is None:
-                backend = pacsys.dpm(auth=KerberosAuth(), role=settings_role, timeout=self._timeout)
+                # 'console': no role sent; DPM then checks the principal's console class
+                # (an MCR console's own principal). Untested on the machine.
+                role = None if settings_role == 'console' else settings_role
+                backend = pacsys.dpm(auth=KerberosAuth(), role=role, timeout=self._timeout)
                 opened_backend = True
             try:
                 # Explicit .SETTING: identical on the wire (pacsys retargets a bare name to SETTING)

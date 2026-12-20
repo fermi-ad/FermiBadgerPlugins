@@ -142,7 +142,8 @@ def _read(devices, backend=None) -> dict[str, float]:
 def _open_writer(role):
     import pacsys
     from pacsys import KerberosAuth
-    return pacsys.dpm(auth=KerberosAuth(), role=role, timeout=TIMEOUT)
+    # 'console': no role sent, as BasicPacsysInterface.set_values does
+    return pacsys.dpm(auth=KerberosAuth(), role=None if role == 'console' else role, timeout=TIMEOUT)
 
 
 # --- capture / diff / restore ----------------------------------------------------

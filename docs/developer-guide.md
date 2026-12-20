@@ -91,7 +91,10 @@ move the file to `tuning_templates/development/` and rename it.
   `tests/archetype_test.py` checks every feature.
 - **Settings role**: the DPM role used for writing settings; the Kerberos
   principal running Badger must be in the role's users, and the devices must
-  be in the role, too. `nosettings` means read only.
+  be in the role, too. `nosettings` means read only, and both GUIs show a bold
+  **NOSETTINGS - READ ONLY MODE** banner across the top of the window. `console`
+  sends no role: DPM then checks the principal's console class instead (a
+  console's own principal, as on an MCR console; untested on the machine).
 
 ## Names
 
@@ -244,7 +247,7 @@ device (`W_SumLosses`, `TwoWells`). Simpler examples: `ZZ_PacsysTesting`
   value outside them, and the GUI unticks a variable whose current value is
   outside them. Make them as tight as the hardware needs, but leave room for
   tuning, and check them with the hardware owner.
-- **Settings role**: with `nosettings`, nothing is written.
+- **Settings role**: with `nosettings`, nothing is written, and the window says so.
 - **safe-badger** snapshots every device the environment can write, and
   restores them if Badger is interrupted (`docs/safe-badger.md`).
 - **Bad readings stop the run**: a device error is raised, not passed on as a

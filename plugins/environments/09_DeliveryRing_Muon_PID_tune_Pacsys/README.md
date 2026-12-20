@@ -14,7 +14,7 @@ and writes ACNET through pacsys.
 
 ## Parameters (Machine Interface)
 
-- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it. The code default, `fake`, cannot write.
+- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it. The code default, `fake`, cannot write. `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `spill_length`: spill length in samples (default 430).
 - `sample_events`: which clock event each reading is taken on, `{device or 'default': '@e,<event>,e,<delay>'}`. Default event 83.
 - `setpoints`, `w_sumsq`: present for consistency with the other machine environments; not used by `DR_SDF_calc`.

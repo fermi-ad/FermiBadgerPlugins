@@ -145,4 +145,27 @@ try:
 except ValueError as e:
     assert 'needs an array' in str(e), e
 
+# --- settings roles: 'nosettings' opens no writer; 'console' sends no role -------------
+import interfaces.BasicPacsysInterface as bpi  # noqa: E402
+import pacsys  # noqa: E402
+import settings_snapshot as ss  # noqa: E402
+opened = []
+# no ticket needed, and nothing reaches DPM: each writer is a new FakeBackend (closed after
+# use), the reads another
+bpi.KerberosAuth = pacsys.KerberosAuth = lambda **kw: None
+pacsys.dpm = lambda **kw: (opened.append(kw['role']), FakeBackend())[1]
+reads = FakeBackend()
+reads.set_reading('L:ATRMHU.SETTING@I', 1.0)  # the stored setting, read back after a write
+pacsys.get_many = reads.get_many
+intf = Interface()
+intf.set_values({'L:ATRMHU': 1.0}, settings_role='nosettings')
+assert opened == [], opened
+for role, sent in (('console', None), ('ril_tuning', 'ril_tuning')):
+    opened.clear()
+    captured(intf.set_values, {'L:ATRMHU': 1.0}, settings_role=role)
+    assert opened == [sent], (role, opened)
+opened.clear()
+ss._open_writer('console'), ss._open_writer('linac_quads')
+assert opened == [None, 'linac_quads'], opened
+
 print('PACSYS INTERFACE TEST PASSED')

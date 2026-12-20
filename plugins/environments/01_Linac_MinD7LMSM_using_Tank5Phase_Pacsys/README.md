@@ -13,5 +13,5 @@ monitor sum `L:D7LMSM`. It reads and writes ACNET through pacsys.
 
 ## Parameters (Machine Interface)
 
-- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it (default `testing`).
+- `settings_role`: the DPM role used to write settings; your Kerberos principal must hold it (default `testing`). `console` sends no role: DPM then checks the principal's console class (a console's own principal, as on an MCR console; untested on the machine).
 - `sample_events`: which clock event the readings are taken on, `{device or 'default': '@e,<event>,e,<delay>'}`. Default event 15.
