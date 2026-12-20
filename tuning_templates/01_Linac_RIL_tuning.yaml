@@ -50,6 +50,9 @@ description: |
     solenoids; add LEBT and MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-2 deg, inside its alarm limits) is
     unticked but ready to tick. For a Pareto front, pick the mobo generator and a second objective
     (e.g., L:TUNRAD or L:D34LM MINIMIZE).
+  Wait: 45 s after each step (settle_seconds): after a quad step on 2026-12-15 L:TUNRAD took
+    45-60 s to settle and L:TK4RAD about 30 s, so without it a point is scored partly on the
+    one before it.
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -69,6 +72,7 @@ environment:
       B:BOOEFF: '@e,1f,e,0'
       default: '@e,52,e,0'
     settings_role: ril_tuning
+    settle_seconds: 45.0
     BulkPS_Limit:
       MEBTQ1trims:
         limit: 7.0
