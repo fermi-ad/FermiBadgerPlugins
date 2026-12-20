@@ -123,4 +123,14 @@ t0 = time.monotonic()
 quiet(env.set_variables, {'L:QPS412': 102.0})
 assert time.monotonic() - t0 >= 0.3
 object.__setattr__(env, 'settle_seconds', 0.0)
+# --- W_SumLosses: sum of (weight * (1 + reading - zero))^2; no zeros given: nothing subtracted
+object.__setattr__(env, 'w_sumsq', {'L:D12LM': 1.0, 'L:D13LM': 2.0})
+fb.set_reading('L:D12LM', 0.5)
+fb.set_reading('L:D13LM', 0.25)
+assert env.w_sumsq_zero == {}
+w_sum = quiet(env.get_observables, ['W_SumLosses'])['W_SumLosses']
+assert abs(w_sum - (1.5 ** 2 + 2.5 ** 2)) < 0.05, w_sum
+object.__setattr__(env, 'w_sumsq_zero', {'L:D13LM': 0.25})
+w_sum = quiet(env.get_observables, ['W_SumLosses'])['W_SumLosses']
+assert abs(w_sum - (1.5 ** 2 + 2.0 ** 2)) < 0.05, w_sum
 print(f'{NAME} TEST PASSED')

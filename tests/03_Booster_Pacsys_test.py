@@ -90,4 +90,8 @@ out = quiet(env.get_observables, asked)
 assert asked == names and sorted(out) == sorted(names), out  # list untouched; nothing extra
 assert abs(out['B:BOOEFF'] - 93.0) < 93.0 * 0.01, out
 assert abs(out['WorstLossNorm'] - 500.0) < 5.0, out  # B:BLMS12's spike dominates the max
+# worst_loss_scale, when given, replaces the built-in table: only its monitors count
+object.__setattr__(env, 'worst_loss_scale', {'B:BLMS01': [0.005, 0.001]})  # reads 0.015 -> 10
+out = quiet(env.get_observables, ['WorstLossNorm'])
+assert list(out) == ['WorstLossNorm'] and abs(out['WorstLossNorm'] - 10.0) < 0.2, out
 print(f'{NAME} TEST PASSED')

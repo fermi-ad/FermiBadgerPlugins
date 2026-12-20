@@ -165,6 +165,10 @@ class Environment(environment.Environment):
                            "L:D71LM": 1., "L:D72LM": 1., "L:D73LM": 1., "L:D74LM": 1.,
                            "L:DELM15": 1., "L:DELM13": 1., "L:DELM1": 1., "L:DELM12": 1., "L:DELM11": 1., "L:DELM5": 1., "L:DELM6": 1., "L:DELM7": 1.,
                            "L:DELM8": 1., "L:DELM2": 1., "L:DELM3": 1., "L:DELM9": 1., "L:DELM4": 1.}
+    # W_SumLosses: each monitor's reading without beam, subtracted before (1 + reading) is weighted and
+    # squared. Empty: nothing subtracted, as before. Several monitors read 0.1-1.3 CNT without beam
+    # (2026-12-19), which otherwise makes up most of the sum.
+    w_sumsq_zero:  Dict[str, float] = {}
 
     
     def _capture_as_found(self, mult_vars):
@@ -284,7 +288,7 @@ class Environment(environment.Environment):
             sumsq = 0.0
             for dev_read, weight in self.w_sumsq.items():
                 if dev_read not in result.keys(): print (f'Unable to find {dev_read} among the read-back results: {list(result.keys())}')
-                sumsq += pow(weight * (1.0+result[dev_read]), 2.0) # Add unity, then scale by the weight, then square and add to the sum.
+                sumsq += pow(weight * (1.0+result[dev_read]-self.w_sumsq_zero.get(dev_read, 0.0)), 2.0) # Add unity, then scale by the weight, then square and add to the sum.
             result['W_SumLosses'] = sumsq
         for calc, tols in autosteer.items():  # the worst |reading - setpoint| / tolerance
             if calc in requested:

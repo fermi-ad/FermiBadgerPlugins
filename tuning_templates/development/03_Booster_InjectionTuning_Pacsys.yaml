@@ -3,12 +3,15 @@ badger_version: 1.6.0
 relative_to_current: true
 description: |
   Goal: lower Booster losses at injection, keeping efficiency above a floor.
-  Objective: WorstLossNorm MINIMIZE, a computed observable: the largest (reading - baseline) /
-    IQR over the 28 calibrated Booster BLMs (baseline and IQR from logged history), so that
-    one run responds to whichever ring sector is out of its usual range. The other 21 BLMs
-    are rarely logged (most long BLMs, all but 01, 10, and 11: 14-42 logged values vs. about
-    1850 for the short ones), so they have no baseline; the environment module lists them.
-    Untested: normalizing per BLM family, or with another robust scale.
+  Objective: WorstLossNorm MINIMIZE, a computed observable: the largest (reading - typical) /
+    scale over the 12 short Booster BLMs with $1F logger entries (worst_loss_scale: the
+    typical reading at 15 turns and 21 mA, and the spread about it once turns and current are
+    allowed for; one minute an hour, 2026-12-10 to 12-19), so that one run
+    responds to whichever sector is out of its usual range. The built-in table's baselines are
+    not used: for B:BLMS08 and others they equal the reading without beam (0.011 vs. about 0.45
+    in normal running), so that one monitor always set the result. Ten days only, and typical
+    readings rise with turns: refit when turns change much. The other 12 short BLMs, the long
+    BLMs, and B:BLMLAM have no $1F history yet, so they are observables only.
   Variables: L:C7PHAS,L:L7PADJ,tol3@1.0 (Linac cavity 7 phase, at the Linac-Booster
     boundary: written to the setpoint L:L7PADJ, settled on the measured phase L:C7PHAS),
     B:VIMIN and B:VIMAX (GMPS injection-porch and extraction-flattop current), B:MH1, B:MH2
@@ -47,7 +50,33 @@ environment:
     debug: false
     settings_role: nosettings
     allow_auto_written: []
-    sample_events: {}
+    sample_events:
+      B:BLMS01: '@e,1f,e,0'
+      B:BLMS02: '@e,1f,e,0'
+      B:BLMS03: '@e,1f,e,0'
+      B:BLMS04: '@e,1f,e,0'
+      B:BLMS05: '@e,1f,e,0'
+      B:BLMS06: '@e,1f,e,0'
+      B:BLMS07: '@e,1f,e,0'
+      B:BLMS08: '@e,1f,e,0'
+      B:BLMS09: '@e,1f,e,0'
+      B:BLMS12: '@e,1f,e,0'
+      B:BLMS13: '@e,1f,e,0'
+      B:BLMS19: '@e,1f,e,0'
+      B:BOOEFF: '@e,1f,e,0'
+    worst_loss_scale:
+      B:BLMS01: [0.2489, 0.0052]
+      B:BLMS02: [0.4124, 0.0317]
+      B:BLMS03: [0.0343, 0.0015]
+      B:BLMS04: [0.0204, 0.0012]
+      B:BLMS05: [0.0385, 0.0097]
+      B:BLMS06: [0.8843, 0.0934]
+      B:BLMS07: [0.0946, 0.0115]
+      B:BLMS08: [0.4864, 0.0533]
+      B:BLMS09: [0.0376, 0.0023]
+      B:BLMS12: [0.0192, 0.0026]
+      B:BLMS13: [0.5283, 0.0827]
+      B:BLMS19: [0.0592, 0.0108]
     average_events: {default: 1}
     periodic_devices: {L:C7PHAS: 360.0, L:CDPHAS: 360.0}
 generator:

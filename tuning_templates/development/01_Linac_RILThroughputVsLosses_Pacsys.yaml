@@ -20,7 +20,10 @@ description: |
     at the first step (coefficient 20.0, step size 0.05: one step = 1.0 A on each quad). The
     four quads can be ticked one by one instead, but not together with their mult.
   Constraints: as in 01_Linac_RIL_tuning, without L:TUNRAD < 150 (an objective here):
-    L:D7LMSM < 18, L:TK4RAD < 50.
+    L:D7LMSM < 18; L:TK4RAD < 73 (was 50, which normal running exceeds: median 52, 99th
+    percentile 73 with beam, 2026-12-01 to 12-19).
+    Booster has asked for about 20 mA since 2026-11-30 (e-log 308849, 309588): to lower losses
+    at that current use 01_Linac_LossTradeoff_Pacsys, not this template.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
     supply limits the sum of the positive currents and, separately, the magnitude of the sum
     of the negative ones. The environment also clips the largest trim of an over-limit sum
@@ -144,7 +147,7 @@ vocs:
     L:TK4RAD:
       dtype: null
       type: LessThanConstraint
-      value: 50.0
+      value: 73.0
     MultOOB_MDQ:
       dtype: null
       type: LessThanConstraint

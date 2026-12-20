@@ -97,6 +97,9 @@ class Environment(environment.Environment):
     average_events: Dict[str, int] = {"default": 1}
     periodic_devices: Dict[str, float] = dict(_PERIODIC)
     allow_auto_written: List[str] = []  # SAFETY: see the module comment
+    # WorstLossNorm's {monitor: [typical reading, scale]}. Empty: the built-in table above, whose
+    # baselines for several monitors are close to their readings without beam (2026-12-19).
+    worst_loss_scale: Dict[str, List[float]] = {}
 
     def get_variables(self, variable_names: list[str]) -> dict:
         if not self.interface:
@@ -122,8 +125,9 @@ class Environment(environment.Environment):
             raise BadgerNoInterfaceError
         requested = list(observable_names)  # never change the caller's list
         to_read = [n for n in requested if n != "WorstLossNorm"]
+        scales = self.worst_loss_scale or _WORST_LOSS_BASELINE_SCALE
         if "WorstLossNorm" in requested:
-            to_read += [d for d in _WORST_LOSS_DEVICES if d not in to_read]
+            to_read += [d for d in (self.worst_loss_scale or _WORST_LOSS_DEVICES) if d not in to_read]
 
         result = self.interface.get_values(
             to_read, sample_events=self.sample_events, periods=self.periodic_devices,
@@ -132,8 +136,8 @@ class Environment(environment.Environment):
 
         if "WorstLossNorm" in requested:
             normed = []
-            for d in _WORST_LOSS_DEVICES:
-                bs = _WORST_LOSS_BASELINE_SCALE.get(d)
+            for d in (self.worst_loss_scale or _WORST_LOSS_DEVICES):
+                bs = scales.get(d)
                 if bs is None:
                     continue  # not yet calibrated; excluded rather than guessed
                 baseline, scale = bs

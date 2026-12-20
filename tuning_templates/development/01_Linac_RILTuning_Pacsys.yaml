@@ -8,7 +8,10 @@ description: |
   Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
     LEBT trims L:LTRMH, L:LTRMV; MEBT quads L:MUQ1, L:MUQ2, L:MDQ1, L:MDQ2 (each on its own,
     not as mults); RF phases L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH).
-  Constraints: L:D7TOR > 25, L:TK1RAD < 18, L:TUNRAD < 80, L:D34LM < 1.1.
+  Constraints: L:D7TOR > 20, L:TK1RAD < 27.7, L:TUNRAD < 97.4, L:D34LM < 1.1. The first three
+    were 25, 18, and 80, which normal running at about 20 mA does not meet (medians since
+    2026-12-01: 20.4, 25.8, 83.3). Now: the floor of 01_Linac_LossObjective_RIL_tuning, and the
+    30-day 99th percentiles used in 01_Linac_LossRebalance_Pacsys.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
     supply limits the sum of the positive currents and, separately, the magnitude of the sum
     of the negative ones. The environment also clips the largest trim of an over-limit sum
@@ -107,15 +110,15 @@ vocs:
     L:D7TOR:
       dtype: null
       type: GreaterThanConstraint
-      value: 25.0
+      value: 20.0
     L:TK1RAD:
       dtype: null
       type: LessThanConstraint
-      value: 18.0
+      value: 27.7
     L:TUNRAD:
       dtype: null
       type: LessThanConstraint
-      value: 80.0
+      value: 97.4
     BulkPS_SourceATrims_Neg:
       dtype: null
       type: LessThanConstraint

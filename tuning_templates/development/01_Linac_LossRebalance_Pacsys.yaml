@@ -4,20 +4,23 @@ constraint_formulas: {}
 critical_constraint_names: []
 description: |
   Goal: move losses from the high-energy (side-coupled, KRF) Linac to the low-energy side.
-  Objective: W_SumLosses MINIMIZE over eight high-energy loss monitors L:D12LM, L:D13LM,
-    L:D21LM, L:D32LM, L:D41LM, L:D52LM, L:D54LM, L:D61LM: the sum of (weight x (1 +
-    reading))^2, weight 1 each (w_sumsq). Equal weights are untested: the monitors' alarm
-    limits differ.
+  Objective: W_SumLosses MINIMIZE over five high-energy loss monitors L:D12LM, L:D13LM,
+    L:D21LM, L:D32LM, L:D41LM: the sum of (weight x (1 + reading - zero))^2, weight 1 each
+    (w_sumsq); zero: the reading without beam (w_sumsq_zero, outage of 2026-12-19 03:55).
+    Equal weights are untested: the monitors' alarm limits differ. L:D52LM, L:D54LM, and
+    L:D61LM, also on the list of e-log 294304, are observables only: beam adds 0.2-0.3 to
+    L:D54LM and L:D61LM, whose zeros drift by 0.1-0.2, and since 2026-12-16 L:D52LM reads
+    lower with beam than without. Ask the Linac group; put them back once understood.
   Variables: the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2) and mult:MDQ (L:MDQ1,
     L:MDQ2; one step = 1.0 A on each quad); the eight MEBT trims L:MUQ1H, L:MUQ1V, L:MUQ2H,
     L:MUQ2V, L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases L:RFQPAH, L:RFBPAH (L:RFBPAN is
     set with L:RFBPAH); the Tank 5 phase L:V5QSET. Source trims and solenoids are left out.
   Constraints: the low-energy losses capped at their 30-day 99th percentile (2026-11-17 to
-    12-17): L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 80 (a placeholder; 58.6-70.2 on
-    2026-12-17); L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA); L:D7LMSM < 18;
+    12-17): L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 73 (99th percentile with beam,
+    2026-12-01 to 12-19); L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA); L:D7LMSM < 18;
     MEBT trim bulk supplies BulkPS_MEBTQ1trims, BulkPS_MEBTQ2trims < 7 A; MultOOB_MUQ,
     MultOOB_MDQ < 0.5 (the fraction of a mult step lost to a quad's own bounds).
-  Observables: the eight monitors, L:D72LM, L:D7TOR, G:LINEFF, B:BOOEFF.
+  Observables: the eight monitors of e-log 294304, L:D72LM, L:D7TOR, G:LINEFF, B:BOOEFF.
   Ranges: +-2 steps mult:MUQ, +-1 step mult:MDQ, +-0.5 A MEBT trims (L:MUQ1H +-0.4, L:MDQ2H +-0.3), +-15
     deg L:RFQPAH, +-10 deg L:RFBPAH, +-2 deg L:V5QSET, around the live settings at load
     (Automatic). Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
@@ -100,9 +103,12 @@ environment:
       L:D21LM: 1.0
       L:D32LM: 1.0
       L:D41LM: 1.0
-      L:D52LM: 1.0
-      L:D54LM: 1.0
-      L:D61LM: 1.0
+    w_sumsq_zero:
+      L:D12LM: 0.02
+      L:D13LM: 0.13
+      L:D21LM: 0.095
+      L:D32LM: -0.12
+      L:D41LM: 0.155
 formulas: {}
 generator:
   max_travel_distances: null
@@ -160,7 +166,7 @@ vocs:
     L:TK4RAD:
       dtype: null
       type: LessThanConstraint
-      value: 80.0
+      value: 73.0
     L:TUNRAD:
       dtype: null
       type: LessThanConstraint

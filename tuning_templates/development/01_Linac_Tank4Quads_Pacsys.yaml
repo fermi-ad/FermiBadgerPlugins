@@ -5,17 +5,20 @@ critical_constraint_names: []
 description: |
   Goal: lower the Tank 4 losses by retuning the Tank 4 quads, holding the output current.
   Objective: L:TK4RAD MINIMIZE.
-  Variables: Tank 4 quad supplies L:QPS408-L:QPS414 (TK4 QPS 08-14, DTL 13-26) and the
-    Tank 5 phase L:V5QSET. L:QPS401-L:QPS417 are all in the environment.
+  Variables: Tank 4 quad supplies L:QPS408-L:QPS411 and L:QPS414 (TK4 QPS 08-14, DTL 13-26)
+    and the Tank 5 phase L:V5QSET. Left out until the Linac group agrees: L:QPS412, which drives
+    DTL21 alone since DTL22 shorted, and L:QPS413, with repeated trouble in the e-log (308047,
+    308125, 309189, 309906) and a reading 14 A above its setting.
+    L:QPS401-L:QPS417 are all in the environment.
   Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
     L:D7TOR: the intensity agreed with Booster; 20.5 here); a retune that raises L:D7TOR is
     not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_LossObjective_RIL_tuning.
   Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
     losses on 2026-11-19, L:DELM2, L:DELM3, L:DELM4. L:TO4OUT and L:TO5OUT read about 0
     (2026-11-19 and 11-30), so Tank 4 transmission is not measured.
-  Ranges: +-2 A on the quads (L:QPS409 and L:QPS410 +-2.5, L:QPS412 +-4.5), +-2 deg on
+  Ranges: +-2 A on the quads (L:QPS409 and L:QPS410 +-2.5), +-2 deg on
     L:V5QSET, around the live settings at load (Automatic). Each keeps the readings inside
-    their alarm limits (+-3 A about nominal for the quads, +-5 A for L:QPS412): an hour of
+    their alarm limits (+-3 A about nominal for the quads): an hour of
     readings (2026-12-18), moved by the range, stays inside. The hand retune of 2026-11-30
     moved the quads 3-5 A, past their alarm limits.
   Basis: DTL22 shorted and was bypassed on 2026-11-19 (e-log 308101); its supply L:QPS412
@@ -130,20 +133,6 @@ vocs:
       - 167.9
       dtype: null
       type: ContinuousVariable
-    L:QPS412:
-      default_value: null
-      domain:
-      - 97.3
-      - 106.3
-      dtype: null
-      type: ContinuousVariable
-    L:QPS413:
-      default_value: null
-      domain:
-      - 166.3
-      - 170.3
-      dtype: null
-      type: ContinuousVariable
     L:QPS414:
       default_value: null
       domain:
@@ -169,12 +158,6 @@ vrange_limit_options:
     delta: 2.5
     limit_option_idx: 2
   L:QPS411:
-    delta: 2.0
-    limit_option_idx: 2
-  L:QPS412:
-    delta: 4.5
-    limit_option_idx: 2
-  L:QPS413:
     delta: 2.0
     limit_option_idx: 2
   L:QPS414:

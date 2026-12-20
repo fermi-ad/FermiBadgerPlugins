@@ -11,8 +11,10 @@ description: |
   Observables: the three squared errors L:D73BPV-SETPOINT, L:D74BPV-SETPOINT,
     B:VPQ2-SETPOINT.
   Ranges: +-0.3 A around the live settings at load (Automatic).
-  Notes: the targets are the environment's setpoints (L:D73BPV -0.53, L:D74BPV -1.7,
-    B:VPQ2 16.2); edit them there. Readings on $52. Expected improvement, no TuRBO
+  Notes: the targets are the environment's setpoints (L:D73BPV -0.53, L:D74BPV 2.7,
+    B:VPQ2 16.2); edit them there. L:D74BPV was -1.7, but reads 2.7-3.2 in normal running
+    (2026-12-17 to 12-19) and the autosteer holds L:D74VPA, which reads 0.16 above it, at
+    2.87: 2.87 - 0.16. The other two agree with the autosteer's targets. Readings on $52. Expected improvement, no TuRBO
     controller.
   SAFETY: the 400 MeV autosteer also writes these trims: switch it off for the run (as on
     2025-06-27, e-log 280573). allow_auto_written names the three trims; the environment
@@ -34,7 +36,7 @@ environment:
       L:D73BPH: 1.2
       L:D73BPV: -0.53
       L:D74BPH: 0.341
-      L:D74BPV: -1.7
+      L:D74BPV: 2.7
       defaults: null
     settings_role: ril_tuning
 formulas: {}

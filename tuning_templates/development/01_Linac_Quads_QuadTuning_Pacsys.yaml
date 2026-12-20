@@ -4,66 +4,80 @@ constraint_formulas: {}
 critical_constraint_names: []
 description: |
   Goal: lower Linac beam loss by retuning side-coupled module quads and Tank 5 quads.
-  Objective: W_SumLosses MINIMIZE: the sum of (weight x (1 + reading))^2 over 38 Linac loss
-    monitors, L:D00LM ... L:D74LM and L:DELM1 ... L:DELM15, weight 10 each (w_sumsq in the
-    environment params).
+  Objective: W_SumLosses MINIMIZE: the sum of (weight x (1 + reading - zero))^2 over 23 Linac
+    loss monitors, weight 1 each (w_sumsq); zero: the reading without beam (w_sumsq_zero,
+    outage of 2026-12-19 03:55). Left out of the former 38: those described as Not Connected
+    (L:DELM6, 11, 12, 15; 11 and 12 do respond to beam, so the description may be stale), those
+    with no usable zero (L:DELM1, 5, 7, 13), and those whose zero moves or exceeds the reading
+    with beam (L:D31LM, D42LM, D52LM, D53LM, D54LM, D61LM, D63LM).
   Variables: side-coupled module quads L:Q01-L:Q04 (module 0) and L:Q11-L:Q14 (module 1);
-    Tank 5 quad supplies L:QPS504-L:QPS513.
+    Tank 5 quad supplies L:QPS504-L:QPS513 without L:QPS508, which
+    runs on an isolation transformer.
   Constraints: L:D7TOR > 20.
   Observables: L:D7LMSM.
   Ranges: +-1.5 A L:Q01-L:Q04 and L:Q11-L:Q14 (alarm +-2 A), +-2 to 2.5 A
-    L:QPS504-L:QPS513 (alarm +-3 A; L:QPS508 +-11, alarm +-12; L:QPS509 +-1, its readings
+    L:QPS504-L:QPS513 (alarm +-3 A; L:QPS509 +-1, its readings
     within 1.2 A of the alarm's upper limit), around the live settings at load (Automatic).
     Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
     moved by the range, stays inside.
-  Notes: readings on $0A. Expected improvement with the optimize TuRBO controller. Settings
-    role linac_quads. L:QPS508 runs on an isolation transformer: do not push it high.
+  Notes: readings on $52: from 2026-12-06 to 12-19 $0A fired only in bursts on four days.
+    Expected improvement with the optimize TuRBO controller. Settings
+    role linac_quads.
 environment:
-  name: 01_Linac_QuadTuning_Pacsys
+  name: 01_Linac_Pacsys
   params:
     debug: false
     sample_events:
-      default: '@e,0A,e,0'
+      default: '@e,52,e,0'
     settings_role: linac_quads
     w_sumsq:
-      L:D00LM: 10.0
-      L:D0VLM: 10.0
-      L:D11LM: 10.0
-      L:D12LM: 10.0
-      L:D13LM: 10.0
-      L:D14LM: 10.0
-      L:D21LM: 10.0
-      L:D22LM: 10.0
-      L:D23LM: 10.0
-      L:D24LM: 10.0
-      L:D31LM: 10.0
-      L:D32LM: 10.0
-      L:D33LM: 10.0
-      L:D34LM: 10.0
-      L:D41LM: 10.0
-      L:D42LM: 10.0
-      L:D43LM: 10.0
-      L:D44LM: 10.0
-      L:D51LM: 10.0
-      L:D52LM: 10.0
-      L:D53LM: 10.0
-      L:D54LM: 10.0
-      L:D61LM: 10.0
-      L:D62LM: 10.0
-      L:D63LM: 10.0
-      L:D64LM: 10.0
-      L:D71LM: 10.0
-      L:D72LM: 10.0
-      L:D73LM: 10.0
-      L:D74LM: 10.0
-      L:DELM1: 10.0
-      L:DELM11: 10.0
-      L:DELM12: 10.0
-      L:DELM13: 10.0
-      L:DELM15: 10.0
-      L:DELM5: 10.0
-      L:DELM6: 10.0
-      L:DELM7: 10.0
+      L:D00LM: 1.0
+      L:D0VLM: 1.0
+      L:D11LM: 1.0
+      L:D12LM: 1.0
+      L:D13LM: 1.0
+      L:D14LM: 1.0
+      L:D21LM: 1.0
+      L:D22LM: 1.0
+      L:D23LM: 1.0
+      L:D24LM: 1.0
+      L:D32LM: 1.0
+      L:D33LM: 1.0
+      L:D34LM: 1.0
+      L:D41LM: 1.0
+      L:D43LM: 1.0
+      L:D44LM: 1.0
+      L:D51LM: 1.0
+      L:D62LM: 1.0
+      L:D64LM: 1.0
+      L:D71LM: 1.0
+      L:D72LM: 1.0
+      L:D73LM: 1.0
+      L:D74LM: 1.0
+    w_sumsq_zero:
+      L:D00LM: 0.079
+      L:D0VLM: 0.064
+      L:D11LM: 0.046
+      L:D12LM: 0.021
+      L:D13LM: 0.134
+      L:D14LM: 0.119
+      L:D21LM: 0.096
+      L:D22LM: 0.116
+      L:D23LM: 0.107
+      L:D24LM: -0.021
+      L:D32LM: -0.121
+      L:D33LM: 0.247
+      L:D34LM: 0.264
+      L:D41LM: 0.156
+      L:D43LM: 0.34
+      L:D44LM: 0.177
+      L:D51LM: 0.326
+      L:D62LM: 0.467
+      L:D64LM: 0.571
+      L:D71LM: -1.666
+      L:D72LM: 0.232
+      L:D73LM: 0.198
+      L:D74LM: 0.349
 formulas: {}
 generator:
   max_travel_distances: null
@@ -139,9 +153,6 @@ vocs:
     L:QPS507:
     - 132.6298713684082
     - 170.52412033081055
-    L:QPS508:
-    - 120.36323547363281
-    - 154.7527313232422
     L:QPS509:
     - 102.7977466583252
     - 132.16853141784668
@@ -216,11 +227,6 @@ vrange_limit_options:
     ratio_full: 0.25
   L:QPS507:
     delta: 2.0
-    limit_option_idx: 2
-    ratio_curr: 0.25
-    ratio_full: 0.25
-  L:QPS508:
-    delta: 11.0
     limit_option_idx: 2
     ratio_curr: 0.25
     ratio_full: 0.25

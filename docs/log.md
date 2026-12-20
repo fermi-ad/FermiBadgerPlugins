@@ -2596,3 +2596,15 @@ Fixes (main):
   `tests/pacsys_dpm_probe_test.py`. `pixi run test` 49 of 49.
 - Not changed: the revert in `settings_snapshot.restore` (it already re-reads and retries
   three times); `read_fresh` subscriptions.
+
+---
+
+# Session Log - 2026-12-19 (template drafts from logged data, branch coach-template-drafts)
+
+For review; not run on the machine. Offline tests only.
+- `01_Linac_Pacsys`: `w_sumsq_zero` (reading without beam, subtracted in `W_SumLosses`; empty: as before).
+- `03_Booster_Pacsys`: `worst_loss_scale` (replaces the built-in baseline table; empty: as before).
+- Limits and targets that normal running did not meet, updated: RILTuning, RILThroughputVsLosses, OutputTrajectory.
+- LossRebalance and QuadTuning: zeros subtracted, monitors with drifting or unusable zeros left out.
+- Doubtful quad supplies left out: L:QPS412, L:QPS413 (Tank4Quads), L:QPS508 (QuadTuning).
+- New: `01_Linac_LossTradeoff_Pacsys` (MOBO, L:TUNRAD vs. L:TK4RAD at constant current), `nosettings`.
