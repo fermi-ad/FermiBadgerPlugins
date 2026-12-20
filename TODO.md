@@ -266,10 +266,12 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
   - [ ] L:TK4RAD < 50 in `01_Linac_RIL_tuning.yaml`: the monitor drifts by 10 within an hour
     with the RIL unchanged (48 to 58 on 2026-12-16); a different fixed limit, or none, is the
     template owner's call.
-  - [ ] `worker_stops_without_gui_test` fails on gmpsai2, with or without this patch (the run
+  - [x] `worker_stops_without_gui_test` fails on gmpsai2, with or without this patch (the run
     gets no point in its 12 s: `data: null` in the archive's `.tmp`); `pixi run test` on main
     2026-12-18, 45 of 47 with a stale `01_Linac_RIL_tuning_Pacsys/__pycache__` (the rename
     leaves the ignored folder behind; delete it), 46 of 47 without.
+    Fixed 2026-12-20: the forked worker hung on an import lock (`badger-1.6.0-spawn-workers.patch`;
+    `docs/log.md`). To confirm on gmpsai2: `pixi run setup -- --yes`, then `pixi run test`.
 - Never `pkill -f badger` (or `pgrep -f badger | kill -9`): it also hits the
   launcher, and a SIGKILLed launcher can't restore. `pixi run safe-badger pids`
   says which PID is which.

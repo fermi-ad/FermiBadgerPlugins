@@ -2531,3 +2531,23 @@ Fixes (main):
   interface ("Unknown observable channel"). Now it passes `design_twiss` (a beat's design
   value is 0) and skips `orm_rms`, as `get_observables` does. Test passes cold and warm.
 - `pixi run test` from cold caches: 47 of 48 (`worker_stops_without_gui_test`, as before).
+
+## 2026-12-20 — run workers spawned, not forked (gmpsai2's worker_stops failure)
+
+- Pushed the gmpsai2 session's `8740c87` (VA design setpoints on a fresh lattice load) as
+  `c972b18` (format-patch over ssh, `git am -3`; full suite 48 of 48).
+- `worker_stops_without_gui_test` on gmpsai2 (no Badger running; the test's child run three
+  times, its archive files deleted): the running worker sat at about 0.5 % CPU, 2 threads,
+  for all 12 s: stuck, not slow (load 0.0, 40 cores). gdb: its main thread waits on a module
+  import lock (`import_ensure_initialized`, via a module `__getattr__`).
+- Cause: Linux's default start method is fork (macOS: spawn). Badger makes the worker on a
+  QThread (`CreateProcess`) while the GUI's main thread imports during the template load;
+  the forked worker inherits that module's lock, held by a thread it does not have. The
+  `.tmp` file's `data: null` was no evidence: `save_tmp_run` writes it once at Go, before
+  any point. The "turbo_controller dtype" line is benign (on the Mac too).
+- Check: the same child with `set_start_method("spawn")` on gmpsai2: 14 points in 12 s.
+- `badger-1.6.0-spawn-workers.patch` (user's choice over a test-only fix): every object
+  passed to a worker comes from the spawn context (`create_process.py`; `log.py`'s queue:
+  a fork-context SemLock is refused by a spawned process). `worker_stops_without_gui_test`
+  also asserts the spawn context (fails without the patch on either platform). Setup here:
+  every patch applied to a reinstalled Badger; `pixi run test` 48 of 48, 98 s.

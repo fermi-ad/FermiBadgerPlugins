@@ -1,0 +1,37 @@
+diff -ruN a/badger/gui/components/create_process.py b/badger/gui/components/create_process.py
+--- a/badger/gui/components/create_process.py	2026-09-01 13:24:06
++++ b/badger/gui/components/create_process.py	2026-12-20 12:23:20
+@@ -1,7 +1,16 @@
+ """QThread worker that pre-spawns an optimization subprocess in the
+ background so it's ready to go when the user hits "start"."""
+ 
+-from multiprocessing import Event, Pipe, Process, Queue
++from multiprocessing import get_context
++
++# FermiBadgerPlugins patch (badger-1.6.0-spawn-workers): workers are spawned on every
++# platform, as macOS already does. Linux's default, fork, copies the GUI mid-flight:
++# this runs on a QThread, and a module lock held by the main thread at that moment
++# (a template load imports plugins) stays locked in the worker, whose first import of
++# that module then waits forever (gmpsai2, 2026-12-20: a run with no points). Every
++# object passed to the worker must come from this context (log.py's queue too).
++_spawn = get_context("spawn")
++Event, Pipe, Process, Queue = _spawn.Event, _spawn.Pipe, _spawn.Process, _spawn.Queue
+ 
+ from PyQt5.QtCore import pyqtSignal, QObject
+ 
+diff -ruN a/badger/log.py b/badger/log.py
+--- a/badger/log.py	2026-09-01 13:24:06
++++ b/badger/log.py	2026-12-20 12:23:20
+@@ -15,7 +15,11 @@
+ import atexit
+ 
+ from logging.handlers import QueueHandler, QueueListener
+-from multiprocessing import Queue
++from multiprocessing import get_context
++
++# FermiBadgerPlugins patch (badger-1.6.0-spawn-workers): the queue goes to spawned
++# workers (gui/components/create_process.py), so it must be a spawn-context queue
++Queue = get_context("spawn").Queue
+ from badger.settings import get_user_config_folder
+ from badger.settings import init_settings
+ 

@@ -153,6 +153,8 @@ print(h.hexdigest())" "$REPO/patches")"
         apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-constraints-at-go.patch"
         # bold "NOSETTINGS - READ ONLY MODE" banner while settings_role is nosettings
         apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-read-only-banner.patch"
+        # run workers spawned, not forked (a fork from the QThread could hang on an import lock)
+        apply_patch "$SP" 1 "$REPO/patches/badger-1.6.0-spawn-workers.patch"
 
         apply_patch "$SP" 1 "$REPO/patches/xopt-3.2.2-turbo-serialization.patch"
         # must come after turbo-serialization: diffed against that tree

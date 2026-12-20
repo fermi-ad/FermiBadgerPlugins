@@ -4,6 +4,8 @@ run sets no further points: the run's archive file stops growing. Before, the
 workers outlived the GUI (a spare waiting forever; with plain `badger -mini`,
 nothing else ended a running one).
 
+Also checks badger-1.6.0-spawn-workers.patch: the workers are spawned, not forked.
+
 A child process opens -mini offscreen, loads the TuneQx simulation template,
 presses Go and, a few seconds into the run, SIGKILLs itself. Offline: the
 simulation needs no control network. The run goes to the usual archive (Badger's
@@ -80,6 +82,14 @@ def main():
     from pathlib import Path
 
     import yaml
+
+    # badger-1.6.0-spawn-workers.patch: workers are spawned on every platform. Forked (the
+    # Linux default) from the QThread that makes them, a worker could inherit a module lock
+    # held by the GUI's main thread and hang at its first import: no points (gmpsai2).
+    from badger.gui.components.create_process import Process
+    from badger.log import Queue
+    assert Process.__name__ == "SpawnProcess", Process
+    assert Queue.__self__.get_start_method() == "spawn", Queue
 
     tmp = Path(tempfile.mkdtemp())
     config = "config.local.yaml"
