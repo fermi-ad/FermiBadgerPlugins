@@ -59,6 +59,9 @@ description: |
     controller (MOBO). Not yet run on the machine.
     Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
     (360 deg).
+  Wait: 45 s after each step (settle_seconds): after a quad step on 2026-12-15 L:TUNRAD took
+    45-60 s to settle and L:TK4RAD about 30 s, so without it a point is scored partly on the
+    one before it.
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -82,6 +85,7 @@ environment:
       B:BOOEFF: '@e,1f,e,0'
       default: '@e,52,e,0'
     settings_role: ril_tuning
+    settle_seconds: 45.0
     BulkPS_Limit:
       MEBTQ1trims:
         limit: 7.0

@@ -2610,3 +2610,5 @@ For review; not run on the machine. Offline tests only.
 - New: `01_Linac_LossTradeoff_Pacsys` (MOBO, L:TUNRAD vs. L:TK4RAD at constant current), `nosettings`.
 - 2026-12-20: LossTradeoff now moves ten drift tube quad supplies (neighbors of the compromised ones) instead of the
   RIL knobs, with a 45 s wait and the L:TUNRAD reference at 120; L:TUNRAD < 106 in RILTuning and LossRebalance (was 97.4).
+- 2026-12-20: 45 s wait (settle_seconds) in every Linac template that reads L:TUNRAD or L:TK4RAD (AutosteerRecovery already
+  waits 90 s). The two operations templates are in a commit of their own.

@@ -34,6 +34,9 @@ description: |
     L:V5QSET, but whether it covers the quad supplies is unconfirmed (01_Linac_QuadTuning_Pacsys
     writes L:QPS5xx as linac_quads); a refused write stops the run. Readings on $52.
     Expected improvement with the safety TuRBO controller. Not yet run on the machine.
+  Wait: 45 s after each step (settle_seconds): after a quad step on 2026-12-15 L:TUNRAD took
+    45-60 s to settle and L:TK4RAD about 30 s, so without it a point is scored partly on the
+    one before it.
 environment:
   name: 01_Linac_Pacsys
   params:
@@ -48,6 +51,7 @@ environment:
       L:D7TOR: 20.5
       defaults: null
     settings_role: ril_tuning
+    settle_seconds: 45.0
 formulas: {}
 generator:
   max_travel_distances: null
