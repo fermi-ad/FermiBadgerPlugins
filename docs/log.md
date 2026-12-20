@@ -2608,3 +2608,5 @@ For review; not run on the machine. Offline tests only.
 - LossRebalance and QuadTuning: zeros subtracted, monitors with drifting or unusable zeros left out.
 - Doubtful quad supplies left out: L:QPS412, L:QPS413 (Tank4Quads), L:QPS508 (QuadTuning).
 - New: `01_Linac_LossTradeoff_Pacsys` (MOBO, L:TUNRAD vs. L:TK4RAD at constant current), `nosettings`.
+- 2026-12-20: LossTradeoff now moves ten drift tube quad supplies (neighbors of the compromised ones) instead of the
+  RIL knobs, with a 45 s wait and the L:TUNRAD reference at 120; L:TUNRAD < 106 in RILTuning and LossRebalance (was 97.4).

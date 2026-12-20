@@ -3,78 +3,42 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: show the best available compromises between the two low-energy radiation readings at
-    constant output current, as a Pareto front to choose from.
-  Objectives (MOBO, two at once): L:TUNRAD MINIMIZE; L:TK4RAD MINIMIZE. They trade: each step of
-    two Tank 2 and Tank 3 quad supplies from 2026-12-15 to 12-18 moved them oppositely
-    (L:TUNRAD +13 / L:TK4RAD -4; -5 / +0.6; +10 / -0.9).
-  Reference point: L:TUNRAD 97.4, L:TK4RAD 73, their 99th percentiles in normal running. Points
-    worse than either do not count toward the front.
-  Variables: those of 01_Linac_LossRebalance_Pacsys: the MEBT quad doublets as mults mult:MUQ and
-    mult:MDQ, the eight MEBT trims, RF phases L:RFQPAH and L:RFBPAH, and the Tank 5 phase
-    L:V5QSET. Quad supplies are left out on purpose: some supplies and coils are compromised.
-    Once the Linac group says which are sound, L:QPS233 is the first to consider: lowering it
-    2.5 A on 2026-12-18 cost 10 in L:TUNRAD for 0.9 in L:TK4RAD (one step only).
+  Goal: show the best compromises between the two low-energy radiation readings that the drift tube
+    quads still allow, given that some supplies and coils are compromised, as a Pareto front to
+    choose from.
+  Objectives (MOBO, two at once): L:TUNRAD MINIMIZE; L:TK4RAD MINIMIZE. Quad steps trade one for
+    the other: L:QPS305 fell 2.7 A on 2026-12-15, L:TUNRAD +13, L:TK4RAD -4; L:QPS233 2.5 A down on
+    12-18, +10 to 12 and about -1; L:QPS112 2.5 A down on 12-18, +5 and -3, and 2.1 A up, -5 and 0.
+  Reference point: L:TUNRAD 120, L:TK4RAD 73. Points worse than either do not count toward the
+    front. L:TUNRAD: the high end of normal running (99th percentile 105, 2026-12-01 to 12-19)
+    plus a trade like that of 2026-12-15 (+13); a judgment, untested. L:TK4RAD: about the 99th
+    percentile (75).
+  Variables: ten drift tube quad supplies. Near the three that showed the trade: L:QPS111, 113
+    (Tank 1); L:QPS231, 232 (end of Tank 2); L:QPS301, 303, 304, 306 (start of Tank 3). Near the
+    shorted DTL22: L:QPS409, 410 (Tank 4).
+    Chosen because no trouble with them was found in the e-log since 2026-11-05 and their readings
+    moved at most 0.4 A between checks 6 h apart, 2026-12-10 to 12-19. Not shown: that the
+    neighbors can make up for the compromised quads, or that the first eight follow their settings
+    (none was set since 2026-11-20). The Linac group should confirm the list.
+    Left alone on purpose, each with recorded trouble: L:QPS112, 114, 218, 233, 302, 305, 308, 412,
+    413, and others.
   Constraints: L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA; Booster has asked for
-    about 20 mA, e-log 308849, 309588); L:TK1RAD < 27.7; L:D7LMSM < 18; MEBT trim bulk supplies
-    < 7 A; MultOOB_MUQ, MultOOB_MDQ < 0.5.
+    about 20 mA, e-log 308849, 309588); L:TK1RAD < 27.7; L:D7LMSM < 18.
   Observables: G:LINEFF, L:D7TOR, L:D7LMSM, L:D12LM, L:D21LM, and downstream B:BOOEFF, B:BLMS06,
     B:BLMS13, B:BLMV10: the commonest stated reason for RIL tuning is Booster or 400 MeV losses,
     so watch that a point on the front does not raise them.
-  Ranges and context variables: as in 01_Linac_LossRebalance_Pacsys.
-  Notes: L:TUNRAD and L:TK4RAD follow the turns and pulse rate (about 0.16 and 0.13 per turn/s)
-    and settle over about 30 s: keep both steady during a run. Readings on $52, B:BOOEFF and the
-    short BLMs on $1F. Settings role nosettings: nothing is written until it is
-    changed to ril_tuning. Draft, 2026-12-19; not yet run on the machine.
+  Ranges: +-2 A (L:QPS304 +-1.2) around the live settings at load (Automatic). On 2026-12-20 the
+    readings, moved by the range, stayed inside their alarm limits (+-3 A about nominal).
+  Notes: each step waits 45 s (settle_seconds): L:TUNRAD took 45-60 s to reach its new level after
+    the step of 2026-12-15, so without the wait a point is scored on the one before it. Both
+    readings follow the turns and pulse rate (about 0.16 and 0.13 per turn/s): keep both steady.
+    Start from a good RIL tune (01_Linac_LossRebalance_Pacsys). Readings on $52, B:BOOEFF and the
+    short BLMs on $1F. Settings role nosettings: nothing is written until it is changed; which
+    role covers L:QPS1xx-4xx is unconfirmed. Draft, 2026-12-20; not yet run on the machine.
 environment:
   name: 01_Linac_Pacsys
   params:
-    BulkPS_Limit:
-      MEBTQ1trims:
-        devices:
-        - L:MUQ1H
-        - L:MUQ1V
-        - L:MDQ1H
-        - L:MDQ1V
-        limit: 7.0
-      MEBTQ2trims:
-        devices:
-        - L:MUQ2H
-        - L:MUQ2V
-        - L:MDQ2H
-        - L:MDQ2V
-        limit: 7.0
-      SourceATrims:
-        devices:
-        - L:ATRMHU
-        - L:ATRMVU
-        - L:ATRMHD
-        - L:ATRMVD
-        negative: 8.0
-        positive: 8.0
-      SourceBTrims:
-        devices:
-        - L:BTRMHU
-        - L:BTRMVU
-        - L:BTRMHD
-        - L:BTRMVD
-        limit: 7.0
     debug: false
-    mults:
-      MDQ:
-        members:
-          L:MDQ1: 20.0
-          L:MDQ2: 20.0
-        step: 0.05
-      MUQ:
-        members:
-          L:MUQ1: 20.0
-          L:MUQ2: 20.0
-        step: 0.05
-    periodic_devices:
-      L:RFBPAH: 360.0
-      L:RFQPAH: 360.0
-      L:V5QSET: 360.0
     sample_events:
       B:BLMS06: '@e,1f,e,0'
       B:BLMS13: '@e,1f,e,0'
@@ -84,6 +48,7 @@ environment:
       L:D7TOR: 20.5
       defaults: null
     settings_role: nosettings
+    settle_seconds: 45.0
 formulas: {}
 generator:
   max_travel_distances: null
@@ -98,7 +63,7 @@ generator:
     name: LBFGS
   reference_point:
     L:TK4RAD: 73.0
-    L:TUNRAD: 97.4
+    L:TUNRAD: 120.0
 initial_point_actions:
 - type: add_curr
 - config:
@@ -112,14 +77,6 @@ relative_to_current: true
 vocs:
   constants: {}
   constraints:
-    BulkPS_MEBTQ1trims:
-      dtype: null
-      type: LessThanConstraint
-      value: 7.0
-    BulkPS_MEBTQ2trims:
-      dtype: null
-      type: LessThanConstraint
-      value: 7.0
     L:D7LMSM:
       dtype: null
       type: LessThanConstraint
@@ -132,14 +89,6 @@ vocs:
       dtype: null
       type: LessThanConstraint
       value: 27.7
-    MultOOB_MDQ:
-      dtype: null
-      type: LessThanConstraint
-      value: 0.5
-    MultOOB_MUQ:
-      dtype: null
-      type: LessThanConstraint
-      value: 0.5
   objectives:
     L:TK4RAD:
       dtype: null
@@ -157,185 +106,108 @@ vocs:
   - B:BLMS06
   - B:BLMS13
   - B:BLMV10
+  - L:TK1RAD
   variables:
-    L:AARCI.READING:
+    L:QPS111:
       default_value: null
       domain:
-      - 11.41
-      - 11.8
-      dtype: null
-      type: ContextualVariable
-    L:AEXTV.READING:
-      default_value: null
-      domain:
-      - -33.32
-      - -32.52
-      dtype: null
-      type: ContextualVariable
-    L:ASRCI.READING:
-      default_value: null
-      domain:
-      - 1.895
-      - 1.907
-      dtype: null
-      type: ContextualVariable
-    L:MDQ1H:
-      default_value: null
-      domain:
-      - -0.2496
-      - 0.7504
+      - 143.0
+      - 147.0
       dtype: null
       type: ContinuousVariable
-    L:MDQ1V:
+    L:QPS113:
       default_value: null
       domain:
-      - -0.3993
-      - 0.6007
+      - 198.0
+      - 202.0
       dtype: null
       type: ContinuousVariable
-    L:MDQ2H:
+    L:QPS231:
       default_value: null
       domain:
-      - -0.4722
-      - 0.1278
+      - 136.0
+      - 140.0
       dtype: null
       type: ContinuousVariable
-    L:MDQ2V:
+    L:QPS232:
       default_value: null
       domain:
-      - -0.2592
-      - 0.7408
+      - 149.0
+      - 153.0
       dtype: null
       type: ContinuousVariable
-    L:MUQ1H:
+    L:QPS301:
       default_value: null
       domain:
-      - -1.65
-      - -0.85
+      - 122.0
+      - 126.0
       dtype: null
       type: ContinuousVariable
-    L:MUQ1V:
+    L:QPS303:
       default_value: null
       domain:
-      - -3.508
-      - -2.508
+      - 123.0
+      - 127.0
       dtype: null
       type: ContinuousVariable
-    L:MUQ2H:
+    L:QPS304:
       default_value: null
       domain:
-      - 1.004
-      - 2.004
+      - 126.8
+      - 129.2
       dtype: null
       type: ContinuousVariable
-    L:MUQ2V:
+    L:QPS306:
       default_value: null
       domain:
-      - 0.536
-      - 1.536
+      - 126.0
+      - 130.0
       dtype: null
       type: ContinuousVariable
-    L:RFBPAH:
+    L:QPS409:
       default_value: null
       domain:
-      - 152.1
-      - 172.1
+      - 126.74
+      - 130.74
       dtype: null
       type: ContinuousVariable
-    L:RFQPAH:
+    L:QPS410:
       default_value: null
       domain:
-      - 153.8
-      - 183.8
+      - 108.53
+      - 112.53
       dtype: null
       type: ContinuousVariable
-    L:V5QSET:
-      default_value: null
-      domain:
-      - -37.75
-      - -33.75
-      dtype: null
-      type: ContinuousVariable
-    mult:MDQ:
-      default_value: null
-      domain:
-      - -1.0
-      - 1.0
-      dtype: null
-      type: ContinuousVariable
-    mult:MUQ:
-      default_value: null
-      domain:
-      - -2.0
-      - 2.0
-      dtype: null
-      type: ContinuousVariable
-vrange_hard_limit:
-  L:MDQ1H:
-  - -4.0
-  - 4.0
-  L:MDQ1V:
-  - -4.0
-  - 4.0
-  L:MDQ2H:
-  - -4.0
-  - 4.0
-  L:MDQ2V:
-  - -4.0
-  - 4.0
-  L:RFBPAH:
-  - 100.0
-  - 300.0
-  L:RFQPAH:
-  - 145.0
-  - 225.0
-  L:V5QSET:
-  - -40.0
-  - -30.0
-  mult:MDQ:
-  - -10.0
-  - 10.0
-  mult:MUQ:
-  - -10.0
-  - 10.0
+vrange_hard_limit: {}
 vrange_limit_options:
-  L:MDQ1H:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MDQ1V:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MDQ2H:
-    delta: 0.3
-    limit_option_idx: 2
-  L:MDQ2V:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MUQ1H:
-    delta: 0.4
-    limit_option_idx: 2
-  L:MUQ1V:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MUQ2H:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MUQ2V:
-    delta: 0.5
-    limit_option_idx: 2
-  L:RFBPAH:
-    delta: 10.0
-    limit_option_idx: 2
-  L:RFQPAH:
-    delta: 15.0
-    limit_option_idx: 2
-  L:V5QSET:
+  L:QPS111:
     delta: 2.0
     limit_option_idx: 2
-  mult:MDQ:
-    delta: 1.0
+  L:QPS113:
+    delta: 2.0
     limit_option_idx: 2
-  mult:MUQ:
+  L:QPS231:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS232:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS301:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS303:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS304:
+    delta: 1.2
+    limit_option_idx: 2
+  L:QPS306:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS409:
+    delta: 2.0
+    limit_option_idx: 2
+  L:QPS410:
     delta: 2.0
     limit_option_idx: 2
 xopt_version: 3.2.2

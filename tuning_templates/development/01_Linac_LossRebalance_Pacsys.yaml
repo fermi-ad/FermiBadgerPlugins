@@ -16,7 +16,8 @@ description: |
     L:MUQ2V, L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases L:RFQPAH, L:RFBPAH (L:RFBPAN is
     set with L:RFBPAH); the Tank 5 phase L:V5QSET. Source trims and solenoids are left out.
   Constraints: the low-energy losses capped at their 30-day 99th percentile (2026-11-17 to
-    12-17): L:TUNRAD < 97.4, L:TK1RAD < 27.7; L:TK4RAD < 73 (99th percentile with beam,
+    12-17): L:TUNRAD < 106 (was 97.4; 99th percentile 105 from
+    2026-12-01 to 12-19, after quad supply changes), L:TK1RAD < 27.7; L:TK4RAD < 73 (99th percentile with beam,
     2026-12-01 to 12-19); L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA); L:D7LMSM < 18;
     MEBT trim bulk supplies BulkPS_MEBTQ1trims, BulkPS_MEBTQ2trims < 7 A; MultOOB_MUQ,
     MultOOB_MDQ < 0.5 (the fraction of a mult step lost to a quad's own bounds).
@@ -170,7 +171,7 @@ vocs:
     L:TUNRAD:
       dtype: null
       type: LessThanConstraint
-      value: 97.4
+      value: 106.0
     MultOOB_MDQ:
       dtype: null
       type: LessThanConstraint
