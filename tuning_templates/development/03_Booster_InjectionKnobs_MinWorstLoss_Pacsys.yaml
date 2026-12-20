@@ -1,4 +1,4 @@
-name: 03_Booster_InjectionTuning_Pacsys
+name: 03_Booster_InjectionKnobs_MinWorstLoss_Pacsys
 badger_version: 1.6.0
 relative_to_current: true
 description: |

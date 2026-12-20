@@ -3,7 +3,7 @@ badger_version: 1.6.0
 relative_to_current: true
 description: |
   General template of the Booster-wide environment 03_Booster_Pacsys: by default the
-    injection-tuning selection of 03_Booster_InjectionTuning_Pacsys, below; tick or untick
+    injection-tuning selection of 03_Booster_InjectionKnobs_MinWorstLoss_Pacsys, below; tick or untick
     devices in the GUI for other tasks.
   Goal: lower Booster losses at injection, keeping efficiency above a floor.
   Objective: WorstLossNorm MINIMIZE, a computed observable: the largest (reading - typical) /

@@ -2,7 +2,7 @@
 table's Context column (checked = an Xopt ContextualVariable: never moved, read and
 modeled).
 
-development/03_Booster_InjectionTuning_Pacsys.yaml, every device read from a pacsys
+development/03_Booster_InjectionKnobs_MinWorstLoss_Pacsys.yaml, every device read from a pacsys
 FakeBackend (nothing reaches ACNET). In each GUI:
 - the column is there (header "Context", with a tooltip), unchecked by default; in the mini
   GUI the range-scaling buttons sit over the range buttons' column, not over its header;
@@ -18,7 +18,7 @@ Run from the repo root:
     pixi run python tests/context_variables_gui_test.py
 """
 from gui_harness import fake_acnet, mid_range, seed, start_gui, stop_workers
-TEMPLATE = "tuning_templates/development/03_Booster_InjectionTuning_Pacsys.yaml"
+TEMPLATE = "tuning_templates/development/03_Booster_InjectionKnobs_MinWorstLoss_Pacsys.yaml"
 
 
 def main():

@@ -2628,3 +2628,4 @@ For review; not run on the machine. Offline tests only.
   - `01_Linac_OutputTrajectory_Pacsys` -> `01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys`
   - `01_Linac_Phases_EnergyStabilization_Pacsys` -> `01_Linac_Phases_HoldOutputEnergy_Pacsys`
   - `01_Linac_400MeVQ16Losses_Pacsys` -> `01_Linac_400MeVQuads_MinQ16Losses_Pacsys`
+  - `03_Booster_InjectionTuning_Pacsys` -> `03_Booster_InjectionKnobs_MinWorstLoss_Pacsys`

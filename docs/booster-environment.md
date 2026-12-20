@@ -2,7 +2,7 @@
 
 2026-11-19. One environment for every Booster tuning task; a template picks its devices.
 Replaces the injection-only draft `03_Booster_InjectionTuning_Pacsys` (deleted; its
-template, `development/03_Booster_InjectionTuning_Pacsys.yaml`, now uses this one).
+template, `development/03_Booster_InjectionKnobs_MinWorstLoss_Pacsys.yaml`, now uses this one).
 DRAFT: devices and ranges are unconfirmed until the hardware owners sign off.
 
 ## Where the devices come from

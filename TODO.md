@@ -519,7 +519,7 @@ it to paste in.
 - [x] **RIL loss-objective template promoted to operations** (2026-11-17, the user's
   decision): `01_Linac_RIL_MinTK4RAD.yaml` (minimize `L:TK4RAD`, `L:D7TOR`
   > 20 floor), beside the original `01_Linac_RIL_MaxOutputCurrent.yaml`.
-- [ ] **Booster draft template:** review `development/03_Booster_InjectionTuning_Pacsys.yaml`
+- [ ] **Booster draft template:** review `development/03_Booster_InjectionKnobs_MinWorstLoss_Pacsys.yaml`
   (now against `03_Booster_Pacsys`) with operators before promoting it.
 - [ ] **RIL MEBT trim bulk supplies: confirm with the machine experts, then regroup**
   (2026-11-17). The user reports the upstream and downstream MEBT quads are on separate
@@ -927,7 +927,7 @@ exists and what it would touch.
     the user's framing that efficiency is a thing to not let slip, not the thing
     to chase. `docs/reflections/booster_injection/`,
     `plugins/environments/03_Booster_InjectionTuning_Pacsys/`,
-    `tuning_templates/development/03_Booster_InjectionTuning_Pacsys.yaml`.
+    `tuning_templates/development/03_Booster_InjectionKnobs_MinWorstLoss_Pacsys.yaml`.
     Found along the way: a bare LOGGER DRF with no `@event` works for this
     region when explicit event qualifiers (`@p,...`, `@e,...`) do not; worth
     trying first on any future region. Also found: the earlier RIL reflection's
