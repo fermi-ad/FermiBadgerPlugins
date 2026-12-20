@@ -56,7 +56,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_OutputTrajectory_Pacsys
+name: 01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

@@ -84,8 +84,8 @@ pixi run badger -mini -cf config.local.yaml -t simulation/TuneQx_SimpleVirtualAc
 Operations (writes real Linac devices; always under safe-badger):
 
 ```bash
-pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml
-pixi run safe-badger g -t 01_Linac_RIL_tuning.yaml      # the full GUI
+pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml
+pixi run safe-badger g -t 01_Linac_RIL_MaxOutputCurrent.yaml      # the full GUI
 ```
 
 Template names are relative to `tuning_templates/`. The full GUI without a template: `pixi run safe-badger g` (or `pixi run badger -g -cf config.local.yaml`).
@@ -99,8 +99,8 @@ Template names are relative to `tuning_templates/`. The full GUI without a templ
 [↑ Back to top](#contents)
 
 ```bash
-pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml   # launch -mini, protected
-pixi run safe-badger g -t 01_Linac_RIL_tuning.yaml      # launch the full GUI, protected
+pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml   # launch -mini, protected
+pixi run safe-badger g -t 01_Linac_RIL_MaxOutputCurrent.yaml      # launch the full GUI, protected
 pixi run safe-badger diff logs/snapshots/<file>.json     # what differs from a snapshot now
 pixi run safe-badger restore logs/snapshots/<file>.json  # write a snapshot back
 ```
@@ -199,7 +199,7 @@ This only rewrites `config.local.yaml`; it asks the same archive/logbook questio
 
 Use `File > Open Template` and choose one from `tuning_templates/`. Badger loads the matching Environment and Interface automatically, along with the template's preset variables, objectives, and algorithm settings.
 
-- Top level of `tuning_templates/` holds the operations-ready physical-machine templates (currently `01_Linac_RIL_tuning.yaml` and `01_Linac_LossObjective_RIL_tuning.yaml`). These, plus your own saved ones (below), are the ones the `-mini` GUI's template dropdown lists; the full GUI's file dialog can browse into the subdirectories.
+- Top level of `tuning_templates/` holds the operations-ready physical-machine templates (currently `01_Linac_RIL_MaxOutputCurrent.yaml` and `01_Linac_RIL_MinTK4RAD.yaml`). These, plus your own saved ones (below), are the ones the `-mini` GUI's template dropdown lists; the full GUI's file dialog can browse into the subdirectories.
 - `tuning_templates/saved/` - templates saved with `-mini`'s **Save as...** button (Tuning Task box). Gitignored, so each installation keeps its own and `git pull` never touches them; the dropdown lists them as `saved/<name>`. Saving over an operations template is refused.
 - `tuning_templates/development/` - physical-machine templates still being worked on. They require valid Kerberos credentials and the matching settings role.
 - `tuning_templates/simulation/` - simulation templates, no credentials needed:
@@ -334,9 +334,9 @@ FermiBadgerPlugins/
 │   ├── template_lint_test.py   # Headless check that every tuning template loads
 │   └── test-quick-start.sh     # Fresh-clone verification script (pixi)
 └── tuning_templates/           # Pre-configured optimization setups (see naming convention below)
-    ├── 01_Linac_RIL_tuning.yaml            # operations-ready physical-machine templates live at the top level
+    ├── 01_Linac_RIL_MaxOutputCurrent.yaml            # operations-ready physical-machine templates live at the top level
     ├── development/                        # physical-machine templates still being worked on
-    │   ├── 01_Linac_OutputTrajectory_Pacsys.yaml
+    │   ├── 01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys.yaml
     │   └── ...
     └── simulation/                         # simulation templates (no 99_Sim_ prefix: the directory says it)
         ├── DR_BetatronTunes_sim_VirtualAccelerator_MADXSuite.yaml
@@ -382,10 +382,10 @@ A tuning template's filename follows its own token order, `<region>_<tuning_task
 
 ```
 09_DeliveryRing_<Task>_Muon_PID_tune_Pacsys.yaml
-01_Linac_OutputTrajectory_Pacsys.yaml
+01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys.yaml
 ```
 
-In the first, `09_DeliveryRing` is the region code, `<Task>` the tuning task, `Muon_PID_tune` the `env_plugin` (the parent environment's own name, `09_DeliveryRing_Muon_PID_tune_Pacsys`, with its region prefix and interface suffix stripped), and `Pacsys` the interface suffix. An environment that covers a whole region (`01_Linac_Pacsys`, `03_Booster_Pacsys`) has an empty `env_plugin`, as in the second: region, task, suffix. (The Linac's environment was `01_Linac_RIL_tuning_Pacsys` until 2026-12-17, when it grew from the RIL to the whole Linac.) Simulation templates live in `tuning_templates/simulation/` and drop the `99_Sim_` region prefix as well as the interface suffix (their parent sim environments keep the prefix, since they share one picker with the real-machine environments), e.g. `simulation/TuneQx_SimpleVirtualAccelerator.yaml`. Physical-machine templates go in `tuning_templates/development/` until they are ready for operations, then move to the top level, which is the only level the `-mini` dropdown lists. Top-level templates also drop the `_Pacsys` suffix (e.g. `01_Linac_RIL_tuning.yaml`): operators need not know which control-system interface the template's environment uses, and the `environment.name` inside the file still records it. An environment's general-purpose template is named after the environment alone, e.g. `development/03_Booster_Pacsys.yaml`; it checks the recommended default selection, and the operator reaches the narrower setups by unchecking variables in the GUI rather than by picking a different template.
+In the first, `09_DeliveryRing` is the region code, `<Task>` the tuning task, `Muon_PID_tune` the `env_plugin` (the parent environment's own name, `09_DeliveryRing_Muon_PID_tune_Pacsys`, with its region prefix and interface suffix stripped), and `Pacsys` the interface suffix. An environment that covers a whole region (`01_Linac_Pacsys`, `03_Booster_Pacsys`) has an empty `env_plugin`, as in the second: region, task, suffix. (The Linac's environment was `01_Linac_RIL_tuning_Pacsys` until 2026-12-17, when it grew from the RIL to the whole Linac.) Simulation templates live in `tuning_templates/simulation/` and drop the `99_Sim_` region prefix as well as the interface suffix (their parent sim environments keep the prefix, since they share one picker with the real-machine environments), e.g. `simulation/TuneQx_SimpleVirtualAccelerator.yaml`. Physical-machine templates go in `tuning_templates/development/` until they are ready for operations, then move to the top level, which is the only level the `-mini` dropdown lists. Top-level templates also drop the `_Pacsys` suffix (e.g. `01_Linac_RIL_MaxOutputCurrent.yaml`): operators need not know which control-system interface the template's environment uses, and the `environment.name` inside the file still records it. Name the tuning task for what the template moves, then what it does: `Min<what>`, `Max<what>`, `Hold<what>`, or `Tradeoff_<A>_vs_<B>`, e.g. `01_Linac_MEBT_and_Phases_MinLosses_Pacsys.yaml`. An environment's general-purpose template is named after the environment alone, e.g. `development/03_Booster_Pacsys.yaml`; it checks the recommended default selection, and the operator reaches the narrower setups by unchecking variables in the GUI rather than by picking a different template.
 
 When a region assignment is ambiguous — e.g. an environment that varies a parameter in one region but reads a diagnostic from another — ask before guessing; Fermilab device-prefix meanings require domain knowledge.
 
@@ -409,7 +409,7 @@ Per-variable bounds cannot stop several trims on one bulk power supply from toge
 - `limit`: the sum of |I| over its trims stays ≤ `limit`, or
 - `positive` and `negative`: the sum of the positive currents stays ≤ `positive`, and the magnitude of the sum of the negative ones stays ≤ `negative` (a supply with separate + and − limits; not the sum of magnitudes).
 
-Each such sum is a budget. `set_variables` calls `clip_to_bulk_ps_limits` (`plugins/supply_limits.py`) before writing: members not being set count at their live setting; for every budget over its limit, the largest contribution being set is moved toward zero (to zero, then the next largest) until it fits, with a one-line console warning; if the members *not* being set already exceed a limit on their own, the write is refused with `BadgerEnvVarError`. Each budget is also an observable, `BulkPS_<group>` for a sum-of-|I| supply and `BulkPS_<group>_Pos` / `BulkPS_<group>_Neg` for a split one (`bulk_ps_observables`), so a template can add a `LessThanConstraint` and the optimizer learns to stay clear of the clip. In `01_Linac_RIL_tuning_*`, source A's supply is split (±8 A: `BulkPS_SourceATrims_Pos` and `_Neg` are constrained `< 8` in `tuning_templates/01_Linac_RIL_tuning.yaml`); source B, MEBT Q1 and MEBT Q2 limit the sum of |I| (7 A placeholders).
+Each such sum is a budget. `set_variables` calls `clip_to_bulk_ps_limits` (`plugins/supply_limits.py`) before writing: members not being set count at their live setting; for every budget over its limit, the largest contribution being set is moved toward zero (to zero, then the next largest) until it fits, with a one-line console warning; if the members *not* being set already exceed a limit on their own, the write is refused with `BadgerEnvVarError`. Each budget is also an observable, `BulkPS_<group>` for a sum-of-|I| supply and `BulkPS_<group>_Pos` / `BulkPS_<group>_Neg` for a split one (`bulk_ps_observables`), so a template can add a `LessThanConstraint` and the optimizer learns to stay clear of the clip. In `01_Linac_RIL_tuning_*`, source A's supply is split (±8 A: `BulkPS_SourceATrims_Pos` and `_Neg` are constrained `< 8` in `tuning_templates/01_Linac_RIL_MaxOutputCurrent.yaml`); source B, MEBT Q1 and MEBT Q2 limit the sum of |I| (7 A placeholders).
 
 Offline check: `python tests/supply_limits_test.py`.
 

@@ -12,7 +12,7 @@ description: |
     L:QPS401-L:QPS417 are all in the environment.
   Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
     L:D7TOR: the intensity agreed with Booster; 20.5 here); a retune that raises L:D7TOR is
-    not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_LossObjective_RIL_tuning.
+    not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_RIL_MinTK4RAD.
   Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
     losses on 2026-11-19, L:DELM2, L:DELM3, L:DELM4. L:TO4OUT and L:TO5OUT read about 0
     (2026-11-19 and 11-30), so Tank 4 transmission is not measured.
@@ -80,7 +80,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_Tank4Quads_Pacsys
+name: 01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

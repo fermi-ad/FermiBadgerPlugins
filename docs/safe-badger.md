@@ -66,7 +66,7 @@ The patch:
 
 ```
 terminal / operator shortcut
-└─ pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml
+└─ pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml
    └─ python safe_badger.py mini ...                 the launcher (or `g`)
       │   catches SIGINT, SIGTERM, SIGHUP
       │   env: FERMIBADGER_SNAPSHOT=logs/snapshots/<time>-<pid>.json
@@ -114,11 +114,11 @@ still work. Only the automatic restore is missing then.
  "gui_pid": 41240,
  "created": "2026-10-21T13:05:00",
  "updated": "2026-10-21T13:07:12",
- "templates": ["01_Linac_RIL_tuning.yaml"],
+ "templates": ["01_Linac_RIL_MaxOutputCurrent.yaml"],
  "resolved": null,
  "devices": {
   "L:MUQ1": {"value": 275.0, "role": "ril_tuning",
-             "template": "01_Linac_RIL_tuning.yaml", "t": "2026-10-21T13:05:00"}
+             "template": "01_Linac_RIL_MaxOutputCurrent.yaml", "t": "2026-10-21T13:05:00"}
  }
 }
 ```

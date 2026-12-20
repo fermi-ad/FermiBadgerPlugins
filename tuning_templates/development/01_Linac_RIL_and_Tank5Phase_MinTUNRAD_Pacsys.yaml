@@ -3,18 +3,18 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: lower the Linac losses by tuning the ion source, LEBT, MEBT, and RF phases, keeping
-    the output current above a floor.
-  Objective: L:TK4RAD MINIMIZE (Tank 4 loss monitor).
+  Goal: after the 750 keV collimator (L:750COL) cuts the beam for Booster, retune the RIL to
+    restore its losses without winning back the beam the cut removed.
+  Objective: L:TUNRAD MINIMIZE.
   Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
     LEBT trims L:LTRMH, L:LTRMV; the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2)
     and mult:MDQ (L:MDQ1, L:MDQ2); MEBT trims L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases
-    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH). A mult's value is an integer step
-    count; each quad of the pair moves by coefficient x step size x steps from its setting
-    at the first step (coefficient 20.0, step size 0.05: one step = 1.0 A on each quad). The
-    four quads can be ticked one by one instead, but not together with their mult.
-  Constraints: L:D7TOR > 20, a throughput floor: without one, minimizing a loss monitor has
-    its optimum at zero beam. L:D7LMSM < 18, L:TUNRAD < 150.
+    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH); the Tank 5 phase L:V5QSET. Mults
+    as in 01_Linac_RIL_MaxOutputCurrent (one step = 1.0 A on each quad of the pair).
+  Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
+    L:D7TOR: the intensity agreed with Booster; 20.5 here). L:TK1RAD < 27.7 (its 30-day 99th
+    percentile, 2026-11-17 to 12-17); L:TK4RAD < 80 (a placeholder; 58.6-70.2 on
+    2026-12-17); L:D7LMSM < 18.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
     supply limits the sum of the positive currents and, separately, the magnitude of the sum
     of the negative ones. The environment also clips the largest trim of an over-limit sum
@@ -23,39 +23,31 @@ description: |
     MultOOB_MUQ, MultOOB_MDQ < 0.5: the fraction of the last mult step lost to a quad's own
     bounds (0 = none; nonzero: the optimum lies past a quad's bounds, and the quad was
     clipped).
-  Observables: L:D7TOR, G:LINEFF, L:D7LMSM, B:BLMLAM, B:BLMQ3, B:BOOEFF.
+  Observables: L:750COL, L:D7TOR, L:TK1RAD, L:D7LMSM, G:LINEFF, B:BLMLAM, B:BLMQ3, B:BOOEFF.
   Ranges: +-0.4 A source A trims (L:ATRMVU +-0.5), +-0.1 A LEBT trims, +-5 A solenoids,
     +-0.5 A MEBT trims (L:MDQ2H +-0.3), +-2 steps mult:MUQ, +-1 step mult:MDQ, +-15 deg
-    L:RFQPAH, +-10 deg L:RFBPAH, around the live settings at load (Automatic).
-    Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
+    L:RFQPAH, +-10 deg L:RFBPAH, +-2 deg L:V5QSET, around the live settings at load
+    (Automatic). Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
     moved by the range, stays inside. Except L:RFQPAH and L:RFBPAH: +-15 and +-10 deg
     exceed their alarm limits (+-7 deg about nominal).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
     L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
     volts, the three source parameters that best predict L:D7TOR. On source B, tick the
     L:B ones instead.
-  Context basis (90 days of logged history to 2026-11, docs/ril-source-context.md;
-    correlation in logged history, not a designed test):
-    These three were chosen for L:D7TOR, a constraint here. L:TK4RAD is predicted by none
-    of the source parameters: its level changes little from week to week. The levels of
-    L:TUNRAD and L:TK1RAD follow the source settings and the beam rate (held-out R2 0.84
-    and 0.75), but their response to the knobs does not (no interaction found).
-    Record the source settings (parameter page L48, sub-page <1>, tabs SRC_A and SRC_B;
-    device list in docs/ril-source-context.md) with each run, and compare runs within one
-    source state.
-  Basis: 255 RIL tuning sessions in the e-log, 2013-2026 (docs/reflections/ril/). Their
-    text names losses as the goal in 149, efficiency in 80, and throughput in 58; of the 85
-    naming one goal, 64 name losses and 9 throughput. L:TK4RAD started above 50 (the limit
-    in 01_Linac_RIL_tuning) in 40 of the 221 sessions with logged data; 5 of those ended at
-    or below 50, and 17 ended higher. The floor 20 is about the 10th percentile of L:D7TOR
-    (19.9) over the 192 sessions with beam.
-  Console: the RIL knobs are on parameter page L48, sub-page <1>, tab PWR_SUP.
-  Notes: expected improvement with the safety TuRBO controller.
+  Basis: each cut is followed by a retune that raises L:D7TOR again and moves the
+    trajectory, "hopscotching" off center (e-log 309687). e-log 308537 (2026-11-25): after a
+    cut, L:RFQPAH 183.5 -> 179, L:MDQ2H and L:MDQ2V trimmed, L:V5QSET -36.38 -> -36.78 (the
+    page plotted L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD vs. L:MDQ2V). e-log 308849
+    (2026-11-30): "second quad doublet helped bring TUNRAD and TK1RAD to where they were
+    before the collimator change, but increased D7TOR again".
+  Notes: run after each cut, once L:750COL has settled. The trajectory drift (e-log 309687)
+    is not constrained here; 01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys addresses it at the 400 MeV
+    end. Expected improvement with the safety TuRBO controller. Not yet run on the machine.
     Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
     (360 deg).
-  Other subsets: untick variables in the GUI for a narrower tune (source trims only; trims and
-    solenoids; add LEBT and MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-2 deg, inside its alarm limits) is
-    unticked but ready to tick.
+  Open questions: L:TUNRAD alone, or a weighted sum with L:TK1RAD; the L:D7TOR band;
+    whether the Tank 4 quads belong here (e-log 308849 rechecked them) or only in
+    01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys.
   Wait: 45 s after each step (settle_seconds): after a quad step on 2026-12-15 L:TUNRAD took
     45-60 s to settle and L:TK4RAD about 30 s, so without it a point is scored partly on the
     one before it.
@@ -111,6 +103,9 @@ environment:
     sample_events:
       B:BOOEFF: '@e,1f,e,0'
       default: '@e,52,e,0'
+    setpoints:
+      L:D7TOR: 20.5
+      defaults: null
     settings_role: ril_tuning
     settle_seconds: 45.0
 formulas: {}
@@ -141,7 +136,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_LossObjective_RIL_tuning
+name: 01_Linac_RIL_and_Tank5Phase_MinTUNRAD_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:
@@ -159,14 +154,18 @@ vocs:
       dtype: null
       type: LessThanConstraint
       value: 18.0
-    L:D7TOR:
-      dtype: null
-      type: GreaterThanConstraint
-      value: 20.0
-    L:TUNRAD:
+    L:D7TOR-SETPOINT:
       dtype: null
       type: LessThanConstraint
-      value: 150.0
+      value: 0.25
+    L:TK1RAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 27.7
+    L:TK4RAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 80.0
     MultOOB_MDQ:
       dtype: null
       type: LessThanConstraint
@@ -176,29 +175,24 @@ vocs:
       type: LessThanConstraint
       value: 0.5
   objectives:
-    L:TK4RAD:
+    L:TUNRAD:
       dtype: null
       type: MinimizeObjective
   observables:
-  - G:LINEFF
   - B:BLMLAM
   - B:BLMQ3
   - B:BOOEFF
+  - G:LINEFF
+  - L:750COL
   - L:D7LMSM
   - L:D7TOR
+  - L:TK1RAD
   variables:
     L:AARCI.READING:
       default_value: null
       domain:
       - 11.41
       - 11.8
-      dtype: null
-      type: ContextualVariable
-    L:ASRCI.READING:
-      default_value: null
-      domain:
-      - 1.895
-      - 1.907
       dtype: null
       type: ContextualVariable
     L:AEXTV.READING:
@@ -215,6 +209,13 @@ vocs:
       - 429.0998840332031
       dtype: null
       type: ContinuousVariable
+    L:ASRCI.READING:
+      default_value: null
+      domain:
+      - 1.895
+      - 1.907
+      dtype: null
+      type: ContextualVariable
     L:ATRMHD:
       default_value: null
       domain:
@@ -304,6 +305,13 @@ vocs:
       domain:
       - 153.8
       - 183.8
+      dtype: null
+      type: ContinuousVariable
+    L:V5QSET:
+      default_value: null
+      domain:
+      - -37.75
+      - -33.75
       dtype: null
       type: ContinuousVariable
     mult:MDQ:

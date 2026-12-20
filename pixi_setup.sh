@@ -352,7 +352,7 @@ Or with no control network at all, a simulation:
 
 Operations (writes real Linac devices; always under safe-badger):
 
-    pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml
+    pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml
 
 Full GUI: pixi run safe-badger g    (or badger -g -cf config.local.yaml)
 EOF

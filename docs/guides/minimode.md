@@ -6,7 +6,7 @@ the live plots on the right, and the action bar along the bottom.
 Start it through safe-badger, which puts back every device the session changed
 if Badger is interrupted:
 
-    pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml
+    pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml
 
 On a desk with stacked screens (the MCR), add `-L` for a tall window: it opens on the
 bottom screen and grows upward until the variables, objectives, constraints, and
@@ -15,7 +15,7 @@ the Tuning tab scrolls); Docs windows and other new windows open on the bottom s
 too. If the screens are misjudged (Qt can see a stack as one tall screen; it is split by
 its shape), set the number of screens stacked, e.g. `FERMIBADGER_SCREEN_ROWS=3`.
 
-    pixi run safe-badger mini -L -t 01_Linac_RIL_tuning.yaml
+    pixi run safe-badger mini -L -t 01_Linac_RIL_MaxOutputCurrent.yaml
 
 ## Tuning tab
 

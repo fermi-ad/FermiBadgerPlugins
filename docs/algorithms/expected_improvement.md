@@ -1,6 +1,6 @@
 # Expected improvement (Bayesian optimization)
 
-The default for machine tuning, and what `01_Linac_RIL_tuning.yaml` uses.
+The default for machine tuning, and what `01_Linac_RIL_MaxOutputCurrent.yaml` uses.
 
 ## How it works
 

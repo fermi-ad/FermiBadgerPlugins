@@ -63,7 +63,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_400MeVQ16Losses_Pacsys
+name: 01_Linac_400MeVQuads_MinQ16Losses_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

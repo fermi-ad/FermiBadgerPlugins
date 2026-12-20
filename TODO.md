@@ -59,7 +59,7 @@ Open work, roughly in priority order. Session-by-session detail lives in
   buncher regulator's owner.
 - [ ] **400 MeV autosteer's trims**: not named in the e-log; ask its keeper, then add them to
   `AUTO_WRITTEN` in `scripts/make_linac_devices.py`.
-- [x] `01_Linac_QuadTuning_Pacsys` README and the `01_Linac_Quads_QuadTuning_Pacsys`
+- [x] `01_Linac_QuadTuning_Pacsys` README and the `01_Linac_SCLQuads_and_Tank5Quads_MinLosses_Pacsys`
   template description had the quad labels swapped (2026-12-16, by ACNET descriptions):
   `L:Q01`-`L:Q44` are high-energy module quads ("M0 Q1 PEAK CURRENT" ... "M4 Q4"),
   `L:QPS501`-`L:QPS513` drift-tube Tank 5 quad supplies ("TK5 QPS 01 - DTL 1" ...).
@@ -74,7 +74,7 @@ Operations log, and entries older than two years (e.g. when the Tank 5 quad brok
 order of the user's priority: #3 first, after the enlarged Linac environment above.
 
 - [ ] **#3 Tank 4 quads after the DTL22 short** (first). Drafted 2026-12-17:
-  `development/01_Linac_Tank4Quads_Pacsys.yaml` (loads offline); next: confirm the
+  `development/01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys.yaml` (loads offline); next: confirm the
   settings role covers `L:QPS4xx`, then a machine trial. `L:QPS412` ("TK4 QPS 12 - DTL
   21,22") tripped 2026-11-18; DTL22 was found shorted and bypassed 2026-11-19, so the supply
   now drives DTL21 alone. Losses in Tank 4 rose sharply; the experts retuned the nearby
@@ -85,7 +85,7 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   quads are in no environment yet. Also: the log says a Tank 5 quad is still broken
   (307428; which one, and since when, not found in two years of Linac/PreAcc entries).
 - [ ] **#1 400 MeV autosteer trims out of range or in alarm** (a standing request, user
-  2026-12-17). Drafted 2026-12-17: `development/01_Linac_AutosteerRecovery_Pacsys.yaml`
+  2026-12-17). Drafted 2026-12-17: `development/01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys.yaml`
   (objective `AutosteerTrimLoad`, constraint `AutosteerPositionError`, `settle_seconds` 90;
   position tolerances are placeholders: ask the autosteer's keeper). (`L:D73TMV`, `L:D74TMH`): ops
   re-center them with the last MEBT trims as a lever arm, about 12 times in two years
@@ -104,7 +104,7 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   and used the downstream MEBT doublet mult for MV1 losses. So the constraints should
   include the 400 MeV line losses (`B:BLMV10`, MV1), not only the Linac's.
 - [ ] **#2 Loss rebalancing with the MEBT doublets and trims.** Drafted 2026-12-17:
-  `development/01_Linac_LossRebalance_Pacsys.yaml` (`W_SumLosses` over the eight high-energy
+  `development/01_Linac_MEBT_and_Phases_MinLosses_Pacsys.yaml` (`W_SumLosses` over the eight high-energy
   monitors of 294304). One knob trades `L:TUNRAD`
   vs. `L:TK1RAD` vs. `L:TK4RAD` vs. `L:D72LM` (275756, 276811, 277383, 288334, ...); the
   experts asked to move losses off the high-energy Linac (KRF section; `L:D13LM`,
@@ -119,7 +119,7 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   the neighbors with the drifting supply as a Context variable (read each step, not
   tuned). Same gap as #3.
 - [ ] **#5 Retune after intensity cuts with the 750 keV collimator** (`L:750COL`). Drafted
-  2026-12-17: `development/01_Linac_CollimatorRetune_Pacsys.yaml`. Each cut
+  2026-12-17: `development/01_Linac_RIL_and_Tank5Phase_MinTUNRAD_Pacsys.yaml`. Each cut
   is followed by a retune for more beam, and the trajectory "hopscotches" off center
   (308537, 308849, 309687). Knobs: the RIL plus Tank 4 quads. Objective: losses with
   `L:D7TOR` held at a target (a `-SETPOINT` constraint), not maximized: a variant of the
@@ -131,7 +131,7 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   (3- and 5-bumps, ORM; 290554 to 309130): ask its authors first.
 - [ ] **#7 400 MeV line quads for "Q16" losses**: `B:Q3`, `B:Q5` scanned and left changed
   (289331, 292032). The Q16 loss device is `B:BLQ160` ("BLM Sum Q16 Event 10"). Drafted
-  2026-12-17: `development/01_Linac_400MeVQ16Losses_Pacsys.yaml`; settings role for B: quads
+  2026-12-17: `development/01_Linac_400MeVQuads_MinQ16Losses_Pacsys.yaml`; settings role for B: quads
   unconfirmed. Overlaps
   `03_Booster_Pacsys`.
 
@@ -248,7 +248,7 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
   another terminal leaves the launcher's own ticket; with none in its own
   terminal the run cannot write at all). Full offline suite passes there.
 - [x] **Operator launch line requested** (2026-10-28, the user):
-  `cd <repo> && pixi run safe-badger mini -t 01_Linac_RIL_tuning.yaml`
+  `cd <repo> && pixi run safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml`
   (replaces `pixi run badger -mini -cf config.local.yaml -t ...`).
 - [ ] Machine test: an ssh connection with X forwarding dropping mid-run (the way
   operators connect): expect Badger to exit, the launcher to restore, and the
@@ -267,7 +267,7 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
   stops on an error offers Revert (default) / Keep to the run's start.
   - [ ] On the MCR: an RIL run with a constraint already broken (the dialog, the new limit in
     the run's archive) and one stopped on an error (the Revert offer; the devices back).
-  - [ ] L:TK4RAD < 50 in `01_Linac_RIL_tuning.yaml`: the monitor drifts by 10 within an hour
+  - [ ] L:TK4RAD < 50 in `01_Linac_RIL_MaxOutputCurrent.yaml`: the monitor drifts by 10 within an hour
     with the RIL unchanged (48 to 58 on 2026-12-16); a different fixed limit, or none, is the
     template owner's call.
   - [x] `worker_stops_without_gui_test` fails on gmpsai2, with or without this patch (the run
@@ -374,7 +374,7 @@ it to paste in.
     frozen: kept, unmaintained, no new patches. The planned conda-vs-pixi
     dual run was skipped.
   - [x] Operator shortcut on the MCR host -> `cd <repo> && pixi run
-    safe-badger mini -t 01_Linac_RIL_tuning.yaml`: requested 2026-10-28.
+    safe-badger mini -t 01_Linac_RIL_MaxOutputCurrent.yaml`: requested 2026-10-28.
   - [ ] Then retire `FermiBadger_env` on the MCR host by hand
     (`conda env remove -n FermiBadger_env`), and later decide whether to
     delete the frozen conda files from the repo.
@@ -401,7 +401,7 @@ it to paste in.
   multi-shift Acsys/Pacsys dual run is dropped. Every real-world tuning
   template switches to its `_Pacsys` environment; `_Acsys` environments stay
   in the repo (off-site/sim use) but no template uses them. Done: the
-  operators' `01_Linac_RIL_tuning.yaml` (same filename) and the three
+  operators' `01_Linac_RIL_MaxOutputCurrent.yaml` (same filename) and the three
   development templates (renamed `..._Pacsys.yaml`); each twin checked to
   accept every template parameter and name, with identical variables, hard
   limits and observables. `tests/template_lint_test.py` guards it (a template naming a deleted
@@ -457,9 +457,9 @@ it to paste in.
   - [ ] A designed test on the machine would settle it: one knob scanned at two source states.
 - [ ] **Source A and Source B versions of the RIL templates** (user, 2026-11-24), and of
   any Linac template that uses or consults ion-source devices. Today: the four RIL
-  templates (`01_Linac_RIL_tuning.yaml`, `01_Linac_LossObjective_RIL_tuning.yaml`,
-  `development/01_Linac_RILTuning_Pacsys.yaml`,
-  `development/01_Linac_RILThroughputVsLosses_Pacsys.yaml`) tune source A's
+  templates (`01_Linac_RIL_MaxOutputCurrent.yaml`, `01_Linac_RIL_MinTK4RAD.yaml`,
+  `development/01_Linac_RIL_MaxLinacEfficiency_Pacsys.yaml`,
+  `development/01_Linac_RIL_Tradeoff_OutputCurrent_vs_TUNRAD_Pacsys.yaml`) tune source A's
   trims and solenoid; source B has its own (`L:BTRM*`, `L:BSOL`) and its own source
   parameters (context variables). `development/ZZ_Archetype_Pacsys.yaml` also names
   source devices (a teaching example; probably exempt).
@@ -517,8 +517,8 @@ it to paste in.
   device checked; tunes and chromaticity by OCR of their entries' screenshots, then
   indexed (ramp-table) settings in the interface.
 - [x] **RIL loss-objective template promoted to operations** (2026-11-17, the user's
-  decision): `01_Linac_LossObjective_RIL_tuning.yaml` (minimize `L:TK4RAD`, `L:D7TOR`
-  > 20 floor), beside the original `01_Linac_RIL_tuning.yaml`.
+  decision): `01_Linac_RIL_MinTK4RAD.yaml` (minimize `L:TK4RAD`, `L:D7TOR`
+  > 20 floor), beside the original `01_Linac_RIL_MaxOutputCurrent.yaml`.
 - [ ] **Booster draft template:** review `development/03_Booster_InjectionTuning_Pacsys.yaml`
   (now against `03_Booster_Pacsys`) with operators before promoting it.
 - [ ] **RIL MEBT trim bulk supplies: confirm with the machine experts, then regroup**
@@ -531,7 +531,7 @@ it to paste in.
   templates' `BulkPS_Limit`, their `BulkPS_*` constraints/observable names, and the
   tests that name the groups. No change until confirmed.
 - [ ] **MOBO RIL template: started 2026-11-18** as
-  `development/01_Linac_RILThroughputVsLosses_Pacsys.yaml`: maximize `L:D7TOR`,
+  `development/01_Linac_RIL_Tradeoff_OutputCurrent_vs_TUNRAD_Pacsys.yaml`: maximize `L:D7TOR`,
   minimize `L:TUNRAD` (the user: "the lowest losses for the most throughput"); reference
   point `L:D7TOR` 20 (about the 10th percentile of 192 beam-on sessions), `L:TUNRAD` 150
   (the operations limit; 99th percentile 146); operations constraints minus
@@ -778,7 +778,7 @@ exists and what it would touch.
   ranges, propose widening one variable's range a little, but only where the modeled risk
   of violating any constraint there stays below the run's tolerance; the operator accepts
   or declines each proposal. First use case: RIL tuning with the loss objective
-  (`01_Linac_LossObjective_RIL_tuning.yaml`).
+  (`01_Linac_RIL_MinTK4RAD.yaml`).
   - Exists: Continue widens a range by hand and keeps the data (above); per-constraint
     Risk Tolerance on the measured value, with GaussExp noise shapes; the environment's
     hard limits, which no proposal may cross.
@@ -916,7 +916,7 @@ exists and what it would touch.
     pull (pacsys LOGGER reads, resolved: `DEVICE@<event><-LOGGER:<t1>:<t2>`) ->
     reflection -> draft template, reusing `new-env` only when an environment
     itself needs to change. First run: RIL tuning (`docs/reflections/ril/`,
-    now `tuning_templates/01_Linac_LossObjective_RIL_tuning.yaml`, promoted 2026-11-17).
+    now `tuning_templates/01_Linac_RIL_MinTK4RAD.yaml`, promoted 2026-11-17).
     DevDB cross-check still not attempted (still times out from the dev Mac as
     of the RIL run, before that session's VPN fix -- worth retrying).
   - Second run, landed 2026-11-12: Booster injection tuning, the first Booster

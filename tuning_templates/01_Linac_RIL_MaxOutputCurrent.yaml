@@ -3,18 +3,16 @@ badger_version: 1.6.0
 constraint_formulas: {}
 critical_constraint_names: []
 description: |
-  Goal: after the 750 keV collimator (L:750COL) cuts the beam for Booster, retune the RIL to
-    restore its losses without winning back the beam the cut removed.
-  Objective: L:TUNRAD MINIMIZE.
+  Goal: raise Linac transmission by tuning the ion source, LEBT, MEBT, and RF phases.
+  Objective: L:D7TOR MAXIMIZE (toroid at the Linac end).
   Variables: source A trims L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD; solenoids L:ASOL, L:LSOL;
     LEBT trims L:LTRMH, L:LTRMV; the MEBT quad doublets as mults mult:MUQ (L:MUQ1, L:MUQ2)
     and mult:MDQ (L:MDQ1, L:MDQ2); MEBT trims L:MDQ1H, L:MDQ1V, L:MDQ2H, L:MDQ2V; RF phases
-    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH); the Tank 5 phase L:V5QSET. Mults
-    as in 01_Linac_RIL_tuning (one step = 1.0 A on each quad of the pair).
-  Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
-    L:D7TOR: the intensity agreed with Booster; 20.5 here). L:TK1RAD < 27.7 (its 30-day 99th
-    percentile, 2026-11-17 to 12-17); L:TK4RAD < 80 (a placeholder; 58.6-70.2 on
-    2026-12-17); L:D7LMSM < 18.
+    L:RFQPAH, L:RFBPAH (L:RFBPAN is set with L:RFBPAH). A mult's value is an integer step
+    count; each quad of the pair moves by coefficient x step size x steps from its setting
+    at the first step (coefficient 20.0, step size 0.05: one step = 1.0 A on each quad). The
+    four quads can be ticked one by one instead, but not together with their mult.
+  Constraints: L:D7LMSM < 18, L:TK4RAD < 50, L:TUNRAD < 150.
     BulkPS_SourceATrims_Pos < 8 and BulkPS_SourceATrims_Neg < 8: the source A trims' bulk
     supply limits the sum of the positive currents and, separately, the magnitude of the sum
     of the negative ones. The environment also clips the largest trim of an over-limit sum
@@ -23,79 +21,49 @@ description: |
     MultOOB_MUQ, MultOOB_MDQ < 0.5: the fraction of the last mult step lost to a quad's own
     bounds (0 = none; nonzero: the optimum lies past a quad's bounds, and the quad was
     clipped).
-  Observables: L:750COL, L:D7TOR, L:TK1RAD, L:D7LMSM, G:LINEFF, B:BLMLAM, B:BLMQ3, B:BOOEFF.
+  Observables: G:LINEFF, L:D7LMSM, L:TK4RAD, B:BLMLAM, B:BLMQ3, B:BOOEFF.
   Ranges: +-0.4 A source A trims (L:ATRMVU +-0.5), +-0.1 A LEBT trims, +-5 A solenoids,
     +-0.5 A MEBT trims (L:MDQ2H +-0.3), +-2 steps mult:MUQ, +-1 step mult:MDQ, +-15 deg
-    L:RFQPAH, +-10 deg L:RFBPAH, +-2 deg L:V5QSET, around the live settings at load
-    (Automatic). Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
+    L:RFQPAH, +-10 deg L:RFBPAH, around the live settings at load (Automatic).
+    Each keeps the readings inside their alarm limits: an hour of readings (2026-12-18),
     moved by the range, stays inside. Except L:RFQPAH and L:RFBPAH: +-15 and +-10 deg
     exceed their alarm limits (+-7 deg about nominal).
   Context variables (ticked; read every step and modeled, never moved): L:AARCI.READING,
     L:ASRCI.READING, L:AEXTV.READING: source A's arc current, heater current, and extractor
     volts, the three source parameters that best predict L:D7TOR. On source B, tick the
     L:B ones instead.
-  Basis: each cut is followed by a retune that raises L:D7TOR again and moves the
-    trajectory, "hopscotching" off center (e-log 309687). e-log 308537 (2026-11-25): after a
-    cut, L:RFQPAH 183.5 -> 179, L:MDQ2H and L:MDQ2V trimmed, L:V5QSET -36.38 -> -36.78 (the
-    page plotted L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD vs. L:MDQ2V). e-log 308849
-    (2026-11-30): "second quad doublet helped bring TUNRAD and TK1RAD to where they were
-    before the collimator change, but increased D7TOR again".
-  Notes: run after each cut, once L:750COL has settled. The trajectory drift (e-log 309687)
-    is not constrained here; 01_Linac_AutosteerRecovery_Pacsys addresses it at the 400 MeV
-    end. Expected improvement with the safety TuRBO controller. Not yet run on the machine.
+  Context basis (90 days of logged history to 2026-11, docs/ril-source-context.md;
+    correlation in logged history, not a designed test):
+    The source in use, its parameters, and the beam rate set the level of L:D7TOR in
+    held-out weeks (about 19 mA on source B, 24 on source A). That they also change how
+    L:D7TOR responds to the knobs is suggestive, not established: letting the knobs
+    interact with the source parameters helps in 11 of 14 held-out weeks (sign test p
+    0.03); with all the context, in 7 of 14.
+    Record the source settings (parameter page L48, sub-page <1>, tabs SRC_A and SRC_B;
+    device list in docs/ril-source-context.md) with each run, and compare runs within one
+    source state.
+  Console: the RIL knobs are on parameter page L48, sub-page <1>, tab PWR_SUP.
+  Notes: expected improvement with the safety TuRBO controller.
     Readings on $52, B:BOOEFF on $1F. L:RFQPAH, L:RFBPAH, and L:V5QSET are periodic
     (360 deg).
-  Open questions: L:TUNRAD alone, or a weighted sum with L:TK1RAD; the L:D7TOR band;
-    whether the Tank 4 quads belong here (e-log 308849 rechecked them) or only in
-    01_Linac_Tank4Quads_Pacsys.
+  Other subsets: untick variables in the GUI for a narrower tune (source trims only; trims and
+    solenoids; add LEBT and MEBT; RF phases only). L:V5QSET (Tank 5 phase, +-2 deg, inside its alarm limits) is
+    unticked but ready to tick. For a Pareto front, pick the mobo generator and a second objective
+    (e.g., L:TUNRAD or L:D34LM MINIMIZE).
   Wait: 45 s after each step (settle_seconds): after a quad step on 2026-12-15 L:TUNRAD took
     45-60 s to settle and L:TK4RAD about 30 s, so without it a point is scored partly on the
     one before it.
 environment:
   name: 01_Linac_Pacsys
   params:
-    BulkPS_Limit:
-      MEBTQ1trims:
-        devices:
-        - L:MUQ1H
-        - L:MUQ1V
-        - L:MDQ1H
-        - L:MDQ1V
-        limit: 7.0
-      MEBTQ2trims:
-        devices:
-        - L:MUQ2H
-        - L:MUQ2V
-        - L:MDQ2H
-        - L:MDQ2V
-        limit: 7.0
-      SourceATrims:
-        devices:
-        - L:ATRMHU
-        - L:ATRMVU
-        - L:ATRMHD
-        - L:ATRMVD
-        negative: 8.0
-        positive: 8.0
-      SourceBTrims:
-        devices:
-        - L:BTRMHU
-        - L:BTRMVU
-        - L:BTRMHD
-        - L:BTRMVD
-        limit: 7.0
     debug: false
     mults:
       MDQ:
-        members:
-          L:MDQ1: 20.0
-          L:MDQ2: 20.0
         step: 0.05
+        members: {L:MDQ1: 20.0, L:MDQ2: 20.0}
       MUQ:
-        members:
-          L:MUQ1: 20.0
-          L:MUQ2: 20.0
         step: 0.05
+        members: {L:MUQ1: 20.0, L:MUQ2: 20.0}
     periodic_devices:
       L:RFBPAH: 360.0
       L:RFQPAH: 360.0
@@ -103,11 +71,22 @@ environment:
     sample_events:
       B:BOOEFF: '@e,1f,e,0'
       default: '@e,52,e,0'
-    setpoints:
-      L:D7TOR: 20.5
-      defaults: null
     settings_role: ril_tuning
     settle_seconds: 45.0
+    BulkPS_Limit:
+      MEBTQ1trims:
+        limit: 7.0
+        devices: [L:MUQ1H, L:MUQ1V, L:MDQ1H, L:MDQ1V]
+      MEBTQ2trims:
+        limit: 7.0
+        devices: [L:MUQ2H, L:MUQ2V, L:MDQ2H, L:MDQ2V]
+      SourceATrims:
+        positive: 8.0
+        negative: 8.0
+        devices: [L:ATRMHU, L:ATRMVU, L:ATRMHD, L:ATRMVD]
+      SourceBTrims:
+        limit: 7.0
+        devices: [L:BTRMHU, L:BTRMVU, L:BTRMHD, L:BTRMVD]
 formulas: {}
 generator:
   max_travel_distances: null
@@ -136,36 +115,24 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_CollimatorRetune_Pacsys
+name: 01_Linac_RIL_MaxOutputCurrent
 observable_formulas: {}
 relative_to_current: true
 vocs:
   constants: {}
   constraints:
-    BulkPS_SourceATrims_Neg:
-      dtype: null
-      type: LessThanConstraint
-      value: 8.0
-    BulkPS_SourceATrims_Pos:
-      dtype: null
-      type: LessThanConstraint
-      value: 8.0
     L:D7LMSM:
       dtype: null
       type: LessThanConstraint
       value: 18.0
-    L:D7TOR-SETPOINT:
-      dtype: null
-      type: LessThanConstraint
-      value: 0.25
-    L:TK1RAD:
-      dtype: null
-      type: LessThanConstraint
-      value: 27.7
     L:TK4RAD:
       dtype: null
       type: LessThanConstraint
-      value: 80.0
+      value: 50.0
+    L:TUNRAD:
+      dtype: null
+      type: LessThanConstraint
+      value: 150.0
     MultOOB_MDQ:
       dtype: null
       type: LessThanConstraint
@@ -174,25 +141,50 @@ vocs:
       dtype: null
       type: LessThanConstraint
       value: 0.5
-  objectives:
-    L:TUNRAD:
+    BulkPS_SourceATrims_Neg:
       dtype: null
-      type: MinimizeObjective
+      type: LessThanConstraint
+      value: 8.0
+    BulkPS_SourceATrims_Pos:
+      dtype: null
+      type: LessThanConstraint
+      value: 8.0
+  objectives:
+    L:D7TOR:
+      dtype: null
+      type: MaximizeObjective
   observables:
-  - B:BLMLAM
-  - B:BLMQ3
-  - B:BOOEFF
-  - G:LINEFF
-  - L:750COL
-  - L:D7LMSM
-  - L:D7TOR
-  - L:TK1RAD
+    G:LINEFF:
+      dtype: null
+      type: Observable
+    B:BLMLAM:
+      dtype: null
+      type: Observable
+    B:BLMQ3:
+      dtype: null
+      type: Observable
+    B:BOOEFF:
+      dtype: null
+      type: Observable
+    L:D7LMSM:
+      dtype: null
+      type: Observable
+    L:TK4RAD:
+      dtype: null
+      type: Observable
   variables:
     L:AARCI.READING:
       default_value: null
       domain:
       - 11.41
       - 11.8
+      dtype: null
+      type: ContextualVariable
+    L:ASRCI.READING:
+      default_value: null
+      domain:
+      - 1.895
+      - 1.907
       dtype: null
       type: ContextualVariable
     L:AEXTV.READING:
@@ -209,13 +201,6 @@ vocs:
       - 429.0998840332031
       dtype: null
       type: ContinuousVariable
-    L:ASRCI.READING:
-      default_value: null
-      domain:
-      - 1.895
-      - 1.907
-      dtype: null
-      type: ContextualVariable
     L:ATRMHD:
       default_value: null
       domain:
@@ -251,20 +236,6 @@ vocs:
       - 470.7998046875
       dtype: null
       type: ContinuousVariable
-    L:LTRMH:
-      default_value: null
-      domain:
-      - -0.37685546875
-      - -0.17685546875
-      dtype: null
-      type: ContinuousVariable
-    L:LTRMV:
-      default_value: null
-      domain:
-      - -0.76064453125
-      - -0.56064453125
-      dtype: null
-      type: ContinuousVariable
     L:MDQ1H:
       default_value: null
       domain:
@@ -293,6 +264,20 @@ vocs:
       - 0.5
       dtype: null
       type: ContinuousVariable
+    L:LTRMH:
+      default_value: null
+      domain:
+      - -0.37685546875
+      - -0.17685546875
+      dtype: null
+      type: ContinuousVariable
+    L:LTRMV:
+      default_value: null
+      domain:
+      - -0.76064453125
+      - -0.56064453125
+      dtype: null
+      type: ContinuousVariable
     L:RFBPAH:
       default_value: null
       domain:
@@ -305,13 +290,6 @@ vocs:
       domain:
       - 153.8
       - 183.8
-      dtype: null
-      type: ContinuousVariable
-    L:V5QSET:
-      default_value: null
-      domain:
-      - -37.75
-      - -33.75
       dtype: null
       type: ContinuousVariable
     mult:MDQ:
@@ -329,6 +307,18 @@ vocs:
       dtype: null
       type: ContinuousVariable
 vrange_hard_limit:
+  L:MDQ1H:
+  - -4.0
+  - 4.0
+  L:MDQ1V:
+  - -4.0
+  - 4.0
+  L:MDQ2H:
+  - -4.0
+  - 4.0
+  L:MDQ2V:
+  - -4.0
+  - 4.0
   L:ASOL:
   - 300.0
   - 500.0
@@ -356,21 +346,9 @@ vrange_hard_limit:
   L:MDQ1:
   - 200.0
   - 250.0
-  L:MDQ1H:
-  - -4.0
-  - 4.0
-  L:MDQ1V:
-  - -4.0
-  - 4.0
   L:MDQ2:
   - 150.0
   - 180.0
-  L:MDQ2H:
-  - -4.0
-  - 4.0
-  L:MDQ2V:
-  - -4.0
-  - 4.0
   L:MUQ1:
   - 250.0
   - 300.0
@@ -393,6 +371,18 @@ vrange_hard_limit:
   - -10.0
   - 10.0
 vrange_limit_options:
+  L:MDQ1H:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MDQ1V:
+    delta: 0.5
+    limit_option_idx: 2
+  L:MDQ2H:
+    delta: 0.3
+    limit_option_idx: 2
+  L:MDQ2V:
+    delta: 0.5
+    limit_option_idx: 2
   L:ASOL:
     delta: 5.0
     limit_option_idx: 2
@@ -420,20 +410,8 @@ vrange_limit_options:
   L:MDQ1:
     delta: 1.0
     limit_option_idx: 2
-  L:MDQ1H:
-    delta: 0.5
-    limit_option_idx: 2
-  L:MDQ1V:
-    delta: 0.5
-    limit_option_idx: 2
   L:MDQ2:
     delta: 2.0
-    limit_option_idx: 2
-  L:MDQ2H:
-    delta: 0.3
-    limit_option_idx: 2
-  L:MDQ2V:
-    delta: 0.5
     limit_option_idx: 2
   L:MUQ1:
     delta: 2.0

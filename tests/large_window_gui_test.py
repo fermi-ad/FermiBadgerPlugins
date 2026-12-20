@@ -25,7 +25,7 @@ Run from the repo root:
     pixi run python tests/large_window_gui_test.py
 """
 from gui_harness import fake_acnet, mid_range, start_gui, stop_workers
-TEMPLATE = "tuning_templates/01_Linac_LossObjective_RIL_tuning.yaml"
+TEMPLATE = "tuning_templates/01_Linac_RIL_MinTK4RAD.yaml"
 
 
 def check_launcher():

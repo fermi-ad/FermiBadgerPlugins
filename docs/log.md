@@ -2612,3 +2612,19 @@ For review; not run on the machine. Offline tests only.
   RIL knobs, with a 45 s wait and the L:TUNRAD reference at 120; L:TUNRAD < 106 in RILTuning and LossRebalance (was 97.4).
 - 2026-12-20: 45 s wait (settle_seconds) in every Linac template that reads L:TUNRAD or L:TK4RAD (AutosteerRecovery already
   waits 90 s). The two operations templates are in a commit of their own.
+
+- 2026-12-20: Linac templates renamed for what they move, then what they do (`Min`, `Max`, `Hold`, or `Tradeoff_A_vs_B`).
+  Older entries keep the old names:
+  - `01_Linac_LossObjective_RIL_tuning` -> `01_Linac_RIL_MinTK4RAD`
+  - `01_Linac_RIL_tuning` -> `01_Linac_RIL_MaxOutputCurrent`
+  - `01_Linac_RILTuning_Pacsys` -> `01_Linac_RIL_MaxLinacEfficiency_Pacsys`
+  - `01_Linac_CollimatorRetune_Pacsys` -> `01_Linac_RIL_and_Tank5Phase_MinTUNRAD_Pacsys`
+  - `01_Linac_RILThroughputVsLosses_Pacsys` -> `01_Linac_RIL_Tradeoff_OutputCurrent_vs_TUNRAD_Pacsys`
+  - `01_Linac_LossRebalance_Pacsys` -> `01_Linac_MEBT_and_Phases_MinLosses_Pacsys`
+  - `01_Linac_AutosteerRecovery_Pacsys` -> `01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys`
+  - `01_Linac_LossTradeoff_Pacsys` -> `01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys`
+  - `01_Linac_Tank4Quads_Pacsys` -> `01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys`
+  - `01_Linac_Quads_QuadTuning_Pacsys` -> `01_Linac_SCLQuads_and_Tank5Quads_MinLosses_Pacsys`
+  - `01_Linac_OutputTrajectory_Pacsys` -> `01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys`
+  - `01_Linac_Phases_EnergyStabilization_Pacsys` -> `01_Linac_Phases_HoldOutputEnergy_Pacsys`
+  - `01_Linac_400MeVQ16Losses_Pacsys` -> `01_Linac_400MeVQuads_MinQ16Losses_Pacsys`

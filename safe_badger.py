@@ -1,7 +1,7 @@
 """safe-badger: run Badger so that an interrupted session can't leave the machine
 wherever the optimizer put it.
 
-    pixi run safe-badger mini [badger args ...]   e.g.  mini -t 01_Linac_RIL_tuning.yaml
+    pixi run safe-badger mini [badger args ...]   e.g.  mini -t 01_Linac_RIL_MaxOutputCurrent.yaml
     pixi run safe-badger mini -L [badger args ...]  tall window for stacked screens (the MCR):
                                                    bottom screen, grows upward to show every list (to 85 % of it)
     pixi run safe-badger g [badger args ...]      the full GUI, same protection

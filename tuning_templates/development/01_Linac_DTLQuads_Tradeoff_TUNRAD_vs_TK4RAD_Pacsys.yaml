@@ -32,7 +32,7 @@ description: |
   Notes: each step waits 45 s (settle_seconds): L:TUNRAD took 45-60 s to reach its new level after
     the step of 2026-12-15, so without the wait a point is scored on the one before it. Both
     readings follow the turns and pulse rate (about 0.16 and 0.13 per turn/s): keep both steady.
-    Start from a good RIL tune (01_Linac_LossRebalance_Pacsys). Readings on $52, B:BOOEFF and the
+    Start from a good RIL tune (01_Linac_MEBT_and_Phases_MinLosses_Pacsys). Readings on $52, B:BOOEFF and the
     short BLMs on $1F. Settings role nosettings: nothing is written until it is changed; which
     role covers L:QPS1xx-4xx is unconfirmed. Draft, 2026-12-20; not yet run on the machine.
 environment:
@@ -71,7 +71,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_LossTradeoff_Pacsys
+name: 01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

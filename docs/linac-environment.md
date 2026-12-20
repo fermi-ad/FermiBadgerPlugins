@@ -127,7 +127,7 @@ the settings suggest: in that hour `L:QPS408` spanned 1.4 A at a fixed setting,
 The autosteer (page L8) moves `L:D72-74TMH/V` about once a minute to hold six
 supercycle-averaged positions (`L:D73HPA`, `L:D73VPA`, `L:D74HPA`, `L:D74VPA`, `L:Q2HPA`,
 `L:Q2VPA`) on its control file's targets (`G:MVFILE`; `V:MVAUTO` 1 = on). Two computed
-observables, for `development/01_Linac_AutosteerRecovery_Pacsys.yaml`:
+observables, for `development/01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys.yaml`:
 
 - `AutosteerTrimLoad`: the worst trim's |reading - nominal| / tolerance (`setpoints`,
   `autosteer_trim_tol`; from the trims' alarm blocks: nominal -1.007, 0.713, 0.0006, 0, 1.62,
@@ -177,7 +177,7 @@ Not used:
   the autosteer's writes (`L:D73TMV`: 201 settings there in 30 days, about 30,000 changes
   in its own history).
 
-Templates: only `development/01_Linac_OutputTrajectory_Pacsys.yaml` moves
+Templates: only `development/01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys.yaml` moves
 autosteer trims (`L:D72-74TMV`); it now names them in `allow_auto_written` and says to switch
 the autosteer off for the run, as operators did for BO trajectory tuning on 2025-06-27
 (e-log 280573). The operations templates move none.

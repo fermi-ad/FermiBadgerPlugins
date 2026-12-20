@@ -104,7 +104,7 @@ Names follow a convention, so the pickers sort in beam order (README,
 - environment: `<region>_<Descriptive>_Pacsys`, e.g. `01_Linac_Pacsys`;
   the folder, `name` in `__init__.py`, and `name` in `configs.yaml` all match;
 - template: `<region>_<task>_<env>_Pacsys.yaml` in `tuning_templates/development/`,
-  e.g. `01_Linac_OutputTrajectory_Pacsys.yaml`, or just
+  e.g. `01_Linac_VerticalTrims_HoldOutputTrajectory_Pacsys.yaml`, or just
   `<environment name>.yaml` for an environment's general-purpose template.
 
 Region codes: `01` Linac, `02` Xfer400MeV, `03` Booster, `04` BNB, `05`

@@ -142,7 +142,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_LossRebalance_Pacsys
+name: 01_Linac_MEBT_and_Phases_MinLosses_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

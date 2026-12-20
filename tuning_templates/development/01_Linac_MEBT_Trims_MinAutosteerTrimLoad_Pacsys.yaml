@@ -103,7 +103,7 @@ initial_point_actions:
     method: 0
     n_points: 3
   type: add_rand
-name: 01_Linac_AutosteerRecovery_Pacsys
+name: 01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys
 observable_formulas: {}
 relative_to_current: true
 vocs:

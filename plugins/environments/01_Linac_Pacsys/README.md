@@ -3,8 +3,8 @@
 The Linac from the ion sources to the 400 MeV line into the Booster (named
 `01_Linac_RIL_tuning_Pacsys` until 2026-12-17, when it grew from the RIL front end:
 ion sources, LEBT, RFQ, MEBT, and the last Linac trims). This is the
-machine interface behind the operations templates `01_Linac_RIL_tuning.yaml`
-(maximize `L:D7TOR`) and `01_Linac_LossObjective_RIL_tuning.yaml` (minimize `L:TK4RAD`).
+machine interface behind the operations templates `01_Linac_RIL_MaxOutputCurrent.yaml`
+(maximize `L:D7TOR`) and `01_Linac_RIL_MinTK4RAD.yaml` (minimize `L:TK4RAD`).
 It reads and writes ACNET through pacsys.
 
 ## What it can tune (variables)

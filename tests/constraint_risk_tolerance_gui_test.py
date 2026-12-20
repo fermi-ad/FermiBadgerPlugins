@@ -13,14 +13,14 @@ constraint_risk_tolerance (xopt-3.2.2-constraint-risk-tolerance.patch).
   routine composed from it carries it on (so Save as and run archives keep it); a past
   run reopened (refresh_ui, as History does) shows its tolerances again.
 
-development/01_Linac_RILTuning_Pacsys.yaml with every device read mid-range from a
+development/01_Linac_RIL_MaxLinacEfficiency_Pacsys.yaml with every device read mid-range from a
 pacsys FakeBackend: nothing reaches ACNET.
 
 Run from the repo root:
     pixi run python tests/constraint_risk_tolerance_gui_test.py
 """
 from gui_harness import fake_acnet, mid_range, start_gui, stop_workers
-TEMPLATE = "tuning_templates/development/01_Linac_RILTuning_Pacsys.yaml"
+TEMPLATE = "tuning_templates/development/01_Linac_RIL_MaxLinacEfficiency_Pacsys.yaml"
 
 
 def main():
