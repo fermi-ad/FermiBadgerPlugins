@@ -922,10 +922,11 @@ class Environment(environment.Environment):
         # (a fresh load raised; a cached one had skipped this path).
         base_names = [
             name for name in type(self).observables
-            if SETPOINT_SUFFIX not in name and name != OPTICS_STABLE
-        ]
+            if SETPOINT_SUFFIX not in name and name not in (OPTICS_STABLE, ORM_CHANNEL)
+        ]  # orm_rms is the environment's own (get_observables), not the interface's
         design_values = self.interface.get_values(
             base_names, self._line, design_twiss, setpoints=self._setpoints, debug=self.debug,
+            design_twiss=design_twiss,  # a beta-beat channel's design value: 0
             beam=self._loss_beam()
         )
         for name, value in design_values.items():

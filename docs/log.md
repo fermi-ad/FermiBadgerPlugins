@@ -2517,3 +2517,17 @@ Fixes (main):
 - `constraints_at_go_gui_test` failed on the Mac (passes on gmpsai2): Qt5 on macOS drops a
   QMessageBox's window title, and the test found the revert box by its title. It now
   matches the box's text. `pixi run test`: 48 of 48, 103 s.
+
+## 2026-12-20 — VA design setpoints on a fresh load; read-only banner set up
+
+- Pulled (our three commits back from GitHub as `9baa8b9`, `b022f83`, `a010142`; new:
+  `7835517`, the NOSETTINGS read-only banner); `pixi run setup -- --yes`, no Badger running:
+  the banner and constraints-at-go patches are in the operators' Badger.
+- `VA_template_integration_test` failed whenever the Delivery Ring lattice's varcache files
+  were missing (passed once they were rebuilt; reproduced by deleting them).
+  `_record_default_setpoints` (99_Sim_VirtualAccelerator_MADXSuite) read every observable
+  for its design value: a beta-beat channel (`rms(bbetx@...)`) got no `design_twiss`
+  ("needs the design twiss"), and `orm_rms`, the environment's own channel, went to the
+  interface ("Unknown observable channel"). Now it passes `design_twiss` (a beat's design
+  value is 0) and skips `orm_rms`, as `get_observables` does. Test passes cold and warm.
+- `pixi run test` from cold caches: 47 of 48 (`worker_stops_without_gui_test`, as before).
