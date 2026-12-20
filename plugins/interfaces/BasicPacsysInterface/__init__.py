@@ -22,6 +22,39 @@ REDUCTIONS = {
     'absmax': lambda a: float(np.max(np.abs(a))),
 }
 
+# A process's first DPM read can land on a dead server. acsys-proxy hands each new
+# connection to the next of about 10 DPM servers; on gmpsai2 (2026-12-20) one or two of
+# them accepted the connection in 0.01 s but never answered a read, so the first read of a
+# GUI or run worker waited out the full 15 s timeout. A healthy first read takes 0.02-0.04
+# s, and a timed-out connection is dropped, so a retry goes to the next server. So before
+# the first real read, probe with one device at 0.1 s, then 0.5 s, then 2 s; the real read
+# then runs with the usual timeout on a server known to answer. 20 new processes: at most
+# 0.14 s, 4 of them past a dead server.
+PROBE_TIMEOUTS = (0.1, 0.5, 2.0)
+_dpm_probed = False
+
+
+def probe_dpm(drf):
+    """Once per process: a throwaway read of drf (immediate) until a DPM server answers,
+    with growing timeouts. Returns the timeouts that failed. Any answer counts, a device
+    error included: it shows the server is alive."""
+    global _dpm_probed
+    if _dpm_probed:
+        return []
+    _dpm_probed = True
+    probe = drf.split('@')[0] + '@I'
+    failed = []
+    for timeout in PROBE_TIMEOUTS:
+        try:
+            pacsys.get_many([probe], timeout=timeout)
+            break
+        except Exception:
+            failed.append(timeout)
+    if failed:
+        print(f'BasicPacsysInterface: DPM probe {probe}: no answer within {failed} s; retried')
+    return failed
+
+
 class Interface(interface.Interface):
     name = 'BasicPacsysInterface'
     """
@@ -150,6 +183,8 @@ class Interface(interface.Interface):
         if self._backend_override is not None:
             readings = self._backend_override.get_many(drfs, timeout=self._timeout)
         else:
+            if drfs:
+                probe_dpm(drfs[0])  # first read of the process: find a live DPM server
             readings = pacsys.get_many(drfs, timeout=self._timeout)
         if debug: print (f'_get_many({drfs}) got readings: {readings}')
         for r in readings:

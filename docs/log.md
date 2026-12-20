@@ -2551,3 +2551,30 @@ Fixes (main):
   a fork-context SemLock is refused by a spawned process). `worker_stops_without_gui_test`
   also asserts the spawn context (fails without the patch on either platform). Setup here:
   every patch applied to a reinstalled Badger; `pixi run test` 48 of 48, 98 s.
+
+## 2026-12-20 (later) — startup timed; the first DPM read probes for a live server
+
+- Spawned workers vs forked, timed offscreen on gmpsai2 (the RIL template, no Go): no
+  difference to the operator. A spawned worker finishes its imports (1.9 s CPU, another
+  core) about 0.8 s before the template is loaded. Enter to a responsive window with the
+  template: about 6 s: `pixi run` and the launcher 0.2 s, imports 3.4 s (torch 1.2 s, botorch
+  and Xopt's Bayesian generators most of the rest), window 0.8 s, template load 1.6-1.8 s
+  (window frozen). pixi vs conda: the same conda-forge packages, same import times; the env
+  is on local XFS.
+- About 1 template load in 3 took ~17 s: the first ACNET read of a new process waited out
+  the interface's 15 s timeout ("Request timeout"); the next read took 0.02 s. Same with bare
+  pacsys (3 of 10 new processes). acsys-proxy (one address) hands each new connection to the
+  next of ~10 DPM servers, in strict rotation (the pattern repeats every 10 processes; list
+  ids per server); 1 or 2 of them accept the connection in 0.01 s but never answer a read.
+  Opening the connection first does not help (0.01 s even on a dead server); a read finds
+  it. A timed-out read drops the connection, so a retry goes to the next server.
+- BasicPacsysInterface: before a process's first real read, a probe read of the first
+  device (immediate) at 0.1 s, then 0.5 s, then 2 s (`probe_dpm`, user's idea of a short first
+  timeout); the real read keeps its 15 s. Real devices: at most 0.14 s over 20 processes, 4
+  past a dead server. Ten timed startups: 5.7-6.0 s, one past a dead server. Covers the GUI
+  and each run worker (a fresh process since spawn). `tests/pacsys_dpm_probe_test.py`;
+  `pixi run test` 49 of 49.
+- A mistake on the way: two made-up device names (L:MUQ, L:MDQ3) in some timing reads stay
+  DPM_PEND for ~3 s, which made a ladder of timeouts look worse; redone with real devices.
+- Not probed: writes (`pacsys.dpm(auth=...)`, their own connection) and `read_fresh`
+  subscriptions; a first write could still wait on a dead server.
