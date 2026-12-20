@@ -271,7 +271,7 @@ exits undecided. Offline tests pass (`settings_snapshot_test.py`,
     2026-12-18, 45 of 47 with a stale `01_Linac_RIL_tuning_Pacsys/__pycache__` (the rename
     leaves the ignored folder behind; delete it), 46 of 47 without.
     Fixed 2026-12-20: the forked worker hung on an import lock (`badger-1.6.0-spawn-workers.patch`;
-    `docs/log.md`). To confirm on gmpsai2: `pixi run setup -- --yes`, then `pixi run test`.
+    `docs/log.md`). Confirmed on gmpsai2: `pixi run test` 48 of 48 (worker_stops 27 s).
 - Never `pkill -f badger` (or `pgrep -f badger | kill -9`): it also hits the
   launcher, and a SIGKILLed launcher can't restore. `pixi run safe-badger pids`
   says which PID is which.

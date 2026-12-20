@@ -2551,6 +2551,7 @@ Fixes (main):
   a fork-context SemLock is refused by a spawned process). `worker_stops_without_gui_test`
   also asserts the spawn context (fails without the patch on either platform). Setup here:
   every patch applied to a reinstalled Badger; `pixi run test` 48 of 48, 98 s.
+- gmpsai2 (FermiBadgerProdDev session): pulled `00a7ddb`, setup applied the patch, `pixi run test` 48 of 48 in 143 s; `worker_stops_without_gui_test` passes (27 s).
 
 ## 2026-12-20 (later) — startup timed; the first DPM read probes for a live server
 
