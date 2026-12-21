@@ -685,6 +685,9 @@ and doesn't need Badger-developer concepts surfaced as main-window rows.
   1349 and 1468 px (the default is 790), so on 1080-px screens the window stops at 918 px
   and the tab scrolls; the Variables table keeps its 400 px cap (a smaller one in this
   mode would show more of the other lists: not done).
+  - [x] Fixed size, no growing (user, 2026-12-21: the resizing window was unpopular): it
+    opens at 85 % of the bottom monitor's height and keeps that size; a long template
+    scrolls in the Tuning tab. Check on the MCR host.
   - [x] On the MCR host (user: too tall, twice; Qt sees the three monitors as one tall
     screen, so the cap did not bind; new windows opened on the top monitor, the BO viewer
     on the middle one): split by shape, new windows kept on the bottom monitor. User,

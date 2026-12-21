@@ -5,11 +5,10 @@ tall mini window for stacked screens (the MCR's are three high).
 - the bottom screen: the lowest (ties: leftmost);
 - without the flag the window opens as before (1250 x 790);
 - with it, on three stacked 1920 x 1080 screens: the window opens at the lower left of the
-  bottom screen (790 tall, or taller if the empty Tuning tab already scrolls), its width
-  kept (1250 asked, wider if its content needs it); loaded with the RIL loss-objective
-  template (about 1470 px needed), it grows upward, its bottom edge and width kept, to
-  85 % of the bottom screen's height (918 px) and no more: the tab scrolls;
-- on a 2160-px screen, the cap is not reached: it grows until the tab needs no scrolling;
+  bottom screen, its contents 85 % of the screen's height (918 px; the title bar on top), its width kept (1250 asked, wider if its
+  content needs it), and keeps that size: loading the RIL loss-objective template (about
+  1470 px needed) does not resize it; the tab scrolls (the window grew until 2026-12-21);
+- on a 2160-px screen: 85 % of it (1836 px), the whole template shown;
 - a docs window opens beside the main window, as tall, narrowed to the room there; a
   later show keeps where the user moved it;
 - any other window opening off the bottom monitor (at the top of the stack, or centered
@@ -81,7 +80,7 @@ def main():
     three = [QRect(0, 0, 1920, 1080), QRect(0, 1080, 1920, 1080), QRect(0, 2160, 1920, 1080)]
     assert large_window.bottom_screen(three + [QRect(1920, 1080, 1920, 1080)]) == three[2]
     assert large_window.bottom_screen([QRect(1920, 0, 1920, 1080), QRect(0, 0, 1920, 1080)]).left() == 0
-    cap = int(large_window.MAX_SCREEN_FRACTION * 1080)  # 918 px, frame included
+    cap = int(large_window.MAX_SCREEN_FRACTION * 1080)  # 918 px of contents; the title bar on top
 
     # one tall screen for three monitors (the MCR, as Qt sees it): split by its shape; a
     # top panel cut from the top monitor only; FERMIBADGER_SCREEN_ROWS overrides
@@ -110,10 +109,12 @@ def main():
         settle()
         g = w.geometry()
         assert w.frameGeometry().left() == 0, w.frameGeometry()
-        assert (g.bottom(), g.width()) == (screens[-1].bottom(), width) and g.height() >= 790, g
+        cap = int(large_window.MAX_SCREEN_FRACTION * screens[-1].height())
+        assert (g.bottom(), g.width(), g.height()) == (screens[-1].bottom(), width, cap), g  # contents; title bar on top
         editor = w.home_page.routine_editor
         editor.load_template_yaml(False, template_path=TEMPLATE)
         settle()
+        assert w.geometry() == g, (w.geometry(), g)  # a fixed size: loading did not resize it
         return w, editor
 
     def shown(editor):
@@ -124,8 +125,8 @@ def main():
     w, editor = tall(three)
     g, (content, view) = w.geometry(), shown(editor)
     assert view < content, (view, content)  # the template needs more than the cap: it scrolls
-    assert w.frameGeometry().height() == cap and g.bottom() == 3239 and g.width() == width, g
-    print(f"1080-px screens: window {w.frameGeometry().height()} px tall, capped "
+    assert g.height() == cap and g.bottom() == 3239 and g.width() == width, g
+    print(f"1080-px screens: window contents {g.height()} px tall, fixed "
           f"(bottom at {g.bottom()}); Tuning tab {content} px, {view} shown")
 
     docs = editor.window_env_docs
@@ -174,11 +175,10 @@ def main():
     menu.close()
     w.close()
 
-    tall_screen = [QRect(0, 0, 3840, 2160)]  # room under the cap: grows only as needed
+    tall_screen = [QRect(0, 0, 3840, 2160)]  # room for the whole template under the cap
     w, editor = tall(tall_screen)
     g, (content, view) = w.geometry(), shown(editor)
     assert view >= content, (view, content)  # no scrolling
-    assert w.frameGeometry().height() < int(large_window.MAX_SCREEN_FRACTION * 2160), w.frameGeometry()
     assert g.bottom() == 2159 and g.width() == width, g
     print(f"2160-px screen: window {w.frameGeometry().height()} px tall, Tuning tab "
           f"{content} px all shown")

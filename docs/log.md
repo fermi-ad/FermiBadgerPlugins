@@ -2629,3 +2629,17 @@ For review; not run on the machine. Offline tests only.
   - `01_Linac_Phases_EnergyStabilization_Pacsys` -> `01_Linac_Phases_HoldOutputEnergy_Pacsys`
   - `01_Linac_400MeVQ16Losses_Pacsys` -> `01_Linac_400MeVQuads_MinQ16Losses_Pacsys`
   - `03_Booster_InjectionTuning_Pacsys` -> `03_Booster_InjectionKnobs_MinWorstLoss_Pacsys`
+
+## 2026-12-21 — pull and setup; the tall window keeps a fixed size
+
+- Pulled to 6c91a82 (template renames, 45 s RIL waits, loss baselines). No patch changes;
+  setup kept the applied set. `plugin_docs_test` failed: `w_sumsq_zero` (Linac) and
+  `worst_loss_scale` (Booster) came without README entries; documented (3381042). Deleted
+  five ignored folders holding only `__pycache__` (four `*_Acsys` environments,
+  `BasicAcsysInterface`), with the user's OK.
+- `safe-badger mini -L`: no more growing (user: the resizing window was unpopular). The
+  window opens at the lower left of the bottom monitor, its contents 85 % of the monitor's
+  height (the title bar on top: the window manager frames it after it is placed), and keeps
+  that size; a long template scrolls in the Tuning tab. The patch no longer touches
+  `routine_page.py`. Docs windows and the keep-on-the-bottom-monitor rule are unchanged.
+  `tests/large_window_gui_test.py` checks that loading the RIL template does not resize it.

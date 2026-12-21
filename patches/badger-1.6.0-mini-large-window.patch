@@ -1,17 +1,16 @@
 diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_window.py
 --- a/badger/gui/components/large_window.py	1969-12-31 18:00:00
 +++ b/badger/gui/components/large_window.py	2026-12-04 14:38:26
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,131 @@
 +"""Tall mini window for desks with stacked screens (the MCR's are three high).
 +
 +On when FERMIBADGER_LARGE=1 (`pixi run safe-badger mini -L`). The window keeps its width
-+and opens at the lower left of the bottom monitor; whenever the Tuning tab would scroll (at
-+start, on loading a template, on adding rows), it grows upward (never wider, never
-+shrinking) until the tab shows the variable, objective, constraint, and observable lists
-+without scrolling, up to 85 % of the bottom monitor's height (user, 2026-12-01: taller
-+was too tall; past that the tab scrolls). Docs windows open beside it, as tall; any other
-+window or dialog that would open off the bottom monitor (at the top of the stack, or
-+centered on it: the BO viewer) opens over the main window instead.
++and opens at the lower left of the bottom monitor, 85 % of that monitor's height (user,
++2026-12-01: taller was too tall), and keeps that size: a long template scrolls in the
++Tuning tab. (Until 2026-12-21 it opened shorter and grew upward as lists filled; operators
++disliked the moving window.) Docs windows open beside it, as tall; any other window or
++dialog that would open off the bottom monitor (at the top of the stack, or centered on
++it: the BO viewer) opens over the main window instead.
 +
 +Qt may report the stacked monitors as one tall screen (seen on the MCR: new windows went
 +to the top of the top monitor); such a screen is split into rows of monitors by its shape.
@@ -21,7 +20,7 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +import logging
 +import os
 +
-+from PyQt5.QtCore import QEvent, QObject, QRect, Qt, QTimer
++from PyQt5.QtCore import QEvent, QObject, QRect, Qt
 +from PyQt5.QtWidgets import QApplication, QWidget
 +
 +logger = logging.getLogger(__name__)
@@ -56,22 +55,13 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +    return [r for s in QApplication.screens() for r in monitors(s.geometry(), s.availableGeometry())]
 +
 +
-+MAX_SCREEN_FRACTION = 0.85  # of the bottom monitor's height, title bar included (user)
++MAX_SCREEN_FRACTION = 0.85  # of the bottom monitor's height (user): the window's contents;
++# the title bar comes on top (the window manager has not framed the window when it is placed)
 +
 +
 +def bottom_screen(rects):
 +    """The lowest monitor's available area (ties: leftmost)."""
 +    return max(rects, key=lambda r: (r.bottom(), -r.left()))
-+
-+
-+def _top_limit(window, bottom) -> int:
-+    """The highest the window's client area may start: its frame within the cap."""
-+    return bottom.bottom() + 1 - int(MAX_SCREEN_FRACTION * bottom.height()) + _decoration(window)
-+
-+
-+def _decoration(window) -> int:
-+    """Title bar height (0 until the window manager has framed the window)."""
-+    return window.frameGeometry().height() - window.geometry().height()
 +
 +
 +class _KeepDown(QObject):
@@ -105,11 +95,11 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +
 +
 +def place(window):
-+    """The main window at the lower left of the bottom monitor, its width kept; and every
-+    later window kept on that monitor."""
++    """The main window at the lower left of the bottom monitor, its width kept, as tall as
++    the cap allows; and every later window kept on that monitor."""
 +    rects = screen_rects()
 +    bottom = bottom_screen(rects)
-+    h = min(window.height(), bottom.bottom() + 1 - _top_limit(window, bottom))
++    h = int(MAX_SCREEN_FRACTION * bottom.height())
 +    window.setGeometry(bottom.left(), bottom.bottom() + 1 - h, window.width(), h)
 +    window.setProperty(PLACED, True)
 +    app, keep = QApplication.instance(), _KeepDown(window)
@@ -121,25 +111,6 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +                [(s.geometry().getRect(), s.availableGeometry().getRect()) for s in QApplication.screens()],
 +                [r.getRect() for r in rects], bottom.getRect(),
 +                int(MAX_SCREEN_FRACTION * bottom.height()))
-+
-+
-+def follow(area):
-+    """Whenever the scroll area would scroll (its content grew: a template loaded, a row
-+    added), grow its window upward by the hidden height, bottom edge and width kept, up to
-+    the cap. Never shrinks."""
-+    bar = area.verticalScrollBar()
-+    bar.rangeChanged.connect(lambda _lo, hi: hi > 0 and QTimer.singleShot(0, lambda: grow(area)))
-+
-+
-+def grow(area):
-+    short = area.verticalScrollBar().maximum()  # content height - viewport height
-+    if short <= 0:
-+        return
-+    window = area.window()
-+    g = window.geometry()
-+    top = max(_top_limit(window, bottom_screen(screen_rects())), g.top() - short)
-+    if top < g.top():
-+        window.setGeometry(g.left(), top, g.width(), g.bottom() + 1 - top)
 +
 +
 +MIN_DOCS_WIDTH = 400  # px; narrower, the docs' text wraps too much (untested choice)
@@ -162,26 +133,6 @@ diff -ruN a/badger/gui/components/large_window.py b/badger/gui/components/large_
 +    g = main.geometry()
 +    docs.setGeometry(x, g.top(), w, g.height())
 +    docs.setProperty(PLACED, True)
-diff -ruN a/badger/gui/mini/pages/routine_page.py b/badger/gui/mini/pages/routine_page.py
---- a/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:20
-+++ b/badger/gui/mini/pages/routine_page.py	2026-12-01 13:37:33
-@@ -24,6 +24,7 @@
- from PyQt5.QtWidgets import QVBoxLayout, QScrollArea
- from PyQt5.QtWidgets import QApplication, QStyle
- from PyQt5.QtWidgets import QTableWidgetItem, QPlainTextEdit
-+from badger.gui.components import large_window
- from badger.gui.components.navigators import HistoryNavigator
- from coolname import generate_slug
- from xopt import VOCS
-@@ -234,6 +235,8 @@
-         scroll_area.setWidgetResizable(True)
-         scroll_area.setWidget(scroll_content_env)
-         tabs.addTab(scroll_area, "Tuning")
-+        if large_window.enabled():  # safe-badger mini -L: grow to show every list
-+            large_window.follow(scroll_area)
- 
-         # Data panel
-         self.data_panel = BadgerDataPanel(self)
 diff -ruN a/badger/gui/mini/windows/main_window.py b/badger/gui/mini/windows/main_window.py
 --- a/badger/gui/mini/windows/main_window.py	2026-12-01 13:35:18
 +++ b/badger/gui/mini/windows/main_window.py	2026-12-01 13:35:39
@@ -197,7 +148,7 @@ diff -ruN a/badger/gui/mini/windows/main_window.py b/badger/gui/mini/windows/mai
          self.resize(1250, 790)
  
          self.center()
-+        if large_window.enabled():  # safe-badger mini -L: bottom screen, grows upward
++        if large_window.enabled():  # safe-badger mini -L: bottom screen, fixed tall size
 +            large_window.place(self)
  
          # Add pages
