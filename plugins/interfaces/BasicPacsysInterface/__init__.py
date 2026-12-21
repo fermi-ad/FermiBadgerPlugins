@@ -1,6 +1,7 @@
 from badger import interface
 import pacsys
 from pacsys import KerberosAuth
+from pacsys.acnet.errors import ERR_TIMEOUT
 from pacsys.backends import Backend
 from pacsys.errors import DeviceError
 from pacsys.exp import read_fresh
@@ -30,6 +31,9 @@ REDUCTIONS = {
 # the first real read, probe with one device at 0.1 s, then 0.5 s, then 2 s; the real read
 # then runs with the usual timeout on a server known to answer. 20 new processes: at most
 # 0.14 s, 4 of them past a dead server.
+# Mapped the same day by asking each connection its Kerberos service name: the proxy
+# rotates through 13 servers; the same 2 of them never answered a read in two rounds,
+# yet answered the first step of the write handshake.
 PROBE_TIMEOUTS = (0.1, 0.5, 2.0)
 _dpm_probed = False
 
@@ -53,6 +57,24 @@ def probe_dpm(drf):
     if failed:
         print(f'BasicPacsysInterface: DPM probe {probe}: no answer within {failed} s; retried')
     return failed
+
+
+# Every set_values opens a new write connection, so any write can land on a silent server.
+# A write gets WRITE_FIRST_TIMEOUT; if every device timed out, it is sent again with the full
+# timeout: pacsys has dropped the timed-out connection, so the second goes to the next server.
+# Sending the same absolute settings twice leaves the machine as one write would.
+WRITE_FIRST_TIMEOUT = 1.0
+
+
+def write_with_retry(backend, settings, timeout):
+    """backend.write_many(settings), first with WRITE_FIRST_TIMEOUT, then once more with
+    timeout if every result is a timeout. Returns the results of the last attempt."""
+    results = backend.write_many(settings, timeout=min(WRITE_FIRST_TIMEOUT, timeout))
+    if timeout > WRITE_FIRST_TIMEOUT and results and all(r.error_code == ERR_TIMEOUT for r in results):
+        print(f'BasicPacsysInterface: write of {len(settings)} settings: no answer within '
+              f'{WRITE_FIRST_TIMEOUT} s; sent again')
+        results = backend.write_many(settings, timeout=timeout)
+    return results
 
 
 class Interface(interface.Interface):
@@ -343,8 +365,8 @@ class Interface(interface.Interface):
             try:
                 # Explicit .SETTING: identical on the wire (pacsys retargets a bare name to SETTING)
                 # and it keeps pacsys.testing.FakeBackend's stored SETTING in step with the write.
-                results = backend.write_many([(f'{d}.SETTING', v) for d, v in zip(setdevs, setvals)],
-                                             timeout=self._timeout)
+                results = write_with_retry(backend, [(f'{d}.SETTING', v) for d, v in zip(setdevs, setvals)],
+                                           self._timeout)
                 failed = [f'{setdev}: error {result.error_code} {result.message}'
                           for setdev, result in zip(setdevs, results) if not result.ok]
                 if failed:

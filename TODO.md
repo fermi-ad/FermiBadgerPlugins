@@ -8,6 +8,10 @@ Open work, roughly in priority order. Session-by-session detail lives in
 - [x] **Read-only banner; `console` role** (user, 2026-12-20). Both GUIs show a bold
   **NOSETTINGS - READ ONLY MODE** banner while `settings_role` is `nosettings`;
   `settings_role: console` writes with no DPM role (the principal's console class decides).
+- [ ] **Silent DPM servers** (2026-12-20): send the evidence (kept off the public repo, on
+  gmpsai2 only) to the DPM/acsys-proxy maintainers. Meanwhile Badger probes before a process's first read
+  and retries a write that timed out after 1 s. Check the write retry on the MCR (it needs a
+  ticket); watch for "no answer within 1.0 s; sent again" in a run's output.
 - [ ] **Try `settings_role: console` from an MCR console**: `ZZ_PacsysTesting` (scratch
   devices G:AMANDA, Z:CUBE_*), under safe-badger, including Revert.
 - [x] **`01_Linac_Pacsys`: broaden its devices** (user, 2026-12-16). Done

@@ -1,9 +1,10 @@
-"""BasicPacsysInterface's DPM probe: before a process's first real read, a throwaway read
-with growing timeouts (0.1, 0.5, 2 s) finds a DPM server that answers, so the real read
-does not wait out its 15 s timeout on a dead one (2026-12-20, gmpsai2: 1 or 2 of the ~10
+"""BasicPacsysInterface and silent DPM servers (2026-12-20, gmpsai2: 2 of the 13
 servers behind acsys-proxy accepted connections but never answered reads).
+Reads: before a process's first real read, a throwaway read with growing timeouts (0.1,
+0.5, 2 s) finds a server that answers, so the real read does not wait out its 15 s.
+Writes: a write gets 1 s; if every device timed out, it is sent again with 15 s.
 
-pacsys.get_many is replaced by a fake: nothing reaches the control network.
+pacsys.get_many and the write backend are fakes: nothing reaches the control network.
 
 Run from the repo root:
     pixi run test dpm_probe
@@ -12,6 +13,7 @@ import sys
 
 sys.path.insert(0, "plugins")
 import pacsys  # noqa: E402
+from pacsys.acnet.errors import ERR_TIMEOUT  # noqa: E402
 from pacsys.errors import ReadError  # noqa: E402
 
 import interfaces.BasicPacsysInterface as bpi  # noqa: E402
@@ -69,5 +71,47 @@ intf = fresh(dead=0)
 intf._backend_override = type("B", (), {"get_many": lambda self, d, timeout=None: [Reading(x) for x in d]})()
 intf._get_many(["G:AMANDA"])
 assert calls == [], calls
+
+
+class Writer:
+    """A write backend whose first `dead` writes time out on every device, as pacsys
+    reports a silent server (error -6 per device)."""
+    def __init__(self, dead):
+        self.dead, self.writes = dead, []
+
+    def write_many(self, settings, timeout=None):
+        self.writes.append((list(settings), timeout))
+        code = ERR_TIMEOUT if len(self.writes) <= self.dead else 0
+        return [type("R", (), {"error_code": code, "ok": code == 0, "message": ""})()
+                for _ in settings]
+
+
+S = [("L:MDQ1.SETTING", 1.0), ("L:MDQ2.SETTING", 2.0)]
+w = Writer(dead=0)  # a live server: one write, 1 s
+assert all(r.ok for r in bpi.write_with_retry(w, S, 15.0))
+assert w.writes == [(S, 1.0)], w.writes
+w = Writer(dead=1)  # silent server: sent again, with the full timeout
+assert all(r.ok for r in bpi.write_with_retry(w, S, 15.0))
+assert w.writes == [(S, 1.0), (S, 15.0)], w.writes
+w = Writer(dead=2)  # still no answer: the timeouts come back, no third try
+assert not any(r.ok for r in bpi.write_with_retry(w, S, 15.0)) and len(w.writes) == 2
+
+
+class PartWriter(Writer):  # one device answered: an answer, not a silent server
+    def write_many(self, settings, timeout=None):
+        self.writes.append((list(settings), timeout))
+        return [type("R", (), {"error_code": c, "ok": c == 0, "message": ""})() for c in (0, ERR_TIMEOUT)]
+
+
+w = PartWriter(dead=0)
+bpi.write_with_retry(w, S, 15.0)
+assert len(w.writes) == 1, w.writes
+
+# Through set_values, on the test seam: the retry is used for real writes.
+intf = fresh(dead=0)
+intf._backend_override = Writer(dead=1)
+intf._backend_override.get_many = lambda d, timeout=None: [Reading(x) for x in d]
+intf.set_values({"L:MDQ1": 1.0}, "testrole")
+assert [t for _, t in intf._backend_override.writes] == [1.0, 15.0], intf._backend_override.writes
 
 print("pacsys_dpm_probe_test ok")

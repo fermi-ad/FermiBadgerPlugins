@@ -2579,3 +2579,20 @@ Fixes (main):
   DPM_PEND for ~3 s, which made a ladder of timeouts look worse; redone with real devices.
 - Not probed: writes (`pacsys.dpm(auth=...)`, their own connection) and `read_fresh`
   subscriptions; a first write could still wait on a dead server.
+
+## 2026-12-20 (evening) — the silent DPM servers named; writes retried
+
+- Mapped the servers behind acsys-proxy by asking each new connection its Kerberos service name
+  (an empty `Authenticate_request`, no ticket needed). The rotation has 13 servers. In two
+  rounds, the same 2 of them never answered a read; the other 11
+  answered in 0.01 to 0.05 s. All 13 answered the service-name step in 0.001 to 0.12 s, so a
+  probe of the handshake alone would not catch a silent server. (The earlier "~10 servers"
+  was wrong.) The evidence, with server names, is kept off the public repo (on gmpsai2 only).
+- Writes: each `set_values` opens a new write connection, so any write, not only the first,
+  can land on a silent server (2 in 13). `write_with_retry`: 1 s first; if every device timed
+  out (error -6), the write is sent again with 15 s. pacsys drops a timed-out connection, so
+  the second goes to the next server. Absolute settings, so a write applied twice leaves the
+  machine as one would. Untested live (no ticket here); tested with fakes in
+  `tests/pacsys_dpm_probe_test.py`. `pixi run test` 49 of 49.
+- Not changed: the revert in `settings_snapshot.restore` (it already re-reads and retries
+  three times); `read_fresh` subscriptions.
