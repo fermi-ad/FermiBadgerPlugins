@@ -64,6 +64,9 @@ around the current values. Settings with neither are left out.
   many events to average; defaults read one fresh value. Many Booster readings change
   from cycle to cycle with the cycle type (beam to MiniBooNE, studies, null cycles), so
   a template should read its losses on the event of the cycle it tunes.
+- `worst_loss_scale`: `{BLM: [baseline, scale]}` for `WorstLossNorm`, replacing the built-in
+  table and its list of BLMs. Empty (the default): the built-in table, where several
+  baselines are close to the monitors' readings without beam (2026-12-19).
 - `debug`: print every read and write to the terminal.
 
 ## Safety
