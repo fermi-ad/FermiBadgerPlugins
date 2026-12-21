@@ -2434,8 +2434,8 @@ Fixes (main):
 
 ## 2026-12-17 — the 2026-12-16 RIL "crashes" on the MCR; constraints checked at Go
 
-- Report (Donovan, via the user): a 17:43 RIL run went well (it reduced current on the
-  downstream trims); before 19:00 three runs for Daria each "crashed" after about the third
+- Report (an operator, via the user): a 17:43 RIL run went well (it reduced current on the
+  downstream trims); before 19:00 three runs for another operator each "crashed" after about the third
   iteration, with the RIL mis-tuned and DTL/SCL losses up; the RIL was set back by hand from
   the L48 values each time.
 - From `logs/log_2026_12_16.log`, `logs/safe-badger.log`, the safe-badger snapshots and the
