@@ -12,6 +12,17 @@ Open work, roughly in priority order. Session-by-session detail lives in
   gmpsai2 only) to the DPM/acsys-proxy maintainers. Meanwhile Badger probes before a process's first read
   and retries a write that timed out after 1 s. Check the write retry on the MCR (it needs a
   ticket); watch for "no answer within 1.0 s; sent again" in a run's output.
+- [ ] **Write retry: re-send only when nothing was sent?** (user, 2026-12-21; possibly not
+  needed). pacsys returns error -6 both when a write timed out in setup (message "Request
+  timeout": nothing sent) and when `ApplySettings` went out with no reply ("Write outcome
+  unknown after ApplySettings; not retried"). `write_with_retry` checks only the code, so
+  it re-sends the second case too, which pacsys itself refuses to retry. Re-sending the same
+  absolute value ends in the same state; the risk is a late first write landing after a
+  later step's write, and the 1 s also covers each write's new connection and Kerberos
+  handshake, so a slow server also gets the re-send. Possible fix: re-send at once only on
+  "Request timeout"; on outcome unknown, read back `.SETTING` and re-send only if the value
+  did not land. Untested: at which stage the silent servers stall (if before
+  `ApplySettings`, the narrow retry alone covers them).
 - [ ] **Try `settings_role: console` from an MCR console**: `ZZ_PacsysTesting` (scratch
   devices G:AMANDA, Z:CUBE_*), under safe-badger, including Revert.
 - [x] **`01_Linac_Pacsys`: broaden its devices** (user, 2026-12-16). Done
