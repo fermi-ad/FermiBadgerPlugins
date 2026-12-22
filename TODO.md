@@ -68,21 +68,23 @@ Open work, roughly in priority order. Session-by-session detail lives in
   `09_DeliveryRing_Muon_PID_tune_Pacsys`, `99_Sim_Linac_Energy_Opt`, `99_Sim_sphere_3d`
   (and their parts of `tests/env_fixes_test.py`).
 - [ ] **Normalized loss objectives** (user, 2026-12-22, for the future): objective options
-  for a loss reading divided by what the beam was on that event: injected turns (Booster
-  `G:TURNnn`), beam current or intensity (Linac `L:D7TOR`, toroids), event or rep rate
-  (`E:MBRATE`), pulse length, and so on. Then a loss stays comparable when the beam changes
-  mid-run, rather than the optimizer chasing intensity.
-  - Badger already evaluates formula objectives (`badger/formula.py`: `` `L:TK4RAD` /
-    `L:D7TOR` ``; a template's `formulas`). Missing: an easy way to choose one in the
-    objective picker (a "normalized by" choice per loss, from a per-environment list of
-    normalizers), and the safeguards below.
-  - Same event: the loss and its normalizer must be read on the same pulse or cycle
-    (`sample_events`, `average_events`); averaging a ratio vs. a ratio of averages.
-  - No beam: a normalizer near zero makes the ratio blow up. Skip or flag such a reading,
-    with a threshold per normalizer.
-  - Units and baselines: subtract the loss's no-beam reading first (`w_sumsq_zero`,
+  for a loss reading divided by the expected loss for the beam on that event, so a loss
+  stays comparable when the beam changes mid-run, rather than the optimizer chasing
+  intensity.
+  - The denominator: not a single reading (user: `L:D7TOR` is not a good one), but a
+    function fitted to the turns per clock event (Booster `G:TURNnn`), beam current, event
+    and rep rates, pulse length, and so on. ProjectDT_FNAL is building such a function in
+    its "distilled and differentiable simulation" work; asked that session (2026-12-22)
+    what it takes and gives, and how Badger could call it.
+  - Denominator too small (little or no beam): pause the run, or break a constraint, so
+    the optimizer neither divides by almost nothing nor learns from such points.
+  - Badger already evaluates formula objectives (`badger/formula.py`, a template's
+    `formulas`); a fitted function would more likely be an environment observable. Missing:
+    choosing a normalized loss in the objective picker.
+  - Same event: the loss and the inputs to the function must be read on the same pulse or
+    cycle (`sample_events`, `average_events`).
+  - Baselines: subtract the loss's no-beam reading first (`w_sumsq_zero`,
     `worst_loss_scale`), then divide.
-  - Which normalizer suits which loss, per machine: ask the experts.
 - [ ] **Bypass the variables' alarms for a run, from the variables window** (user, 2026-12-22).
   When a variable's range could take it past its alarm limits, offer to bypass those alarms.
   Before anything is bypassed, a confirmation window lists every variable to be bypassed,
