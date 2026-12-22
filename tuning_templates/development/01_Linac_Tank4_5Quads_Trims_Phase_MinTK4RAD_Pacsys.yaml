@@ -36,10 +36,11 @@ description: |
     2026-12-09). The page in e-log 308849 plotted L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD
     vs. L:QPS414.
   Notes: L:TK4RAD integrates, so the tune shifts with rep rate and pulse length (e-log
-    308101): rerun when either changes. Each step waits 45 s (settle_seconds): after a quad
-    step on 2026-12-15 L:TUNRAD took 45-60 s to settle and L:TK4RAD about 30 s. 22 dimensions
-    make a long run (expected improvement needs many points to explore them; at 45 s a step,
-    80 steps take an hour; how many are needed is untested). Some supplies read back away
+    308101): rerun when either changes. Each step waits 10 s (settle_seconds; user, 2026-12-22),
+    less than the settling seen after a quad step on 2026-12-15 (L:TK4RAD about 30 s,
+    L:TUNRAD 45-60 s), so a reading may still be moving. 22 dimensions make a long run
+    (expected improvement needs many points to explore them; at 10 s a step, 80 steps take
+    about 15 min; how many are needed is untested). Some supplies read back away
     from their settings (2026-12-22: QPS411 set 165.9 A, read 176.1; QPS413 set 168.3, read
     182.5); Badger moves and checks the setting. Supplies on one wall breaker interact: a
     supply drawing hard has pulled down the others' currents (e-log 308016, during a fault).
@@ -64,7 +65,7 @@ environment:
       L:D7TOR: 20.5
       defaults: null
     settings_role: ril_tuning
-    settle_seconds: 45.0
+    settle_seconds: 10.0
 formulas: {}
 generator:
   max_travel_distances: null
