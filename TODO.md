@@ -67,6 +67,26 @@ Open work, roughly in priority order. Session-by-session detail lives in
   `01_Linac_AutoSteerRestore_Pacsys`, `01_Linac_MinD7LMSM_using_Tank5Phase_Pacsys`,
   `09_DeliveryRing_Muon_PID_tune_Pacsys`, `99_Sim_Linac_Energy_Opt`, `99_Sim_sphere_3d`
   (and their parts of `tests/env_fixes_test.py`).
+- [ ] **Bypass the variables' alarms for a run, from the variables window** (user, 2026-12-22).
+  When a variable's range could take it past its alarm limits, offer to bypass those alarms.
+  Before anything is bypassed, a confirmation window lists every variable to be bypassed,
+  each with a checkbox; unchecking one leaves its alarm active.
+  - First learn whether Badger can do this. pacsys 0.3.0 can: `pacsys.alarm_block.AnalogAlarm`
+    reads a device's analog alarm block (`.ANALOG@I`: limits, bypass flag), and
+    `AnalogAlarm.modify(device)` writes it back with `bypass = True` (a write to
+    `.ANALOG{...}.RAW`), the same way for `DigitalAlarm`. Unknown: whether the settings
+    role (`ril_tuning`, or `console`) may write alarm blocks; whether operations wants
+    Badger to bypass alarms at all, or prefers that operators bypass them from a console
+    (the alarm system may keep its own record of who bypassed what); and whether to
+    snooze instead of bypass, if ACNET has a snooze.
+  - Which variables: any whose range (window, or hard limits) reaches past the alarm
+    minimum or maximum. The alarm limits are read when the template loads (see
+    **Variable ranges from alarm limits** below; `FakeBackend.set_analog_alarm` for tests).
+  - Undo: record each alarm's bypass state before the run, and restore it at the end of
+    the run, on Revert, and in safe-badger's crash restore (`settings_snapshot.py`), so an
+    alarm is never left bypassed. Show which alarms Badger has bypassed while a run is going.
+  - Related: **RF-phase alarms during a run** (above): the experts asked for
+    `L:RFQPAH`/`L:RFBPAH` to be snoozed; the DTL22 quads' alarms are to be bypassed.
 - [ ] **Clip ranges at alarm limits** (idea, 2026-12-18): clip each side of a variable's
   range at its alarm limits, since the live setting at load need not sit at nominal. Needs
   new functionality (alarm limits read at load); not started.
