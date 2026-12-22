@@ -121,6 +121,64 @@ the settings suggest: in that hour `L:QPS408` spanned 1.4 A at a fixed setting,
   them is an open question for the RF experts.
 - Not done (a larger change): clip each side of a range at the alarm limits, since the
   live setting at load need not sit at the alarm's nominal.
+- 2026-12-22 (user): the quads' (and trims') alarms are likely to be bypassed or snoozed
+  for a run, so alarm room no longer bounds their ranges. The two drift-tube templates that
+  compensate for DTL22 now take their ranges from the hand retunes instead (below).
+
+## Drift-tube quad supplies: faults and coupling (e-log, 2026-10-09 to 12-21)
+
+From the Linac, PreAcc, and Operations logs (75 days, read only). Each low-energy supply
+`L:QPSnnn` ("TKn QPS nn - DTL a,b") drives a pair of drift-tube quads in series, so a pair
+moves together. Beyond that, several faults have hobbled independent control:
+
+- **DTL22 shorted** (2026-11-18, 19; e-log 308016, 308101): `L:QPS412` tripped; DTL22 was
+  found shorted on its downstream lead and bypassed. `L:QPS412` now drives DTL21 alone, and
+  DTL22 is unpowered. The nearby quads and `L:V5QSET` were retuned by hand (308101, 308341,
+  308849, 309687) and must be again as rep rate and pulse length rise.
+- **Shared wall breakers** (308016): while `L:QPS412` fired into the short, raising it to
+  50 A pulled down the currents of the other quads on the same wall breaker; the LRF3 quads
+  went into alarm and `L:QPS401`-`403` tripped. Which supplies share which breaker is not
+  in the log.
+- **`L:QPS406`-`409` tied to `L:QPS407`** (305836, 305860): with `L:QPS407` down (a charred
+  standoff in the stem box, 306147), all four stayed off, "in one way or another tied into
+  QPS407 being off". `L:QPS406` still drops out to zero, with an effect on beam (307210,
+  307259, 309235); `L:QPS407`'s old regulation cards were replaced on 2026-12-07 (309429).
+- **Heat**: regulation drifts with temperature. Operators open cabinet doors and set fans;
+  `L:QPS318` steadied only when the door of `L:QPS317`, the supply above it, was opened
+  (307522).
+- **Regulation (P6) cards**: swapping a card between neighbors is the usual troubleshooting,
+  and it shifts the output: after a swap `L:QPS112` "settled at a slightly lower output"
+  and was renominalized there (305253). Setting and reading differ by several amps on many
+  supplies (2026-12-22: `L:QPS413` +14.3 A, `L:QPS411` +10.2 A, `L:QPS108` -8.1 A), and the
+  alarm nominal follows the reading.
+- **Jumps and drift within a shift**: `L:QPS112` (several jumps the morning of 2026-12-18),
+  `L:QPS101`, `105`, `114`, `119`, `233`, `302`, `305`, `308`, `413`, `417`, and others;
+  operators knob them back to nominal.
+
+What the templates do about it:
+
+- `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml` (e-log #3): 18 knobs
+  around DTL22 (Tank 4 supplies `L:QPS404`, `405`, `408`-`412`, `414`-`416`; Tank 5
+  `L:QPS501`-`503`; the Tank 4 and 5 entrance trims `L:HT4IN`, `L:VT4IN`, `L:HT5IN`,
+  `L:VT5IN`, the DTL's only steering trims there; `L:V5QSET`), and 4 context variables.
+  Ranges +-4 A on the quads (the 2026-11-30 retune moved them 3-5 A), the trims' +-0.12 A
+  (the environment's limits: not set in 90 days), `L:V5QSET` +-2 deg.
+- `development/01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys.yaml` (MOBO): its 10
+  steady supplies, ranges +-3 A (its documented trades came from 2.1-2.7 A steps), and 7
+  context variables.
+- Context variables (`L:QPSnnn.READING`, read every step and modeled, never moved): the
+  troubled supplies near the knobs, so a jump during a run is modeled instead of being
+  blamed on the knobs. Range: the alarm nominal +- (tolerance + 2 A), rounded; a reading
+  outside it widens it. Nine in the environment: `L:QPS112`, `114`, `233`, `302`, `305`,
+  `406`, `407`, `413`, `417`.
+- Size: a dozen or two dimensions at most (user, 2026-12-22): more needs longer runs for
+  expected improvement to explore, but makes a solid, operational result likelier. Tank 4:
+  22; trade-off: 17. How many steps either needs is untested.
+- A supply in trouble is not a knob: a template moves only supplies with no recorded
+  trouble lately, except `L:QPS412` in the Tank 4 template (it drives DTL21 alone, steady
+  since the bypass; whether it should move is for the Linac group). A separate template for
+  a drifting supply (e-log #4) is not needed: operators knob it back to its nominal, which
+  needs no search.
 
 ## The 400 MeV autosteer (2026-12-17)
 
@@ -193,3 +251,5 @@ the autosteer off for the run, as operators did for BO trajectory tuning on 2025
 - `L:RFBPAN`'s offset: 0.0 (user) vs. the operators' 0.4 deg.
 - Template ranges vs. alarm limits: rerun `scripts/alarm_room.py` after retunes (the room
   moves with the readings); RF-phase alarms during a run (above).
+- Which drift-tube supplies share a wall breaker (their readings belong in the
+  observables of a template that moves one of them): ask the Linac group.

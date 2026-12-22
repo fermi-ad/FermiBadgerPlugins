@@ -55,6 +55,12 @@ _BULK_PS = {
 # held-out weeks, the user's rule (better in at least 3 of 14 weeks, pooled R2 up at least
 # 0.01; docs/ril-source-context.md). Each source's own; a template ticks Context for the
 # source in use.
+#
+# Also drift-tube quad supplies that wander, step, or drop out (e-log, 2026-10 to 12;
+# docs/linac-environment.md): a template that tunes their neighbors reads them as context,
+# so a jump during a run is modeled, not blamed on the knobs. Range: the alarm nominal
+# +- (alarm tolerance + 2 A), alarm blocks read 2026-12-22, rounded to 0.1 A (a judgment,
+# untested); a reading outside it widens it, as above.
 _CONTEXT = {
     "L:AARCI.READING": [11.41, 11.80],     # source A arc current
     "L:ASRCI.READING": [1.895, 1.907],     # source A source heater current
@@ -62,6 +68,15 @@ _CONTEXT = {
     "L:BARCI.READING": [12.80, 13.09],
     "L:BSRCI.READING": [2.001, 2.008],
     "L:BEXTV.READING": [-33.28, -33.11],
+    "L:QPS112.READING": [211.0, 227.0],    # jumps, several a shift (2026-12-18)
+    "L:QPS114.READING": [205.0, 215.0],    # drifted to its limit (2026-12-15)
+    "L:QPS233.READING": [115.3, 126.3],    # steps (2026-12-16)
+    "L:QPS302.READING": [150.8, 160.8],    # steps and drift (2026-11-21, 22)
+    "L:QPS305.READING": [126.7, 136.7],    # fell 2.7 A (2026-12-15)
+    "L:QPS406.READING": [129.5, 139.5],    # drops out to zero (2026-12-04)
+    "L:QPS407.READING": [135.0, 145.0],    # regulation cards replaced (2026-12-07)
+    "L:QPS413.READING": [177.4, 187.4],    # toggles into alarm (2026-11-20 to 12-11)
+    "L:QPS417.READING": [144.9, 156.9],    # noisy readback (2026-12-08)
 }
 
 _TABLE = os.path.join(os.path.dirname(__file__), "devices.csv")

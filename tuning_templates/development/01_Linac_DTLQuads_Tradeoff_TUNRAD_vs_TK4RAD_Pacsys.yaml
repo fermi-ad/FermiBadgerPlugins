@@ -27,8 +27,15 @@ description: |
   Observables: G:LINEFF, L:D7TOR, L:D7LMSM, L:D12LM, L:D21LM, and downstream B:BOOEFF, B:BLMS06,
     B:BLMS13, B:BLMV10: the commonest stated reason for RIL tuning is Booster or 400 MeV losses,
     so watch that a point on the front does not raise them.
-  Ranges: +-2 A (L:QPS304 +-1.2) around the live settings at load (Automatic). On 2026-12-20 the
-    readings, moved by the range, stayed inside their alarm limits (+-3 A about nominal).
+  Ranges: +-3 A around the live settings at load (Automatic): the trades above came from steps
+    of 2.1 to 2.7 A. The quads' alarms are to be bypassed or snoozed for a run, so their
+    windows (about +-3 A about nominal) do not bound the ranges.
+  Context variables (read every step and modeled, never moved): the readings of seven
+    supplies left alone that have jumped or drifted lately, near the knobs: L:QPS112 (jumps,
+    several a shift, 2026-12-18), L:QPS114 (drifted to its limit, 12-15), L:QPS233 (a step,
+    12-16), L:QPS302 (steps and drift, 11-21 and 22), L:QPS305 (fell 2.7 A, 12-15), L:QPS406
+    (drops out to zero, 12-04), L:QPS413 (toggles into alarm, 11-20 to 12-11). A jump during a
+    run is then modeled, not blamed on the knobs. 17 dimensions in all.
   Notes: each step waits 45 s (settle_seconds): L:TUNRAD took 45-60 s to reach its new level after
     the step of 2026-12-15, so without the wait a point is scored on the one before it. Both
     readings follow the turns and pulse rate (about 0.16 and 0.13 per turn/s): keep both steady.
@@ -111,103 +118,152 @@ vocs:
     L:QPS111:
       default_value: null
       domain:
-      - 143.0
-      - 147.0
+      - 142.0
+      - 148.0
       dtype: null
       type: ContinuousVariable
+    L:QPS112.READING:
+      default_value: null
+      domain:
+      - 211.0
+      - 227.0
+      dtype: null
+      type: ContextualVariable
     L:QPS113:
       default_value: null
       domain:
-      - 198.0
-      - 202.0
+      - 197.0
+      - 203.0
       dtype: null
       type: ContinuousVariable
+    L:QPS114.READING:
+      default_value: null
+      domain:
+      - 205.0
+      - 215.0
+      dtype: null
+      type: ContextualVariable
     L:QPS231:
       default_value: null
       domain:
-      - 136.0
-      - 140.0
+      - 135.0
+      - 141.0
       dtype: null
       type: ContinuousVariable
     L:QPS232:
       default_value: null
       domain:
-      - 149.0
-      - 153.0
+      - 148.0
+      - 154.0
       dtype: null
       type: ContinuousVariable
+    L:QPS233.READING:
+      default_value: null
+      domain:
+      - 115.3
+      - 126.3
+      dtype: null
+      type: ContextualVariable
     L:QPS301:
       default_value: null
       domain:
-      - 122.0
-      - 126.0
+      - 121.0
+      - 127.0
       dtype: null
       type: ContinuousVariable
+    L:QPS302.READING:
+      default_value: null
+      domain:
+      - 150.8
+      - 160.8
+      dtype: null
+      type: ContextualVariable
     L:QPS303:
       default_value: null
       domain:
-      - 123.0
-      - 127.0
+      - 122.0
+      - 128.0
       dtype: null
       type: ContinuousVariable
     L:QPS304:
       default_value: null
       domain:
-      - 126.8
-      - 129.2
+      - 125.0
+      - 131.0
       dtype: null
       type: ContinuousVariable
+    L:QPS305.READING:
+      default_value: null
+      domain:
+      - 126.7
+      - 136.7
+      dtype: null
+      type: ContextualVariable
     L:QPS306:
       default_value: null
       domain:
-      - 126.0
-      - 130.0
+      - 125.0
+      - 131.0
       dtype: null
       type: ContinuousVariable
+    L:QPS406.READING:
+      default_value: null
+      domain:
+      - 129.5
+      - 139.5
+      dtype: null
+      type: ContextualVariable
     L:QPS409:
       default_value: null
       domain:
-      - 126.74
-      - 130.74
+      - 125.74
+      - 131.74
       dtype: null
       type: ContinuousVariable
     L:QPS410:
       default_value: null
       domain:
-      - 108.53
-      - 112.53
+      - 107.53
+      - 113.53
       dtype: null
       type: ContinuousVariable
+    L:QPS413.READING:
+      default_value: null
+      domain:
+      - 177.4
+      - 187.4
+      dtype: null
+      type: ContextualVariable
 vrange_hard_limit: {}
 vrange_limit_options:
   L:QPS111:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS113:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS231:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS232:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS301:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS303:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS304:
-    delta: 1.2
+    delta: 3.0
     limit_option_idx: 2
   L:QPS306:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS409:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
   L:QPS410:
-    delta: 2.0
+    delta: 3.0
     limit_option_idx: 2
 xopt_version: 3.2.2

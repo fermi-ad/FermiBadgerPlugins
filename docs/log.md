@@ -2643,3 +2643,23 @@ For review; not run on the machine. Offline tests only.
   that size; a long template scrolls in the Tuning tab. The patch no longer touches
   `routine_page.py`. Docs windows and the keep-on-the-bottom-monitor rule are unchanged.
   `tests/large_window_gui_test.py` checks that loading the RIL template does not resize it.
+
+## 2026-12-22 — DTL22 compensation: quad-supply faults from the e-log; context variables
+
+- E-log (Linac, PreAcc, Operations; 75 days; read only, the query wrapper and tunnel
+  rebuilt from the 2026-12-16 session): beyond DTL22's short, supplies on one wall breaker
+  pull each other down (308016), `L:QPS406`-`409` went off with `L:QPS407` (305860), heat
+  and regulation-card swaps move outputs (307522, 305253), and a dozen supplies jump or
+  drift within a shift. Recorded in `docs/linac-environment.md` ("Drift-tube quad
+  supplies"). Live (ACL via gmpsai2, read only): no supply in alarm; setting vs. reading
+  offsets of 3-8 A are common, up to 14.3 A (`L:QPS413`).
+- `01_Linac_Pacsys`: nine context variables `L:QPSnnn.READING` (112, 114, 233, 302, 305,
+  406, 407, 413, 417), range the alarm nominal +- (tolerance + 2 A).
+- Tank 4 template (#3) enlarged and renamed `01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys`
+  -> `01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys` (user: almost any quad, and the few
+  trims, may help; a dozen or two dimensions at most): 18 knobs (Tank 4 and 5 quads, the
+  Tank 4 and 5 entrance trims, `L:V5QSET`; `L:QPS412` now a knob) and 4 context variables;
+  +-4 A on the quads (user: the alarms will likely be bypassed or snoozed, so alarm room no
+  longer bounds the ranges; the 11-30 hand retune moved 3-5 A).
+- Loss trade-off (MOBO): 7 context variables; +-3 A (its trades came from 2.1-2.7 A steps).
+- #4 closed: covered by the context variables; no template of its own.

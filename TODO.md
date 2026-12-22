@@ -61,7 +61,8 @@ Open work, roughly in priority order. Session-by-session detail lives in
   stay inside the alarm limits (`scripts/alarm_room.py`, `docs/linac-environment.md`).
 - [ ] **RF-phase alarms during a run** (RF experts: "parameters need to be snoozed"): the
   `L:RFQPAH` and `L:RFBPAH` ranges exceed their alarm limits. Clarification pending (user)
-  before anything is built.
+  before anything is built. 2026-12-22 (user): the quads' alarms are likely to be bypassed or
+  snoozed for a run, so their alarm windows no longer bound the DTL22 templates' ranges.
 - [ ] **Remove the template-less environments** (user, 2026-12-18: later):
   `01_Linac_AutoSteerRestore_Pacsys`, `01_Linac_MinD7LMSM_using_Tank5Phase_Pacsys`,
   `09_DeliveryRing_Muon_PID_tune_Pacsys`, `99_Sim_Linac_Energy_Opt`, `99_Sim_sphere_3d`
@@ -87,17 +88,23 @@ read before building each template: **the entries' comments, and their attached 
 Operations log, and entries older than two years (e.g. when the Tank 5 quad broke). In
 order of the user's priority: #3 first, after the enlarged Linac environment above.
 
-- [ ] **#3 Tank 4 quads after the DTL22 short** (first). Drafted 2026-12-17:
-  `development/01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys.yaml` (loads offline); next: confirm the
-  settings role covers `L:QPS4xx`, then a machine trial. `L:QPS412` ("TK4 QPS 12 - DTL
-  21,22") tripped 2026-11-18; DTL22 was found shorted and bypassed 2026-11-19, so the supply
-  now drives DTL21 alone. Losses in Tank 4 rose sharply; the experts retuned the nearby
-  quads and `L:V5QSET` to about 25 mA out with acceptable losses, and must iterate again as
-  rep rate and pulse length rise, since `L:TK4RAD` integrates (308101); Tank 4 quads
-  rechecked after collimator moves (308849, 309687). Knobs: `L:QPS401`-`L:QPS413`,
-  `L:V5QSET`. Objective: `L:TK4RAD` with `L:D7TOR` held (or the reverse). All in
-  `01_Linac_Pacsys` since 2026-12-17. Also: the log says a Tank 5 quad is still broken
-  (307428; which one, and since when, not found in two years of Linac/PreAcc entries).
+- [ ] **#3 Tank 4 quads after the DTL22 short** (first). Drafted 2026-12-17, enlarged
+  2026-12-22 (user: almost any quad in the line, and the few steering trims, may be called on
+  to compensate; a dozen or two dimensions at most):
+  `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml`, 18 knobs (Tank 4
+  `L:QPS404`, `405`, `408`-`412`, `414`-`416`; Tank 5 `L:QPS501`-`503`; trims `L:HT4IN`,
+  `L:VT4IN`, `L:HT5IN`, `L:VT5IN`; `L:V5QSET`) and 4 context variables (`L:QPS406`, `407`,
+  `413`, `417` readings). Ranges +-4 A on the quads (alarms to be bypassed or snoozed).
+  Next: the settings role for `L:QPS4xx`, `L:QPS5xx`, and the trims (or the `console`
+  trial), the Linac group on `L:QPS412` as a knob and on which supplies share a wall
+  breaker, then a machine trial (a long run: 22 dimensions). Background, faults, and
+  coupling: `docs/linac-environment.md` ("Drift-tube quad supplies"). `L:QPS412` ("TK4 QPS
+  12 - DTL 21,22") tripped 2026-11-18; DTL22 was found shorted and bypassed 2026-11-19, so
+  the supply drives DTL21 alone. The experts retuned the nearby quads and `L:V5QSET` to
+  about 25 mA out (308101) and must iterate as rep rate and pulse length rise, since
+  `L:TK4RAD` integrates; rechecked after collimator moves (308849, 309687). Also: the log
+  says a Tank 5 quad is still broken (307428; which one, and since when, not found in two
+  years of Linac/PreAcc entries).
 - [ ] **#1 400 MeV autosteer trims out of range or in alarm** (a standing request, user
   2026-12-17). Drafted 2026-12-17: `development/01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys.yaml`
   (objective `AutosteerTrimLoad`, constraint `AutosteerPositionError`, `settle_seconds` 90;
@@ -126,12 +133,15 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   quad doublets and trims, RFQ and buncher phases. Objective: high-energy losses, with
   low-energy losses capped and `L:D7TOR` held. The existing loss template minimizes
   `L:TK4RAD` alone.
-- [ ] **#4 Drifting or regulation-faulty low-energy quad supplies**: they wander, alarm,
-  or drop to zero, and ops knob them back, about 20 times (`L:QPS118`, `119`, `318`, `406`,
-  `407`, `412`, `105`, `111`, `108`, `509`, `305`, `417`; 285568, 286179, 287309, 287924,
-  289196, 289205, 305505, 305860, 307240, 307716, 308281, 309235). Idea (untested): retune
-  the neighbors with the drifting supply as a Context variable (read each step, not
-  tuned). All twelve supplies are in `01_Linac_Pacsys`.
+- [x] **#4 Drifting or regulation-faulty low-energy quad supplies** (2026-12-22): no
+  template of its own (operators knob a drifting supply back to its nominal; nothing to
+  search). Instead, the troubled supplies near a template's knobs are read as context
+  variables (`L:QPSnnn.READING`; nine in `01_Linac_Pacsys`), so a jump during a run is
+  modeled: 4 in the Tank 4 template (#3), 7 in
+  `development/01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys.yaml` (ranges +-3 A
+  there). Untested on the machine: whether the model uses them (length scales). E-log
+  record of the faults (2026-10 to 12: shared wall breakers, `L:QPS406`-`409` tied to
+  `L:QPS407`, heat, regulation cards): `docs/linac-environment.md`.
 - [ ] **#5 Retune after intensity cuts with the 750 keV collimator** (`L:750COL`). Drafted
   2026-12-17: `development/01_Linac_RIL_and_Tank5Phase_MinTUNRAD_Pacsys.yaml`. Each cut
   is followed by a retune for more beam, and the trajectory "hopscotches" off center

@@ -21,7 +21,7 @@ TEMPLATE = "tuning_templates/development/01_Linac_RIL_MaxLinacEfficiency_Pacsys.
 # A MOBO template (badger-1.6.0-mobo-no-turbo-warning.patch): Badger's filter drops
 # turbo_controller for mobo, and loading it warned six times that the field was missing.
 MOBO = "tuning_templates/development/01_Linac_RIL_Tradeoff_OutputCurrent_vs_TUNRAD_Pacsys.yaml"
-TANK4 = "tuning_templates/development/01_Linac_Tank4Quads_and_Tank5Phase_MinTK4RAD_Pacsys.yaml"  # e-log #3
+TANK4 = "tuning_templates/development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml"  # e-log #3
 # the other e-log drafts (TODO.md #1, #2, #5, #7)
 DRAFTS = [f"tuning_templates/development/01_Linac_{n}_Pacsys.yaml" for n in
           ("MEBT_Trims_MinAutosteerTrimLoad", "MEBT_and_Phases_MinLosses",
@@ -80,7 +80,8 @@ def main():
         assert not errors, errors
         r4 = editor._compose_routine()
         assert sorted(r4.vocs.constraint_names) == ["L:D7LMSM", "L:D7TOR-SETPOINT"], r4.vocs.constraint_names
-        assert len(r4.vocs.variable_names) == 6 and not fb.writes, r4.vocs.variable_names
+        ctx = [v for v in r4.vocs.variable_names if v.endswith(".READING")]  # context variables
+        assert (len(r4.vocs.variable_names), len(ctx)) == (22, 4) and not fb.writes, r4.vocs.variable_names
         for path in DRAFTS:  # each loads quietly, with the constraints it declares
             errors.clear()
             editor.load_template_yaml(False, template_path=path)

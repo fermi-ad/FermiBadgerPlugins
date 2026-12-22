@@ -41,7 +41,7 @@ for dev, (lo, hi) in HAND.items():
 assert E.variables['L:RFQPAH'] == [145.0, 225.0]  # widened 2026-12-17 (user)
 C7, V4 = 'L:C7PHAS,L:L7PADJ,tol3@1.0', 'L:V4SQ,L:V4QSET,tol3@0.1'  # read/set pairs
 for dev in ('L:QPS412', 'L:QPS101', 'L:Q22', C7, V4, 'L:RFBPAN', 'B:Q3', 'B:MV1', 'mult:MUQ',
-            'L:AARCI.READING'):
+            'L:AARCI.READING', 'L:QPS112.READING', 'L:QPS413.READING'):
     assert dev in E.variables, dev
 for dev in ('L:C7PHAS', 'L:L7PADJ', 'L:V4QSET'):  # only through their pairs
     assert dev not in E.variables, dev
