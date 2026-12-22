@@ -67,6 +67,22 @@ Open work, roughly in priority order. Session-by-session detail lives in
   `01_Linac_AutoSteerRestore_Pacsys`, `01_Linac_MinD7LMSM_using_Tank5Phase_Pacsys`,
   `09_DeliveryRing_Muon_PID_tune_Pacsys`, `99_Sim_Linac_Energy_Opt`, `99_Sim_sphere_3d`
   (and their parts of `tests/env_fixes_test.py`).
+- [ ] **Normalized loss objectives** (user, 2026-12-22, for the future): objective options
+  for a loss reading divided by what the beam was on that event: injected turns (Booster
+  `G:TURNnn`), beam current or intensity (Linac `L:D7TOR`, toroids), event or rep rate
+  (`E:MBRATE`), pulse length, and so on. Then a loss stays comparable when the beam changes
+  mid-run, rather than the optimizer chasing intensity.
+  - Badger already evaluates formula objectives (`badger/formula.py`: `` `L:TK4RAD` /
+    `L:D7TOR` ``; a template's `formulas`). Missing: an easy way to choose one in the
+    objective picker (a "normalized by" choice per loss, from a per-environment list of
+    normalizers), and the safeguards below.
+  - Same event: the loss and its normalizer must be read on the same pulse or cycle
+    (`sample_events`, `average_events`); averaging a ratio vs. a ratio of averages.
+  - No beam: a normalizer near zero makes the ratio blow up. Skip or flag such a reading,
+    with a threshold per normalizer.
+  - Units and baselines: subtract the loss's no-beam reading first (`w_sumsq_zero`,
+    `worst_loss_scale`), then divide.
+  - Which normalizer suits which loss, per machine: ask the experts.
 - [ ] **Bypass the variables' alarms for a run, from the variables window** (user, 2026-12-22).
   When a variable's range could take it past its alarm limits, offer to bypass those alarms.
   Before anything is bypassed, a confirmation window lists every variable to be bypassed,
