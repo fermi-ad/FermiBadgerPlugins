@@ -2663,3 +2663,11 @@ For review; not run on the machine. Offline tests only.
   longer bounds the ranges; the 11-30 hand retune moved 3-5 A).
 - Loss trade-off (MOBO): 7 context variables; +-3 A (its trades came from 2.1-2.7 A steps).
 - #4 closed: covered by the context variables; no template of its own.
+
+## 2026-12-22 — pulled d5040d3; risk-tolerance tooltip wrapped
+
+- Pulled d5040d3 (Tank 4 template enlarged, quad-supply context variables); no patch
+  changes. Template lint and docs tests pass.
+- The Risk Tolerance tooltip (constraint table header and spin box) was one very long line
+  (user). Now in short lines with blank lines between its three parts. The change is in
+  `badger-1.6.0-noise-shapes.patch`, which sets the final text. Setup reapplied the patches.

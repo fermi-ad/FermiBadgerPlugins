@@ -6,7 +6,7 @@ diff -ruN a/badger/gui/components/con_table.py b/badger/gui/components/con_table
          )
          self.horizontalHeaderItem(4).setToolTip('Stopping: the run stops if a measured value breaks this constraint.')
 -        self.horizontalHeaderItem(5).setToolTip("Risk Tolerance: the largest chance, according to the constraint's model, that you accept of a proposed point breaking this constraint. 100% = no limit (the default). 0.01% is the most cautious setting: the model is never certain, so 0 is not possible and becomes 0.01%. If no point meets it, that step ignores it and says so in the log.")
-+        self.horizontalHeaderItem(5).setToolTip("Risk Tolerance: the largest chance you accept that a fresh reading at a proposed point breaks this constraint, according to the constraint's model and its noise (the device's noise profile in plugins/noise_profiles if it has one, else Gaussian). 100% = no limit (the default). 0.01% is the most cautious setting: the model is never certain, so 0 is not possible and becomes 0.01%. If no point meets it, that step ignores it and says so in the log.")
++        self.horizontalHeaderItem(5).setToolTip("Risk Tolerance: the largest chance you accept that a fresh reading\nat a proposed point breaks this constraint, according to the\nconstraint's model and its noise (the device's noise profile in\nplugins/noise_profiles if it has one, else Gaussian).\n\n100% = no limit (the default).\n0.01% is the most cautious setting: the model is never certain,\nso 0 is not possible and becomes 0.01%.\n\nIf no point meets it, that step ignores it and says so in the log.")
  
      def default_info(self) -> list[Any]:
          """
@@ -15,7 +15,7 @@ diff -ruN a/badger/gui/components/con_table.py b/badger/gui/components/con_table
          risk_spinbox.setCorrectionMode(QAbstractSpinBox.CorrectToNearestValue)
          risk_spinbox.setValue(info[3] if len(info) > 3 else 100.0)
 -        risk_spinbox.setToolTip("Risk Tolerance: the largest chance, according to the constraint's model, that you accept of a proposed point breaking this constraint. 100% = no limit (the default). 0.01% is the most cautious setting: the model is never certain, so 0 is not possible and becomes 0.01%. If no point meets it, that step ignores it and says so in the log.")
-+        risk_spinbox.setToolTip("Risk Tolerance: the largest chance you accept that a fresh reading at a proposed point breaks this constraint, according to the constraint's model and its noise (the device's noise profile in plugins/noise_profiles if it has one, else Gaussian). 100% = no limit (the default). 0.01% is the most cautious setting: the model is never certain, so 0 is not possible and becomes 0.01%. If no point meets it, that step ignores it and says so in the log.")
++        risk_spinbox.setToolTip("Risk Tolerance: the largest chance you accept that a fresh reading\nat a proposed point breaks this constraint, according to the\nconstraint's model and its noise (the device's noise profile in\nplugins/noise_profiles if it has one, else Gaussian).\n\n100% = no limit (the default).\n0.01% is the most cautious setting: the model is never certain,\nso 0 is not possible and becomes 0.01%.\n\nIf no point meets it, that step ignores it and says so in the log.")
  
          return (relation_combo, threshold_spinbox, critical_checkbox, risk_spinbox)
 diff -ruN a/badger/gui/components/noise_profiles.py b/badger/gui/components/noise_profiles.py
