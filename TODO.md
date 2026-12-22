@@ -8,27 +8,19 @@ Open work, roughly in priority order. Session-by-session detail lives in
 - [x] **Read-only banner; `console` role** (user, 2026-12-20). Both GUIs show a bold
   **NOSETTINGS - READ ONLY MODE** banner while `settings_role` is `nosettings`;
   `settings_role: console` writes with no DPM role (the principal's console class decides).
+- [ ] **Try `settings_role: console` from an MCR console**: `ZZ_PacsysTesting` (scratch
+  devices G:AMANDA, Z:CUBE_*), under safe-badger, including Revert. If DPM accepts it,
+  the open role questions (`L:QPS4xx` in #3, the `B:` quads in #7) are moot.
 - [ ] **Silent DPM servers** (2026-12-20): send the evidence (kept off the public repo, on
   gmpsai2 only) to the DPM/acsys-proxy maintainers. Meanwhile Badger probes before a process's first read
   and retries a write that timed out after 1 s. Check the write retry on the MCR (it needs a
   ticket); watch for "no answer within 1.0 s; sent again" in a run's output.
-- [ ] **Write retry: re-send only when nothing was sent?** (user, 2026-12-21; possibly not
-  needed). pacsys returns error -6 both when a write timed out in setup (message "Request
-  timeout": nothing sent) and when `ApplySettings` went out with no reply ("Write outcome
-  unknown after ApplySettings; not retried"). `write_with_retry` checks only the code, so
-  it re-sends the second case too, which pacsys itself refuses to retry. Re-sending the same
-  absolute value ends in the same state; the risk is a late first write landing after a
-  later step's write, and the 1 s also covers each write's new connection and Kerberos
-  handshake, so a slow server also gets the re-send. Possible fix: re-send at once only on
-  "Request timeout"; on outcome unknown, read back `.SETTING` and re-send only if the value
-  did not land. Untested: at which stage the silent servers stall (if before
-  `ApplySettings`, the narrow retry alone covers them).
-- [ ] **Try `settings_role: console` from an MCR console**: `ZZ_PacsysTesting` (scratch
-  devices G:AMANDA, Z:CUBE_*), under safe-badger, including Revert.
 - [x] **`01_Linac_Pacsys`: broaden its devices** (user, 2026-12-16). Done
-  2026-12-17, uncommitted: 320 settings and 481 readings from the ion sources to the 400 MeV
+  2026-12-17: 320 settings and 481 readings from the ion sources to the 400 MeV
   line; `docs/linac-environment.md`. Shared devices take the Linac's newer logged ranges,
   not the Booster's (stale for 3), and not the Booster's `auto_written` flags (an artifact).
+- [ ] **Tall `-L` mini window, fixed size** (2026-12-21): check on the MCR host (85 % of
+  the bottom monitor, no growing; a long template scrolls in the Tuning tab).
 - [ ] **Booster and MIRR tables: are their logged "settings" readings?** (found 2026-12-17)
   For Linac devices the logger's 1 Hz `.SETTING` history is the reading (setting history:
   ACL `logger_get L_NAME`, node Sets); 59 of 311 Linac settings lay outside their ranges
@@ -40,6 +32,17 @@ Open work, roughly in priority order. Session-by-session detail lives in
   log: bursts from console pages). Apply the Linac's off-state and setting-log rules.
   (Since 2026-12-18 the cavity phases are pairs; the `L:L7PADJ` pair keeps the table's
   artifact flag until then.)
+- [ ] **Write retry: re-send only when nothing was sent?** (user, 2026-12-21; possibly not
+  needed). pacsys returns error -6 both when a write timed out in setup (message "Request
+  timeout": nothing sent) and when `ApplySettings` went out with no reply ("Write outcome
+  unknown after ApplySettings; not retried"). `write_with_retry` checks only the code, so
+  it re-sends the second case too, which pacsys itself refuses to retry. Re-sending the same
+  absolute value ends in the same state; the risk is a late first write landing after a
+  later step's write, and the 1 s also covers each write's new connection and Kerberos
+  handshake, so a slow server also gets the re-send. Possible fix: re-send at once only on
+  "Request timeout"; on outcome unknown, read back `.SETTING` and re-send only if the value
+  did not land. Untested: at which stage the silent servers stall (if before
+  `ApplySettings`, the narrow retry alone covers them).
 - [x] **`01_Linac_EnergyStabilization_Pacsys`: pair value from the wrong device** (found
   and fixed 2026-12-17, with `ZZ_Archetype_Pacsys` and the developer guide; bounds 0-360,
   tolerances tol3@1.0 and tol3@1.5): `get_variables` reads a pair's live reading (`L:C7PHAS`, ~163 deg) and Badger
@@ -92,8 +95,8 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   quads and `L:V5QSET` to about 25 mA out with acceptable losses, and must iterate again as
   rep rate and pulse length rise, since `L:TK4RAD` integrates (308101); Tank 4 quads
   rechecked after collimator moves (308849, 309687). Knobs: `L:QPS401`-`L:QPS413`,
-  `L:V5QSET`. Objective: `L:TK4RAD` with `L:D7TOR` held (or the reverse). Gap: Tank 4
-  quads are in no environment yet. Also: the log says a Tank 5 quad is still broken
+  `L:V5QSET`. Objective: `L:TK4RAD` with `L:D7TOR` held (or the reverse). All in
+  `01_Linac_Pacsys` since 2026-12-17. Also: the log says a Tank 5 quad is still broken
   (307428; which one, and since when, not found in two years of Linac/PreAcc entries).
 - [ ] **#1 400 MeV autosteer trims out of range or in alarm** (a standing request, user
   2026-12-17). Drafted 2026-12-17: `development/01_Linac_MEBT_Trims_MinAutosteerTrimLoad_Pacsys.yaml`
@@ -128,7 +131,7 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
   `407`, `412`, `105`, `111`, `108`, `509`, `305`, `417`; 285568, 286179, 287309, 287924,
   289196, 289205, 305505, 305860, 307240, 307716, 308281, 309235). Idea (untested): retune
   the neighbors with the drifting supply as a Context variable (read each step, not
-  tuned). Same gap as #3.
+  tuned). All twelve supplies are in `01_Linac_Pacsys`.
 - [ ] **#5 Retune after intensity cuts with the 750 keV collimator** (`L:750COL`). Drafted
   2026-12-17: `development/01_Linac_RIL_and_Tank5Phase_MinTUNRAD_Pacsys.yaml`. Each cut
   is followed by a retune for more beam, and the trajectory "hopscotches" off center
