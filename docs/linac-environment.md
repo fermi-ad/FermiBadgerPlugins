@@ -157,10 +157,11 @@ moves together. Beyond that, several faults have hobbled independent control:
 
 What the templates do about it:
 
-- `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml` (e-log #3): 22 knobs
-  around DTL22 (Tank 4 supplies `L:QPS404`-`417`; Tank 5 `L:QPS501`-`503`; the Tank 4 and 5
-  entrance trims `L:HT4IN`, `L:VT4IN`, `L:HT5IN`, `L:VT5IN`, the DTL's only steering trims
-  there; `L:V5QSET`), and 2 context variables (`L:QPS406`, `413`).
+- `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml` (e-log #3): the
+  operators' saved version of 2026-12-22, 19 knobs around DTL22 (Tank 4 supplies
+  `L:QPS404`-`417`, troubled ones included; the Tank 4 and 5 entrance trims `L:HT4IN`,
+  `L:VT4IN`, `L:HT5IN`, `L:VT5IN`, the DTL's only steering trims there; `L:V5QSET`), no
+  context variables, 5 s wait. The Tank 5 quads `L:QPS501`-`503` were dropped.
   Ranges +-4 A on the quads (the 2026-11-30 retune moved them 3-5 A), the trims' +-0.12 A
   (the environment's limits: not set in 90 days), `L:V5QSET` +-2 deg.
 - `development/01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys.yaml` (MOBO): 17

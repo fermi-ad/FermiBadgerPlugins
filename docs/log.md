@@ -2686,3 +2686,12 @@ For review; not run on the machine. Offline tests only.
   context: 24 dimensions.
 - `docs/linac-environment.md` and TODO #3 updated; `quiet_template_load_gui_test` asserts
   (24, 2).
+- Later (gmpsai2), user's choice: the Tank 4 template (`development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml`)
+  replaced by the operators' saved version of 15:33 (user): 5 s wait; `L:QPS406`, `407`,
+  `413`, `417` moved, no longer context variables; Tank 5 quads `L:QPS501`-`503` dropped
+  (19 knobs); `L:D7TOR-SETPOINT < 4.25` (about 2.1 mA, was 0.5 mA); current settings as the
+  only starting point; TuRBO length 2.0. The four supplies came over with Badger's default
+  range rule (a fraction of the reading: zero width if a supply drops out to 0, as `L:QPS406`
+  does); given +-4 A like the other quads. Description rewritten to match.
+  This replaces the Tank 4 change above (22 knobs + 2 context); the loss trade-off change
+  stands. `quiet_template_load_gui_test` now asserts (19, 0) for Tank 4.

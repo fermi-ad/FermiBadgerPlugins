@@ -81,7 +81,7 @@ def main():
         r4 = editor._compose_routine()
         assert sorted(r4.vocs.constraint_names) == ["L:D7LMSM", "L:D7TOR-SETPOINT"], r4.vocs.constraint_names
         ctx = [v for v in r4.vocs.variable_names if v.endswith(".READING")]  # context variables
-        assert (len(r4.vocs.variable_names), len(ctx)) == (24, 2) and not fb.writes, r4.vocs.variable_names
+        assert (len(r4.vocs.variable_names), len(ctx)) == (19, 0) and not fb.writes, r4.vocs.variable_names
         for path in DRAFTS:  # each loads quietly, with the constraints it declares
             errors.clear()
             editor.load_template_yaml(False, template_path=path)

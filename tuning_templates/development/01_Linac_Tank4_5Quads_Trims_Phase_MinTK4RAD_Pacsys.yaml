@@ -6,15 +6,13 @@ description: |
   Goal: lower the Tank 4 losses, raised since DTL22 shorted and was bypassed (2026-11-19), by
     retuning the quads, trims, and phase around it, holding the output current.
   Objective: L:TK4RAD MINIMIZE.
-  Variables (22): Tank 4 quad supplies L:QPS404-417, troubled or not (the goal: settings for
-    all of them that recover good performance; user, 2026-12-22); Tank 5 quad supplies
-    L:QPS501-503 (the match into Tank 5); the Tank 4 and Tank 5 entrance steering trims
+  Variables (19): the Tank 4 quad supplies L:QPS404-417; the Tank 4 and Tank 5 entrance
+    steering trims
     L:HT4IN, L:VT4IN, L:HT5IN, L:VT5IN (the only steering trims near DTL22); the Tank 5 phase
     L:V5QSET. Each drift-tube supply drives a pair of quads in series; L:QPS412 ("TK4 QPS 12 -
-    DTL 21,22") now drives DTL21 alone. In a fault L:QPS406-409 have followed L:QPS407: with
-    407 down, all four stayed off (e-log 305860). Left out: L:QPS401-403 (far upstream, to keep
-    the dimension at two dozen).
-  Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
+    DTL 21,22") now drives DTL21 alone. Left out: L:QPS401-403 (far upstream) and the Tank 5
+    quad supplies L:QPS501-503 (the match into Tank 5; in the earlier version).
+  Constraints: L:D7TOR-SETPOINT < 4.25: L:D7TOR within about 2.1 mA of its target (setpoints,
     L:D7TOR: the intensity agreed with Booster; 20.5 here); a retune that raises L:D7TOR is
     not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_RIL_MinTK4RAD.
   Observables: L:D7TOR, L:D7LMSM, G:LINEFF, L:TO4IN, L:TK1RAD, L:TUNRAD, and the largest
@@ -25,13 +23,10 @@ description: |
     (the RF experts' bound); around the live settings at load (Automatic). The quads' and
     trims' alarms are to be bypassed or snoozed for a run, so their windows (about +-3 A and
     +-0.2 A about nominal) do not bound the ranges.
-  Context variables (read every step and modeled, never moved): the readings of the two knobs
-    whose current can leave their setting: L:QPS406 drops out to zero (e-log 309235); L:QPS413
-    toggles into alarm (308125, 309189, 309906) and reads about 14 A above its setting. The
-    model then sees what each supply did, not only what was asked, and a dropout is not blamed
-    on the other knobs. Not read as context, to keep 24 dimensions: L:QPS407 (quiet since its
-    regulation cards were replaced, 309429) and L:QPS417 (its trouble is a noisy readback,
-    309603, which would add noise, not information).
+  Supplies with recorded trouble, now moved like the others (until 2026-12-22 they were read
+    as context variables, never moved): L:QPS406 drops out to zero (e-log 309235), 407's
+    regulation cards were replaced (309429), 413 toggles into alarm (308125, 309189, 309906) and
+    reads 14 A above its setting, 417's readback is noisy (309603).
   Basis: DTL22 shorted and was bypassed on 2026-11-19 (e-log 308101). The nearby quads were
     retuned by hand that night (QPS408 132 -> 99, QPS409 140 -> 113, QPS410 137 -> 115,
     QPS411 131 -> 155, QPS412 145 -> 68, QPS413 138 -> 166 A, and L:V5QSET), again at 15 Hz
@@ -40,18 +35,20 @@ description: |
     2026-12-09). The page in e-log 308849 plotted L:D7TOR, L:D7LMSM, G:LINEFF, and L:TK4RAD
     vs. L:QPS414.
   Notes: L:TK4RAD integrates, so the tune shifts with rep rate and pulse length (e-log
-    308101): rerun when either changes. Each step waits 10 s (settle_seconds; user, 2026-12-22),
+    308101): rerun when either changes. Each step waits 5 s (settle_seconds; user, 2026-12-22),
     less than the settling seen after a quad step on 2026-12-15 (L:TK4RAD about 30 s,
-    L:TUNRAD 45-60 s), so a reading may still be moving. 24 dimensions make a long run
-    (expected improvement needs many points to explore them; at 10 s a step, 80 steps take
-    about 15 min; how many are needed is untested). Some supplies read back away
+    L:TUNRAD 45-60 s), so a reading may still be moving. 19 dimensions make a long run
+    (expected improvement needs many points to explore them; at 5 s a step, 80 steps take
+    about 7 min of waiting; how many are needed is untested). Some supplies read back away
     from their settings (2026-12-22: QPS411 set 165.9 A, read 176.1; QPS413 set 168.3, read
     182.5); Badger moves and checks the setting. Supplies on one wall breaker interact: a
     supply drawing hard has pulled down the others' currents (e-log 308016, during a fault).
     The settings role must cover L:QPS4xx, L:QPS5xx, and the trims: ril_tuning covers
     L:V5QSET, the rest is unconfirmed (01_Linac_SCLQuads_and_Tank5Quads_MinLosses_Pacsys
     writes L:QPS5xx as linac_quads); a refused write stops the run. Readings on $52.
-    Expected improvement with the safety TuRBO controller. Not yet run on the machine.
+    Expected improvement with the safety TuRBO controller, starting from the current
+    settings only. Run on the machine 2026-12-22; this version is the operators' saved
+    template of that day.
   Open questions: which supplies share a wall breaker with the knobs (their readings would
     belong in the observables); whether L:QPS412, which drives DTL21 alone, should move;
     L:QPS401-403 in place of the trims.
@@ -69,7 +66,7 @@ environment:
       L:D7TOR: 20.5
       defaults: null
     settings_role: ril_tuning
-    settle_seconds: 10.0
+    settle_seconds: 5.0
 formulas: {}
 generator:
   max_travel_distances: null
@@ -84,7 +81,7 @@ generator:
     name: LBFGS
   turbo_controller:
     failure_tolerance: 6
-    length: 0.021475
+    length: 2.0
     length_max: 2.0
     length_min: 0.007813
     name: SafetyTurboController
@@ -93,11 +90,6 @@ generator:
     success_tolerance: 6
 initial_point_actions:
 - type: add_curr
-- config:
-    fraction: 0.1
-    method: 0
-    n_points: 3
-  type: add_rand
 name: 01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys
 observable_formulas: {}
 relative_to_current: true
@@ -111,7 +103,7 @@ vocs:
     L:D7TOR-SETPOINT:
       dtype: null
       type: LessThanConstraint
-      value: 0.25
+      value: 4.25
   objectives:
     L:TK4RAD:
       dtype: null
@@ -137,148 +129,113 @@ vocs:
     L:HT5IN:
       default_value: null
       domain:
-      - 2.33
-      - 2.57
+      - 2.3298
+      - 2.5698
       dtype: null
       type: ContinuousVariable
     L:QPS404:
       default_value: null
       domain:
-      - 117.0
-      - 125.0
+      - 116.9927
+      - 124.9927
       dtype: null
       type: ContinuousVariable
     L:QPS405:
       default_value: null
       domain:
-      - 128.0
-      - 136.0
+      - 127.9885
+      - 135.9885
       dtype: null
       type: ContinuousVariable
     L:QPS406:
       default_value: null
       domain:
-      - 130.2
-      - 138.2
+      - 128.7706
+      - 136.7706
       dtype: null
       type: ContinuousVariable
-    L:QPS406.READING:
-      default_value: null
-      domain:
-      - 129.5
-      - 139.5
-      dtype: null
-      type: ContextualVariable
     L:QPS407:
       default_value: null
       domain:
-      - 126.9
-      - 134.9
+      - 127.197
+      - 135.197
       dtype: null
       type: ContinuousVariable
     L:QPS408:
       default_value: null
       domain:
-      - 68.27
-      - 76.27
+      - 68.2599
+      - 76.2599
       dtype: null
       type: ContinuousVariable
     L:QPS409:
       default_value: null
       domain:
-      - 124.7
-      - 132.7
+      - 124.727
+      - 132.727
       dtype: null
       type: ContinuousVariable
     L:QPS410:
       default_value: null
       domain:
-      - 106.5
-      - 114.5
+      - 106.5309
+      - 114.5309
       dtype: null
       type: ContinuousVariable
     L:QPS411:
       default_value: null
       domain:
-      - 161.9
-      - 169.9
+      - 161.9298
+      - 169.9298
       dtype: null
       type: ContinuousVariable
     L:QPS412:
       default_value: null
       domain:
-      - 97.8
-      - 105.8
+      - 97.8429
+      - 105.8429
       dtype: null
       type: ContinuousVariable
     L:QPS413:
       default_value: null
       domain:
-      - 168.1
-      - 176.1
+      - 164.2568
+      - 172.2568
       dtype: null
       type: ContinuousVariable
-    L:QPS413.READING:
-      default_value: null
-      domain:
-      - 177.4
-      - 187.4
-      dtype: null
-      type: ContextualVariable
     L:QPS414:
       default_value: null
       domain:
-      - 138.2
-      - 146.2
+      - 138.2119
+      - 146.2119
       dtype: null
       type: ContinuousVariable
     L:QPS415:
       default_value: null
       domain:
-      - 141.0
-      - 149.0
+      - 140.9966
+      - 148.9966
       dtype: null
       type: ContinuousVariable
     L:QPS416:
       default_value: null
       domain:
-      - 155.9
-      - 163.9
+      - 155.9216
+      - 163.9216
       dtype: null
       type: ContinuousVariable
     L:QPS417:
       default_value: null
       domain:
-      - 152.2
-      - 160.2
-      dtype: null
-      type: ContinuousVariable
-    L:QPS501:
-      default_value: null
-      domain:
-      - 167.0
-      - 175.0
-      dtype: null
-      type: ContinuousVariable
-    L:QPS502:
-      default_value: null
-      domain:
-      - 152.0
-      - 160.0
-      dtype: null
-      type: ContinuousVariable
-    L:QPS503:
-      default_value: null
-      domain:
-      - 118.0
-      - 126.0
+      - 145.1737
+      - 153.1737
       dtype: null
       type: ContinuousVariable
     L:V5QSET:
       default_value: null
       domain:
-      - -37.75
-      - -33.75
+      - -37.8903
+      - -33.8903
       dtype: null
       type: ContinuousVariable
     L:VT4IN:
@@ -291,10 +248,11 @@ vocs:
     L:VT5IN:
       default_value: null
       domain:
-      - 1.845
-      - 2.085
+      - 1.8451
+      - 2.0851
       dtype: null
       type: ContinuousVariable
+vrange_hard_limit: {}
 vrange_limit_options:
   L:HT4IN:
     delta: 0.12
@@ -342,15 +300,6 @@ vrange_limit_options:
     delta: 4.0
     limit_option_idx: 2
   L:QPS417:
-    delta: 4.0
-    limit_option_idx: 2
-  L:QPS501:
-    delta: 4.0
-    limit_option_idx: 2
-  L:QPS502:
-    delta: 4.0
-    limit_option_idx: 2
-  L:QPS503:
     delta: 4.0
     limit_option_idx: 2
   L:V5QSET:
