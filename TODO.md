@@ -73,9 +73,33 @@ Open work, roughly in priority order. Session-by-session detail lives in
   intensity.
   - The denominator: not a single reading (user: `L:D7TOR` is not a good one), but a
     function fitted to the turns per clock event (Booster `G:TURNnn`), beam current, event
-    and rep rates, pulse length, and so on. ProjectDT_FNAL is building such a function in
-    its "distilled and differentiable simulation" work; asked that session (2026-12-22)
-    what it takes and gives, and how Badger could call it.
+    and rep rates, pulse length, and so on.
+  - It exists (answer from the "distilled and differentiable simulation" session,
+    2026-12-22): fitted linear coefficients in fermi-ad/norns, `prototypes/coach/menu.yaml`
+    (`beam_load`, `expected`, `expected_by_event`), applied by `compare()` and
+    `compare_event()` in `prototypes/coach/coach.py`; method in
+    `docs/evaluations/linac-loss-vs-turns.md`. Plain Python and YAML, no torch. The
+    nornsCoachBayes session fitted it and owns it.
+    - Beam load: pulses with beam (`L:D7TOR` > 5 mA on each pulse), each tagged with the
+      TCLK event fired within 10 ms of it (13-17, 19, 1C, 1D), and that event's turns
+      setting `G:TURN<event>`.
+    - Linac loss sums (`L:TK4RAD`, `L:TUNRAD`, integrating monitors): level = base +
+      per_unit x turns per second over all events, per minute. Ready to try. Fitted
+      2026-11-20 to 12-19, after the Tank 4 quad loss: refit after any hardware change.
+      Valid over 22 to 248 turns/s.
+    - Per-pulse readings (`G:LINEFF`, Booster BLMs, a D-line sum): level = level0 +
+      per_turn x turns + per_mA x (I - 21 mA), from the same pulse. Booster fits
+      provisional (9 days of data), some with negative intercepts: divide by the
+      beam-dependent part only, or subtract the expected level and scale by `misfit` (what
+      the coach does). Valid over about 9 to 17 turns.
+    - Each fit has a `misfit` (spread about the fit, in the monitor's units), and two levels:
+      "typical" (median) and "attainable" (best tenth). The intercept includes the no-beam
+      pedestal.
+    - When to pause: the coach calls a minute unknown when no pulse exceeds 5 mA, when more
+      than 2 % of beam pulses have no turns setting, or below 22 turns/s. It compares only
+      over at least 3 steady minutes (load step < 5 %). Both constants are untested.
+    - For Badger: about ten lines to read the YAML; the cost is reading the inputs (the
+      event tag, the turns setting, and `L:D7TOR` for each pulse).
   - Denominator too small (little or no beam): pause the run, or break a constraint, so
     the optimizer neither divides by almost nothing nor learns from such points.
   - Badger already evaluates formula objectives (`badger/formula.py`, a template's
