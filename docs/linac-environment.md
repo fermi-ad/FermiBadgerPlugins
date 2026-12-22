@@ -157,26 +157,29 @@ moves together. Beyond that, several faults have hobbled independent control:
 
 What the templates do about it:
 
-- `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml` (e-log #3): 18 knobs
-  around DTL22 (Tank 4 supplies `L:QPS404`, `405`, `408`-`412`, `414`-`416`; Tank 5
-  `L:QPS501`-`503`; the Tank 4 and 5 entrance trims `L:HT4IN`, `L:VT4IN`, `L:HT5IN`,
-  `L:VT5IN`, the DTL's only steering trims there; `L:V5QSET`), and 4 context variables.
+- `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml` (e-log #3): 22 knobs
+  around DTL22 (Tank 4 supplies `L:QPS404`-`417`; Tank 5 `L:QPS501`-`503`; the Tank 4 and 5
+  entrance trims `L:HT4IN`, `L:VT4IN`, `L:HT5IN`, `L:VT5IN`, the DTL's only steering trims
+  there; `L:V5QSET`), and 2 context variables (`L:QPS406`, `413`).
   Ranges +-4 A on the quads (the 2026-11-30 retune moved them 3-5 A), the trims' +-0.12 A
   (the environment's limits: not set in 90 days), `L:V5QSET` +-2 deg.
-- `development/01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys.yaml` (MOBO): its 10
-  steady supplies, ranges +-3 A (its documented trades came from 2.1-2.7 A steps), and 7
-  context variables.
+- `development/01_Linac_DTLQuads_Tradeoff_TUNRAD_vs_TK4RAD_Pacsys.yaml` (MOBO): 17
+  supplies (10 steady, 7 troubled), ranges +-3 A (its documented trades came from 2.1-2.7 A
+  steps), and the 7 troubled ones' readings as context variables.
 - Context variables (`L:QPSnnn.READING`, read every step and modeled, never moved): the
-  troubled supplies near the knobs, so a jump during a run is modeled instead of being
-  blamed on the knobs. Range: the alarm nominal +- (tolerance + 2 A), rounded; a reading
+  readings of troubled supplies that are also knobs, so the model sees what each supply did,
+  not only what was asked, and a jump or dropout is not blamed on the other knobs. Range: the alarm nominal +- (tolerance + 2 A), rounded; a reading
   outside it widens it. Nine in the environment: `L:QPS112`, `114`, `233`, `302`, `305`,
   `406`, `407`, `413`, `417`.
 - Size: a dozen or two dimensions at most (user, 2026-12-22): more needs longer runs for
   expected improvement to explore, but makes a solid, operational result likelier. Tank 4:
-  22; trade-off: 17. How many steps either needs is untested.
-- A supply in trouble is not a knob: a template moves only supplies with no recorded
-  trouble lately, except `L:QPS412` in the Tank 4 template (it drives DTL21 alone, steady
-  since the bypass; whether it should move is for the Linac group). A separate template for
+  24; trade-off: 24. How many steps either needs is untested.
+- A supply in trouble is a knob too (user, 2026-12-22): the goal is to learn settings for
+  the troubled supplies as well as the well-behaved ones, settings that recover good
+  performance. Its reading is a context variable where its current can leave its setting
+  (dropouts, jumps, steps, offsets); left out where the dimension would pass two dozen, for
+  the quietest (Tank 4: `L:QPS407`, repaired; `L:QPS417`, a noisy readback only). Until
+  2026-12-22 the templates moved only supplies with no recorded trouble lately. A separate template for
   a drifting supply (e-log #4) is not needed: operators knob it back to its nominal, which
   needs no search.
 

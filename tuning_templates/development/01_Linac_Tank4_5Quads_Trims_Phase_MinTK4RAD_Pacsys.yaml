@@ -6,12 +6,14 @@ description: |
   Goal: lower the Tank 4 losses, raised since DTL22 shorted and was bypassed (2026-11-19), by
     retuning the quads, trims, and phase around it, holding the output current.
   Objective: L:TK4RAD MINIMIZE.
-  Variables (18): Tank 4 quad supplies L:QPS404, 405, 408-412, 414-416; Tank 5 quad supplies
+  Variables (22): Tank 4 quad supplies L:QPS404-417, troubled or not (the goal: settings for
+    all of them that recover good performance; user, 2026-12-22); Tank 5 quad supplies
     L:QPS501-503 (the match into Tank 5); the Tank 4 and Tank 5 entrance steering trims
     L:HT4IN, L:VT4IN, L:HT5IN, L:VT5IN (the only steering trims near DTL22); the Tank 5 phase
     L:V5QSET. Each drift-tube supply drives a pair of quads in series; L:QPS412 ("TK4 QPS 12 -
-    DTL 21,22") now drives DTL21 alone. Left out: L:QPS401-403 (far upstream, to keep the
-    dimension near two dozen) and the supplies read as context.
+    DTL 21,22") now drives DTL21 alone. In a fault L:QPS406-409 have followed L:QPS407: with
+    407 down, all four stayed off (e-log 305860). Left out: L:QPS401-403 (far upstream, to keep
+    the dimension at two dozen).
   Constraints: L:D7TOR-SETPOINT < 0.25: L:D7TOR within 0.5 mA of its target (setpoints,
     L:D7TOR: the intensity agreed with Booster; 20.5 here); a retune that raises L:D7TOR is
     not wanted (e-log 308849). L:D7LMSM < 18, as in 01_Linac_RIL_MinTK4RAD.
@@ -23,11 +25,13 @@ description: |
     (the RF experts' bound); around the live settings at load (Automatic). The quads' and
     trims' alarms are to be bypassed or snoozed for a run, so their windows (about +-3 A and
     +-0.2 A about nominal) do not bound the ranges.
-  Context variables (read every step and modeled, never moved): L:QPS406, 407, 413, and 417
-    readings, Tank 4 supplies with recorded trouble: 406 drops out to zero (e-log 309235),
-    407's regulation cards were replaced (309429), 413 toggles into alarm (308125, 309189,
-    309906) and reads 14 A above its setting, 417's readback is noisy (309603). A jump during
-    a run is then modeled, not blamed on the knobs.
+  Context variables (read every step and modeled, never moved): the readings of the two knobs
+    whose current can leave their setting: L:QPS406 drops out to zero (e-log 309235); L:QPS413
+    toggles into alarm (308125, 309189, 309906) and reads about 14 A above its setting. The
+    model then sees what each supply did, not only what was asked, and a dropout is not blamed
+    on the other knobs. Not read as context, to keep 24 dimensions: L:QPS407 (quiet since its
+    regulation cards were replaced, 309429) and L:QPS417 (its trouble is a noisy readback,
+    309603, which would add noise, not information).
   Basis: DTL22 shorted and was bypassed on 2026-11-19 (e-log 308101). The nearby quads were
     retuned by hand that night (QPS408 132 -> 99, QPS409 140 -> 113, QPS410 137 -> 115,
     QPS411 131 -> 155, QPS412 145 -> 68, QPS413 138 -> 166 A, and L:V5QSET), again at 15 Hz
@@ -38,7 +42,7 @@ description: |
   Notes: L:TK4RAD integrates, so the tune shifts with rep rate and pulse length (e-log
     308101): rerun when either changes. Each step waits 10 s (settle_seconds; user, 2026-12-22),
     less than the settling seen after a quad step on 2026-12-15 (L:TK4RAD about 30 s,
-    L:TUNRAD 45-60 s), so a reading may still be moving. 22 dimensions make a long run
+    L:TUNRAD 45-60 s), so a reading may still be moving. 24 dimensions make a long run
     (expected improvement needs many points to explore them; at 10 s a step, 80 steps take
     about 15 min; how many are needed is untested). Some supplies read back away
     from their settings (2026-12-22: QPS411 set 165.9 A, read 176.1; QPS413 set 168.3, read
@@ -151,6 +155,13 @@ vocs:
       - 136.0
       dtype: null
       type: ContinuousVariable
+    L:QPS406:
+      default_value: null
+      domain:
+      - 130.2
+      - 138.2
+      dtype: null
+      type: ContinuousVariable
     L:QPS406.READING:
       default_value: null
       domain:
@@ -158,13 +169,13 @@ vocs:
       - 139.5
       dtype: null
       type: ContextualVariable
-    L:QPS407.READING:
+    L:QPS407:
       default_value: null
       domain:
-      - 135.0
-      - 145.0
+      - 126.9
+      - 134.9
       dtype: null
-      type: ContextualVariable
+      type: ContinuousVariable
     L:QPS408:
       default_value: null
       domain:
@@ -200,6 +211,13 @@ vocs:
       - 105.8
       dtype: null
       type: ContinuousVariable
+    L:QPS413:
+      default_value: null
+      domain:
+      - 168.1
+      - 176.1
+      dtype: null
+      type: ContinuousVariable
     L:QPS413.READING:
       default_value: null
       domain:
@@ -228,13 +246,13 @@ vocs:
       - 163.9
       dtype: null
       type: ContinuousVariable
-    L:QPS417.READING:
+    L:QPS417:
       default_value: null
       domain:
-      - 144.9
-      - 156.9
+      - 152.2
+      - 160.2
       dtype: null
-      type: ContextualVariable
+      type: ContinuousVariable
     L:QPS501:
       default_value: null
       domain:
@@ -290,6 +308,12 @@ vrange_limit_options:
   L:QPS405:
     delta: 4.0
     limit_option_idx: 2
+  L:QPS406:
+    delta: 4.0
+    limit_option_idx: 2
+  L:QPS407:
+    delta: 4.0
+    limit_option_idx: 2
   L:QPS408:
     delta: 4.0
     limit_option_idx: 2
@@ -305,6 +329,9 @@ vrange_limit_options:
   L:QPS412:
     delta: 4.0
     limit_option_idx: 2
+  L:QPS413:
+    delta: 4.0
+    limit_option_idx: 2
   L:QPS414:
     delta: 4.0
     limit_option_idx: 2
@@ -312,6 +339,9 @@ vrange_limit_options:
     delta: 4.0
     limit_option_idx: 2
   L:QPS416:
+    delta: 4.0
+    limit_option_idx: 2
+  L:QPS417:
     delta: 4.0
     limit_option_idx: 2
   L:QPS501:

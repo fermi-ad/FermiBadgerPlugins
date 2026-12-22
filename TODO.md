@@ -153,13 +153,14 @@ order of the user's priority: #3 first, after the enlarged Linac environment abo
 - [ ] **#3 Tank 4 quads after the DTL22 short** (first). Drafted 2026-12-17, enlarged
   2026-12-22 (user: almost any quad in the line, and the few steering trims, may be called on
   to compensate; a dozen or two dimensions at most):
-  `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml`, 18 knobs (Tank 4
-  `L:QPS404`, `405`, `408`-`412`, `414`-`416`; Tank 5 `L:QPS501`-`503`; trims `L:HT4IN`,
-  `L:VT4IN`, `L:HT5IN`, `L:VT5IN`; `L:V5QSET`) and 4 context variables (`L:QPS406`, `407`,
-  `413`, `417` readings). Ranges +-4 A on the quads (alarms to be bypassed or snoozed).
+  `development/01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys.yaml`, 22 knobs (Tank 4
+  `L:QPS404`-`417`, troubled supplies included: user, 2026-12-22, the goal is settings for
+  all of them that recover good performance; Tank 5 `L:QPS501`-`503`; trims `L:HT4IN`,
+  `L:VT4IN`, `L:HT5IN`, `L:VT5IN`; `L:V5QSET`) and 2 context variables (`L:QPS406`, `413`
+  readings). Ranges +-4 A on the quads (alarms to be bypassed or snoozed).
   Next: the settings role for `L:QPS4xx`, `L:QPS5xx`, and the trims (or the `console`
   trial), the Linac group on `L:QPS412` as a knob and on which supplies share a wall
-  breaker, then a machine trial (a long run: 22 dimensions). Background, faults, and
+  breaker, then a machine trial (a long run: 24 dimensions). Background, faults, and
   coupling: `docs/linac-environment.md` ("Drift-tube quad supplies"). `L:QPS412` ("TK4 QPS
   12 - DTL 21,22") tripped 2026-11-18; DTL22 was found shorted and bypassed 2026-11-19, so
   the supply drives DTL21 alone. The experts retuned the nearby quads and `L:V5QSET` to

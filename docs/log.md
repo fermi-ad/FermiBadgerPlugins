@@ -2671,3 +2671,18 @@ For review; not run on the machine. Offline tests only.
 - The Risk Tolerance tooltip (constraint table header and spin box) was one very long line
   (user). Now in short lines with blank lines between its three parts. The change is in
   `badger-1.6.0-noise-shapes.patch`, which sets the final text. Setup reapplied the patches.
+
+## 2026-12-22 — troubled quad supplies are knobs too
+
+- User: the goal is to learn how to set the troubled supplies as well as the well-behaved
+  ones, so as to recover good performance. On top of the six gmpsai2 commits
+  (c188261-0a8ca6b, applied here: setup, 49/49 in 178 s).
+- Tank 4 template: `L:QPS406`, `407`, `413`, `417` now knobs (+-4 A about the live settings,
+  read 2026-12-22: 134.2, 130.9, 172.1, 156.2 A); 22 knobs. Context kept for `406`
+  (dropouts) and `413` (+14 A offset, alarm toggles); dropped for `407` (repaired) and
+  `417` (noisy readback only), to stay at 24 dimensions.
+- Loss trade-off (MOBO): `L:QPS112`, `114`, `233`, `302`, `305`, `406`, `413` now knobs
+  (+-3 A; 211, 204.6, 117.8, 148.7, 126.5, 134.2, 172.1 A); 17 knobs, all 7 readings kept as
+  context: 24 dimensions.
+- `docs/linac-environment.md` and TODO #3 updated; `quiet_template_load_gui_test` asserts
+  (24, 2).

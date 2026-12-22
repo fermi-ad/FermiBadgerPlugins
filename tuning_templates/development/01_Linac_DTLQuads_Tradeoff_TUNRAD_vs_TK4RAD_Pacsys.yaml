@@ -13,15 +13,17 @@ description: |
     front. L:TUNRAD: the high end of normal running (99th percentile 105, 2026-12-01 to 12-19)
     plus a trade like that of 2026-12-15 (+13); a judgment, untested. L:TK4RAD: about the 99th
     percentile (75).
-  Variables: ten drift tube quad supplies. Near the three that showed the trade: L:QPS111, 113
-    (Tank 1); L:QPS231, 232 (end of Tank 2); L:QPS301, 303, 304, 306 (start of Tank 3). Near the
-    shorted DTL22: L:QPS409, 410 (Tank 4).
-    Chosen because no trouble with them was found in the e-log since 2026-11-05 and their readings
-    moved at most 0.4 A between checks 6 h apart, 2026-12-10 to 12-19. Not shown: that the
-    neighbors can make up for the compromised quads, or that the first eight follow their settings
-    (none was set since 2026-11-20). The Linac group should confirm the list.
-    Left alone on purpose, each with recorded trouble: L:QPS112, 114, 218, 233, 302, 305, 308, 412,
-    413, and others.
+  Variables (17): drift tube quad supplies, troubled or not (the goal: settings for all of them
+    that recover good performance; user, 2026-12-22). Near the three that showed the trade:
+    L:QPS111-114 (Tank 1); L:QPS231-233 (end of Tank 2); L:QPS301-306 (start of Tank 3). Near the
+    shorted DTL22: L:QPS406, 409, 410, 413 (Tank 4). Seven have recorded trouble (see Context
+    variables); the other ten had none in the e-log since 2026-11-05, and their readings moved at
+    most 0.4 A between checks 6 h apart, 2026-12-10 to 12-19. Not shown: that these supplies can
+    make up for the compromised quads, or that the eight steady ones in Tanks 1 to 3 follow their
+    settings (none was set since 2026-11-20). The Linac group should confirm the list.
+    Left out: L:QPS218 and 308 (recorded trouble, away from the trades seen), L:QPS412 (a knob in
+    01_Linac_Tank4_5Quads_Trims_Phase_MinTK4RAD_Pacsys), and the rest of the line, to keep the
+    dimension at two dozen.
   Constraints: L:D7TOR-SETPOINT < 0.25 (L:D7TOR within 0.5 mA of 20.5 mA; Booster has asked for
     about 20 mA, e-log 308849, 309588); L:TK1RAD < 27.7; L:D7LMSM < 18.
   Observables: G:LINEFF, L:D7TOR, L:D7LMSM, L:D12LM, L:D21LM, and downstream B:BOOEFF, B:BLMS06,
@@ -30,12 +32,13 @@ description: |
   Ranges: +-3 A around the live settings at load (Automatic): the trades above came from steps
     of 2.1 to 2.7 A. The quads' alarms are to be bypassed or snoozed for a run, so their
     windows (about +-3 A about nominal) do not bound the ranges.
-  Context variables (read every step and modeled, never moved): the readings of seven
-    supplies left alone that have jumped or drifted lately, near the knobs: L:QPS112 (jumps,
+  Context variables (read every step and modeled, never moved): the readings of the seven
+    troubled knobs, whose current can leave their setting: L:QPS112 (jumps,
     several a shift, 2026-12-18), L:QPS114 (drifted to its limit, 12-15), L:QPS233 (a step,
     12-16), L:QPS302 (steps and drift, 11-21 and 22), L:QPS305 (fell 2.7 A, 12-15), L:QPS406
-    (drops out to zero, 12-04), L:QPS413 (toggles into alarm, 11-20 to 12-11). A jump during a
-    run is then modeled, not blamed on the knobs. 17 dimensions in all.
+    (drops out to zero, 12-04), L:QPS413 (toggles into alarm, 11-20 to 12-11). The model then
+    sees what each supply did, not only what was asked, and a jump is not blamed on the other
+    knobs. 24 dimensions in all.
   Notes: each step waits 45 s (settle_seconds): L:TUNRAD took 45-60 s to reach its new level after
     the step of 2026-12-15, so without the wait a point is scored on the one before it. Both
     readings follow the turns and pulse rate (about 0.16 and 0.13 per turn/s): keep both steady.
@@ -122,6 +125,13 @@ vocs:
       - 148.0
       dtype: null
       type: ContinuousVariable
+    L:QPS112:
+      default_value: null
+      domain:
+      - 208.0
+      - 214.0
+      dtype: null
+      type: ContinuousVariable
     L:QPS112.READING:
       default_value: null
       domain:
@@ -134,6 +144,13 @@ vocs:
       domain:
       - 197.0
       - 203.0
+      dtype: null
+      type: ContinuousVariable
+    L:QPS114:
+      default_value: null
+      domain:
+      - 201.6
+      - 207.6
       dtype: null
       type: ContinuousVariable
     L:QPS114.READING:
@@ -157,6 +174,13 @@ vocs:
       - 154.0
       dtype: null
       type: ContinuousVariable
+    L:QPS233:
+      default_value: null
+      domain:
+      - 114.8
+      - 120.8
+      dtype: null
+      type: ContinuousVariable
     L:QPS233.READING:
       default_value: null
       domain:
@@ -169,6 +193,13 @@ vocs:
       domain:
       - 121.0
       - 127.0
+      dtype: null
+      type: ContinuousVariable
+    L:QPS302:
+      default_value: null
+      domain:
+      - 145.7
+      - 151.7
       dtype: null
       type: ContinuousVariable
     L:QPS302.READING:
@@ -192,6 +223,13 @@ vocs:
       - 131.0
       dtype: null
       type: ContinuousVariable
+    L:QPS305:
+      default_value: null
+      domain:
+      - 123.5
+      - 129.5
+      dtype: null
+      type: ContinuousVariable
     L:QPS305.READING:
       default_value: null
       domain:
@@ -204,6 +242,13 @@ vocs:
       domain:
       - 125.0
       - 131.0
+      dtype: null
+      type: ContinuousVariable
+    L:QPS406:
+      default_value: null
+      domain:
+      - 131.2
+      - 137.2
       dtype: null
       type: ContinuousVariable
     L:QPS406.READING:
@@ -227,6 +272,13 @@ vocs:
       - 113.53
       dtype: null
       type: ContinuousVariable
+    L:QPS413:
+      default_value: null
+      domain:
+      - 169.1
+      - 175.1
+      dtype: null
+      type: ContinuousVariable
     L:QPS413.READING:
       default_value: null
       domain:
@@ -239,7 +291,13 @@ vrange_limit_options:
   L:QPS111:
     delta: 3.0
     limit_option_idx: 2
+  L:QPS112:
+    delta: 3.0
+    limit_option_idx: 2
   L:QPS113:
+    delta: 3.0
+    limit_option_idx: 2
+  L:QPS114:
     delta: 3.0
     limit_option_idx: 2
   L:QPS231:
@@ -248,7 +306,13 @@ vrange_limit_options:
   L:QPS232:
     delta: 3.0
     limit_option_idx: 2
+  L:QPS233:
+    delta: 3.0
+    limit_option_idx: 2
   L:QPS301:
+    delta: 3.0
+    limit_option_idx: 2
+  L:QPS302:
     delta: 3.0
     limit_option_idx: 2
   L:QPS303:
@@ -257,13 +321,22 @@ vrange_limit_options:
   L:QPS304:
     delta: 3.0
     limit_option_idx: 2
+  L:QPS305:
+    delta: 3.0
+    limit_option_idx: 2
   L:QPS306:
+    delta: 3.0
+    limit_option_idx: 2
+  L:QPS406:
     delta: 3.0
     limit_option_idx: 2
   L:QPS409:
     delta: 3.0
     limit_option_idx: 2
   L:QPS410:
+    delta: 3.0
+    limit_option_idx: 2
+  L:QPS413:
     delta: 3.0
     limit_option_idx: 2
 xopt_version: 3.2.2
